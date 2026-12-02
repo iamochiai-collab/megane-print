@@ -214,17 +214,39 @@
   .allwear span{ display:block; margin-top:2px; font-size:16px; color:var(--sub); }
   @keyframes allwear-in { to { opacity:1; transform:translate(-50%, 0) scale(1); } }
   @keyframes allwear-out { from { opacity:1; transform:translate(-50%, 0) scale(1); } to { opacity:0; transform:translate(-50%, -16px) scale(.96); } }
-  .confetti{ position:fixed; inset:0; z-index:55; pointer-events:none; overflow:hidden; }
-  .confetti i{
-    position:absolute; top:-40px; display:block;
-    animation:confetti-fall var(--d) cubic-bezier(.3,.4,.6,1) var(--w) forwards;
+  /* ひとことのカードが、折り紙のメガネに折りたたまれて とんでいく */
+  .allwear.fold{ animation:allwear-fold .45s cubic-bezier(.5,0,.75,0) forwards; }
+  @keyframes allwear-fold{
+    0%  { opacity:1; transform:translate(-50%, 0) perspective(700px) rotateX(0) scale(1); clip-path:inset(0 0 0 0 round 24px); }
+    55% { opacity:1; transform:translate(-50%, 0) perspective(700px) rotateX(58deg) rotateZ(-6deg) scale(.72); clip-path:inset(0 18% 0 18% round 24px); }
+    100%{ opacity:0; transform:translate(-50%, 0) perspective(700px) rotateX(85deg) rotateZ(-10deg) scale(.4); clip-path:inset(30% 40% 30% 40% round 24px); }
   }
-  .confetti i svg{ display:block; width:100%; height:100%; }
-  @keyframes confetti-fall{
-    0%  { transform:translate(0, 0) rotate(0deg); opacity:1; }
-    85% { opacity:1; }
-    100%{ transform:translate(var(--x), 110vh) rotate(var(--r)); opacity:0; }
+  .ori{
+    position:fixed; z-index:61; width:340px; height:170px; margin:-85px 0 0 -170px;
+    pointer-events:none; transform-origin:50% 50%;
+    filter:drop-shadow(0 12px 10px rgba(58,30,22,.18));
+    animation:ori-pop .5s cubic-bezier(.34,1.56,.64,1) forwards;
   }
+  .ori svg{ display:block; width:100%; height:100%; overflow:visible; }
+  @keyframes ori-pop{
+    0%  { opacity:0; transform:scale(.35) rotate(-14deg); }
+    100%{ opacity:1; transform:scale(1) rotate(-4deg); }
+  }
+  .ori.fly{ animation:ori-fly 2.6s cubic-bezier(.45,.05,.55,.95) forwards; }
+  @keyframes ori-fly{
+    0%  { transform:translate(0, 0) scale(1) rotate(-4deg); opacity:1; }
+    15% { transform:translate(-40px, 34px) scale(1.05) rotate(6deg); }
+    40% { transform:translate(20vw, 10vh) scale(.9) rotate(-6deg); }
+    70% { transform:translate(44vw, 0vh) scale(.72) rotate(-12deg); opacity:1; }
+    100%{ transform:translate(72vw, -18vh) scale(.5) rotate(-20deg); opacity:0; }
+  }
+  .ori .wing{ transform-box:view-box; }
+  .ori .wing-l{ transform-origin:58px 58px; }
+  .ori .wing-r{ transform-origin:202px 58px; }
+  .ori.fly .wing-l{ animation:flap-l .24s ease-in-out infinite alternate; }
+  .ori.fly .wing-r{ animation:flap-r .24s ease-in-out infinite alternate; }
+  @keyframes flap-l{ from{ transform:rotate(14deg) scaleY(1); } to{ transform:rotate(-34deg) scaleY(.7); } }
+  @keyframes flap-r{ from{ transform:rotate(-14deg) scaleY(1); } to{ transform:rotate(34deg) scaleY(.7); } }
   @media (prefers-reduced-motion: reduce){
     .allwear, .allwear.out{ animation:none; opacity:1; transform:translate(-50%, 0); }
   }
@@ -798,30 +820,53 @@
       msg.setAttribute("role", "status");
       msg.innerHTML = GLASSES + '<div><b>みんな メガネで よく見える！</b><span>' + all.length + '人 ぜんいんに メガネを かけました</span></div>';
       document.body.appendChild(msg);
-      setTimeout(function () { msg.classList.add("out"); }, 3400);
-      setTimeout(function () { msg.remove(); }, 3900);
-      // メガネと紙ふぶき
-      if (reduce) return;
-      const conf = el("div", "confetti");
-      const COLORS = ["#F7C04A", "#A8D98A", "#8CC8EA", "#F4A6B8", "#C5A8E8", "#F6A15A"];
-      for (let i = 0; i < 46; i++) {
-        const c = document.createElement("i");
-        const isGlasses = i % 4 === 0;
-        const w = isGlasses ? 46 + Math.random() * 18 : 9 + Math.random() * 8;
-        c.style.left = (Math.random() * 100) + "vw";
-        c.style.width = w + "px";
-        c.style.height = (isGlasses ? w / 2 : w * 1.6) + "px";
-        if (isGlasses) c.innerHTML = GLASSES;
-        else { c.style.background = COLORS[i % COLORS.length]; c.style.borderRadius = "2px"; }
-        c.style.setProperty("--d", (2.4 + Math.random() * 1.4).toFixed(2) + "s");
-        c.style.setProperty("--w", (Math.random() * 0.9).toFixed(2) + "s");
-        c.style.setProperty("--x", ((Math.random() - 0.5) * 160).toFixed(0) + "px");
-        c.style.setProperty("--r", ((Math.random() - 0.5) * 900).toFixed(0) + "deg");
-        conf.appendChild(c);
+      if (reduce) {
+        setTimeout(function () { msg.classList.add("out"); }, 3400);
+        setTimeout(function () { msg.remove(); }, 3900);
       }
-      document.body.appendChild(conf);
-      setTimeout(function () { conf.remove(); }, 5000);
+      if (reduce) return;
+      // ひとことのカードを折りたたんで、折り紙のメガネにして とばす
+      setTimeout(function () {
+        const r = msg.getBoundingClientRect();
+        msg.classList.add("fold");
+        const ori = el("div", "ori");
+        ori.setAttribute("aria-hidden", "true");
+        ori.style.left = (r.left + r.width / 2) + "px";
+        ori.style.top = (r.top + r.height / 2) + "px";
+        ori.innerHTML = ORIGAMI;
+        setTimeout(function () { document.body.appendChild(ori); }, 240);
+        setTimeout(function () { ori.classList.add("fly"); }, 1050);
+        setTimeout(function () { ori.remove(); msg.remove(); }, 3800);
+      }, 2300);
     }
+    // 折り紙のメガネ（白い紙を折ったような面と、こげ茶のふち）
+    const ORIGAMI = (function () {
+      const B = "#3A1E16";
+      function lens(cx, cy) {
+        const R = 36, pts = [];
+        for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k * Math.PI / 4; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+        const shade = ["#FFFDF7", "#F3E9D6", "#FBF6EC", "#E6D8BE", "#FFFDF7", "#EFE3CC", "#F8F1E3", "#E9DCC4"];
+        let g = "";
+        for (let k = 0; k < 8; k++) {
+          const a = pts[k], b = pts[(k + 1) % 8];
+          g += '<polygon points="' + cx + ',' + cy + ' ' + a.join(",") + ' ' + b.join(",") + '" fill="' + shade[k] + '" stroke="#CDBB9C" stroke-width="1"/>';
+        }
+        g += '<polygon points="' + pts.map(function (q) { return q.join(","); }).join(" ") + '" fill="none" stroke="' + B + '" stroke-width="6" stroke-linejoin="round"/>';
+        return g;
+      }
+      return '<svg viewBox="0 0 260 130" xmlns="http://www.w3.org/2000/svg">' +
+        // つる（羽）: 左
+        '<g class="wing wing-l"><polygon points="58,58 4,14 18,52" fill="#F3E9D6" stroke="' + B + '" stroke-width="4" stroke-linejoin="round"/>' +
+        '<polygon points="58,58 18,52 30,66" fill="#E2D3B6" stroke="' + B + '" stroke-width="4" stroke-linejoin="round"/></g>' +
+        // つる（羽）: 右
+        '<g class="wing wing-r"><polygon points="202,58 256,14 242,52" fill="#F3E9D6" stroke="' + B + '" stroke-width="4" stroke-linejoin="round"/>' +
+        '<polygon points="202,58 242,52 230,66" fill="#E2D3B6" stroke="' + B + '" stroke-width="4" stroke-linejoin="round"/></g>' +
+        lens(88, 70) + lens(172, 70) +
+        // まんなかの ブリッジ（折った帯）
+        '<polygon points="120,60 130,52 140,60 136,66 130,61 124,66" fill="#EFE3CC" stroke="' + B + '" stroke-width="4" stroke-linejoin="round"/>' +
+        '</svg>';
+    })();
+
 
     // ページの長さに合わせて、左右にキャラをならべる（下にスクロールすると次の人が出てくる）
     let built = false;
