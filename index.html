@@ -232,19 +232,22 @@
     0%  { opacity:0; transform:scale(.35) rotate(-14deg); }
     100%{ opacity:1; transform:scale(1) rotate(-4deg); }
   }
-  .ori.fly{ animation:ori-fly 2.6s cubic-bezier(.45,.05,.55,.95) forwards; }
-  @keyframes ori-fly{
-    0%  { transform:translate(0, 0) scale(1) rotate(-4deg); opacity:1; }
-    15% { transform:translate(-40px, 34px) scale(1.05) rotate(6deg); }
-    40% { transform:translate(20vw, 10vh) scale(.9) rotate(-6deg); }
-    70% { transform:translate(44vw, 0vh) scale(.72) rotate(-12deg); opacity:1; }
-    100%{ transform:translate(72vw, -18vh) scale(.5) rotate(-20deg); opacity:0; }
-  }
   .ori .wing{ transform-box:view-box; }
   .ori .wing-l{ transform-origin:58px 58px; }
   .ori .wing-r{ transform-origin:202px 58px; }
-  .ori.fly .wing-l{ animation:flap-l .24s ease-in-out infinite alternate; }
-  .ori.fly .wing-r{ animation:flap-r .24s ease-in-out infinite alternate; }
+  .ori.soar{ animation:none; left:0; top:0; will-change:transform; }
+  .ori.soar .wing-l{ animation:flap-l .22s ease-in-out infinite alternate; }
+  .ori.soar .wing-r{ animation:flap-r .22s ease-in-out infinite alternate; }
+  /* さらっていったメガネ（折り紙のあとについていく） */
+  .loot{ position:fixed; left:0; top:0; z-index:60; width:54px; height:27px; margin:-13px 0 0 -27px;
+    pointer-events:none; will-change:transform; filter:drop-shadow(0 4px 3px rgba(58,30,22,.18)); }
+  .loot svg{ display:block; width:100%; height:100%; }
+  /* メガネをとられて びっくり */
+  .snatched .fig{ animation:snatched .55s ease-out; }
+  @keyframes snatched{
+    0%{ transform:none; } 20%{ transform:translate(-5px,-6px) rotate(-6deg); }
+    45%{ transform:translate(5px,0) rotate(5deg); } 70%{ transform:translate(-3px,0) rotate(-2deg); } 100%{ transform:none; }
+  }
   @keyframes flap-l{ from{ transform:rotate(14deg) scaleY(1); } to{ transform:rotate(-34deg) scaleY(.7); } }
   @keyframes flap-r{ from{ transform:rotate(-14deg) scaleY(1); } to{ transform:rotate(34deg) scaleY(.7); } }
   @media (prefers-reduced-motion: reduce){
@@ -339,7 +342,7 @@
   .arm{ transition:transform .4s cubic-bezier(.34,1.56,.64,1); }
   .arm-l{ transform-origin:38px 150px; }
   .arm-r{ transform-origin:122px 150px; }
-  .glasses{ opacity:0; transform-origin:80px 85px; }
+  .glasses{ opacity:0; transform-origin:80px 85px; transition:opacity .18s; }
   .wear .glasses{ opacity:1; }
 
   .eyes-happy, .mouth-happy, .spark{ opacity:0; }
@@ -825,7 +828,7 @@
         setTimeout(function () { msg.remove(); }, 3900);
       }
       if (reduce) return;
-      // ひとことのカードを折りたたんで、折り紙のメガネにして とばす
+      // ひとことのカードを折りたたんで、折り紙のメガネにする
       setTimeout(function () {
         const r = msg.getBoundingClientRect();
         msg.classList.add("fold");
@@ -835,9 +838,120 @@
         ori.style.top = (r.top + r.height / 2) + "px";
         ori.innerHTML = ORIGAMI;
         setTimeout(function () { document.body.appendChild(ori); }, 240);
-        setTimeout(function () { ori.classList.add("fly"); }, 1050);
-        setTimeout(function () { ori.remove(); msg.remove(); }, 3800);
+        setTimeout(function () { msg.remove(); soar(ori, all); }, 1150);
       }, 2300);
+    }
+
+    /* 折り紙のメガネが、みんなのメガネを さらって とんでいく。
+       おわったら みんなメガネなしに もどり、また あそべる */
+    function soar(ori, all) {
+      const sx = window.scrollX, sy = window.scrollY, W = innerWidth, H = innerHeight;
+      const o = ori.getBoundingClientRect();
+      const start = { x: o.left + o.width / 2 + sx, y: o.top + o.height / 2 + sy };
+
+      // 画面に見えている人の顔（ページ上の位置）
+      const faces = [];
+      all.forEach(function (p) {
+        const r = p.querySelector("svg").getBoundingClientRect();
+        const fx = r.left + r.width * 0.5, fy = r.top + r.height * (85 / 284);
+        if (fy > 30 && fy < H - 30 && r.width > 0) faces.push({ p: p, x: fx + sx, y: fy + sy, left: fx < W / 2 });
+      });
+      // 左を上から下へ → 右を下から上へ、と ぐるっと回る
+      const L = faces.filter(function (f) { return f.left; }).sort(function (a, b) { return a.y - b.y; });
+      const R = faces.filter(function (f) { return !f.left; }).sort(function (a, b) { return b.y - a.y; });
+      const route = L.concat(R);
+      const pts = [start].concat(route, [{ x: sx + W + 220, y: sy - 220 }]);
+
+      // なめらかな曲線（カトマル・ロム）を こまかく区切って、長さをはかる
+      const P = [pts[0]].concat(pts, [pts[pts.length - 1]]);
+      const samp = [], knotD = [];
+      let total = 0, prev = null;
+      for (let i = 1; i < P.length - 2; i++) {
+        const p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2];
+        for (let k = 0; k < 40; k++) {
+          const t = k / 40, t2 = t * t, t3 = t2 * t;
+          const q = {
+            x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+            y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
+          };
+          if (prev) total += Math.hypot(q.x - prev.x, q.y - prev.y);
+          if (k === 0) knotD.push(total);
+          q.d = total; samp.push(q); prev = q;
+        }
+      }
+      const last = pts[pts.length - 1];
+      total += Math.hypot(last.x - prev.x, last.y - prev.y);
+      samp.push({ x: last.x, y: last.y, d: total });
+      function at(d) {
+        d = Math.max(0, Math.min(total, d));
+        let lo = 0, hi = samp.length - 1;
+        while (hi - lo > 1) { const m = (lo + hi) >> 1; if (samp[m].d < d) lo = m; else hi = m; }
+        const a = samp[lo], b = samp[hi], f = b.d > a.d ? (d - a.d) / (b.d - a.d) : 0;
+        return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+      }
+      // 顔を通るときの 道のりの長さ（route の i 番目 = knot i+1）
+      route.forEach(function (f, i) { f.d = knotD[i + 1]; });
+
+      ori.style.left = "0px"; ori.style.top = "0px";   // ここからは transform だけで うごかす
+      ori.classList.add("soar");
+      const V = 620, ACC = 0.7;                 // はやさ(px/秒)・はじめに 速くなるまでの 秒
+      const T = total / V + ACC / 2;
+      const loot = [];
+      let t0 = null, x = start.x, y = start.y, tilt = -4, sc = 1, next = 0;
+
+      function frame(now) {
+        if (t0 === null) t0 = now;
+        const t = (now - t0) / 1000;
+        const d = t < ACC ? 0.5 * V * t * t / ACC : V * (t - ACC / 2);
+        const q = at(d), ahead = at(d + 24);
+        // かたむき：すすむ向きに あわせて なめらかに
+        const dx = ahead.x - q.x, dy = ahead.y - q.y;
+        const want = Math.max(-24, Math.min(24, Math.atan2(dy, Math.abs(dx) + 1) * 57.3 * 0.4 * (dx < 0 ? -1 : 1)));
+        tilt += (want - tilt) * 0.12;
+        sc += (0.72 - sc) * 0.05;
+        x = q.x; y = q.y;
+        const vx = window.scrollX, vy = window.scrollY;
+        ori.style.transform = "translate(" + (x - vx) + "px," + (y - vy) + "px) rotate(" + tilt.toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")";
+
+        // 顔を通ったら メガネを さらう
+        while (next < route.length && d >= route[next].d) {
+          const f = route[next], p = f.p;
+          p.classList.remove("wear", "joy", "handing");
+          p.classList.add("snatched");
+          setTimeout(function () { p.classList.remove("snatched"); }, 600);
+          const g = el("div", "loot");
+          g.innerHTML = GLASSES;
+          document.body.appendChild(g);
+          loot.push({ el: g, x: f.x, y: f.y, r: 0 });
+          next++;
+        }
+        // さらったメガネは、ひもでつながったように あとを ついてくる
+        let tx = x, ty = y + 18;
+        loot.forEach(function (g, i) {
+          const k = i === 0 ? 0.22 : 0.26;
+          g.x += (tx - g.x) * k; g.y += (ty - g.y) * k;
+          const dist = Math.hypot(tx - g.x, ty - g.y);
+          if (dist > 34) { g.x = tx + (g.x - tx) * 34 / dist; g.y = ty + (g.y - ty) * 34 / dist; }
+          g.r += (((g.x - tx) * 0.6) - g.r) * 0.2;
+          g.el.style.transform = "translate(" + (g.x - vx) + "px," + (g.y - vy) + "px) rotate(" + Math.max(-30, Math.min(30, g.r)).toFixed(1) + "deg)";
+          tx = g.x; ty = g.y;
+        });
+
+        if (t < T + 0.9) requestAnimationFrame(frame);
+        else finish();
+      }
+      function finish() {
+        ori.remove();
+        loot.forEach(function (g) { g.el.remove(); });
+        // 見えていなかった人も、メガネなしに もどす
+        all.forEach(function (p) {
+          p.classList.remove("wear", "joy", "handing", "snatched");
+          const gl = p.querySelector(".glasses");
+          gl.style.transition = ""; gl.style.transform = "";
+        });
+        celebrated = false;                    // また 全員に かけると、もう一度
+      }
+      requestAnimationFrame(frame);
     }
     // 折り紙のメガネ（白い紙を折ったような面と、こげ茶のふち）
     const ORIGAMI = (function () {
