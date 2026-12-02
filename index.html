@@ -197,6 +197,38 @@
     .masu{ width:54px; height:54px; font-size:1.8rem; }
     .open{ display:none; }
   }
+  /* ===== 全員メガネをかけたときのお祝い ===== */
+  .allwear{
+    position:fixed; left:50%; top:16vh; z-index:60;
+    transform:translate(-50%, 0) scale(.6); opacity:0;
+    display:flex; align-items:center; gap:16px;
+    padding:18px 30px 18px 22px;
+    background:#fff; border:4px solid #3A1E16; border-radius:24px;
+    box-shadow:0 14px 0 rgba(58,30,22,.12);
+    color:#3A1E16; white-space:nowrap; pointer-events:none;
+    animation:allwear-in .55s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  .allwear.out{ animation:allwear-out .4s ease forwards; }
+  .allwear svg{ width:84px; height:42px; flex:none; }
+  .allwear b{ display:block; font-size:30px; line-height:1.3; }
+  .allwear span{ display:block; margin-top:2px; font-size:16px; color:var(--sub); }
+  @keyframes allwear-in { to { opacity:1; transform:translate(-50%, 0) scale(1); } }
+  @keyframes allwear-out { from { opacity:1; transform:translate(-50%, 0) scale(1); } to { opacity:0; transform:translate(-50%, -16px) scale(.96); } }
+  .confetti{ position:fixed; inset:0; z-index:55; pointer-events:none; overflow:hidden; }
+  .confetti i{
+    position:absolute; top:-40px; display:block;
+    animation:confetti-fall var(--d) cubic-bezier(.3,.4,.6,1) var(--w) forwards;
+  }
+  .confetti i svg{ display:block; width:100%; height:100%; }
+  @keyframes confetti-fall{
+    0%  { transform:translate(0, 0) rotate(0deg); opacity:1; }
+    85% { opacity:1; }
+    100%{ transform:translate(var(--x), 110vh) rotate(var(--r)); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .allwear, .allwear.out{ animation:none; opacity:1; transform:translate(-50%, 0); }
+  }
+
   /* ===== サイトのプレビュー（パソコンだけ） ===== */
   .preview{
     position:fixed; z-index:50;
@@ -724,6 +756,7 @@
             gl.style.transform = "";
           }
           p.classList.add("wear", "handing");
+          checkAll();
         }
         // よろこぶ
         p.classList.remove("joy");
@@ -737,6 +770,57 @@
         p.classList.remove("handing");
       });
       return p;
+    }
+
+    /* ===== 全員がメガネをかけたら、みんなでお祝い ===== */
+    let celebrated = false;
+    const GLASSES = '<svg viewBox="0 0 84 42" aria-hidden="true"><g fill="rgba(255,255,255,.6)" stroke="#3A1E16" stroke-width="4.5" stroke-linecap="round">' +
+      '<circle cx="24" cy="22" r="14"/><circle cx="60" cy="22" r="14"/><path d="M38 21 Q42 16 46 21" fill="none"/>' +
+      '<path d="M10 20 L3 16" fill="none"/><path d="M74 20 L81 16" fill="none"/></g></svg>';
+    function checkAll() {
+      if (celebrated) return;
+      const all = box.querySelectorAll(".person");
+      if (!all.length) return;
+      for (let i = 0; i < all.length; i++) if (!all[i].classList.contains("wear")) return;
+      celebrated = true;
+      setTimeout(function () { celebrate(all); }, 900);
+    }
+    function celebrate(all) {
+      // みんなで じゅんばんに ぴょん
+      all.forEach(function (p, i) {
+        setTimeout(function () {
+          p.classList.remove("joy"); void p.offsetWidth; p.classList.add("joy");
+          setTimeout(function () { p.classList.remove("joy"); }, 1500);
+        }, reduce ? 0 : i * 140);
+      });
+      // ひとこと
+      const msg = el("div", "allwear");
+      msg.setAttribute("role", "status");
+      msg.innerHTML = GLASSES + '<div><b>みんな メガネで よく見える！</b><span>' + all.length + '人 ぜんいんに メガネを かけました</span></div>';
+      document.body.appendChild(msg);
+      setTimeout(function () { msg.classList.add("out"); }, 3400);
+      setTimeout(function () { msg.remove(); }, 3900);
+      // メガネと紙ふぶき
+      if (reduce) return;
+      const conf = el("div", "confetti");
+      const COLORS = ["#F7C04A", "#A8D98A", "#8CC8EA", "#F4A6B8", "#C5A8E8", "#F6A15A"];
+      for (let i = 0; i < 46; i++) {
+        const c = document.createElement("i");
+        const isGlasses = i % 4 === 0;
+        const w = isGlasses ? 46 + Math.random() * 18 : 9 + Math.random() * 8;
+        c.style.left = (Math.random() * 100) + "vw";
+        c.style.width = w + "px";
+        c.style.height = (isGlasses ? w / 2 : w * 1.6) + "px";
+        if (isGlasses) c.innerHTML = GLASSES;
+        else { c.style.background = COLORS[i % COLORS.length]; c.style.borderRadius = "2px"; }
+        c.style.setProperty("--d", (2.4 + Math.random() * 1.4).toFixed(2) + "s");
+        c.style.setProperty("--w", (Math.random() * 0.9).toFixed(2) + "s");
+        c.style.setProperty("--x", ((Math.random() - 0.5) * 160).toFixed(0) + "px");
+        c.style.setProperty("--r", ((Math.random() - 0.5) * 900).toFixed(0) + "deg");
+        conf.appendChild(c);
+      }
+      document.body.appendChild(conf);
+      setTimeout(function () { conf.remove(); }, 5000);
     }
 
     // ページの長さに合わせて、左右にキャラをならべる（下にスクロールすると次の人が出てくる）
