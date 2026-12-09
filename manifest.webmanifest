@@ -1,0 +1,16 @@
+{
+  "name": "メガネプリント教材庫",
+  "short_name": "メガネプリント",
+  "description": "プリント作りやふせんボードなど、授業で使えるサイトの入口です。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F9FB",
+  "theme_color": "#F6F9FB",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
