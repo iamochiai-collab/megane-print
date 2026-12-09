@@ -46,6 +46,7 @@
   .c-yellow{ --c:#A87F00; }
   .c-green { --c:#2E8A57; }
   .c-purple{ --c:#7A4FB0; }
+  .c-gray  { --c:#6E6259; }
 
   *{ box-sizing:border-box; }
 
@@ -499,7 +500,7 @@
       url   : サイトのアドレス
       key   : おしらせ(NEWS)とつなぐ名前（英字）
       tags  : さがす・しぼるときのことば（「ようじ」「小学校」「中学」「高校」「特別支援」でしぼれる）
-    color は red / blue / yellow / green / purple のどれか
+    color は red / blue / yellow / green / purple / gray のどれか
   */
 
   /*
@@ -508,6 +509,7 @@
   */
   const NEWS = [
     { date: "2026-12-09", site: "kokugo", text: "「日記を書こう」「絵日記をかこう」「日記メモを書こう」が入りました。" },
+    { date: "2026-12-08", site: "shokugyo", text: "特別支援学校 高等部の「職業」のプリントができました。高等部1段階・2段階の29単元です。" },
     { date: "2026-12-07", site: "sansu",  text: "くらしの数学に「電車に乗ろう」が入りました。全国のJRや私鉄・地下鉄の本物の駅で、きっぷや乗りかえの問題が作れます。" },
     { date: "2026-12-02", site: "kokugo", text: "えらんだプリントを1つの宿題にまとめて印刷できるようになりました（まとめて宿題）。" },
     { date: "2026-11-28", site: "rika",   text: "絵で答えるプリント（○をつけよう・せんでむすぼう など）が入りました。" },
@@ -598,8 +600,22 @@
       ]
     },
     {
-      name: "その他",
+      name: "職業",
       color: "purple",
+      sites: [
+        {
+          ji: "職",
+          name: "職業プリント",
+          desc: "特別支援学校 高等部の「職業」のプリント。タイムカード・給料・在庫・伝票やSNSのマナーなど、数字が毎回かわる問題と答えを作れます。",
+          url: "https://iamochiai-collab.github.io/Vocational-worksheet-generator/",
+          key: "shokugyo",
+          tags: ["特別支援","高校","高等部","職業","給料","タイムカード","在庫","伝票","SNS","実習","しょくぎょう","きゅうりょう","ざいこ"]
+        }
+      ]
+    },
+    {
+      name: "その他",
+      color: "gray",
       sites: [
         {
           ji: "付",
@@ -690,7 +706,7 @@
       (sub.sites || []).forEach(function (s) { color[s.key] = "c-" + sub.color; name[s.key] = s.name; });
     });
     const SHOW = 3;
-    NEWS.forEach(function (n, i) {
+    NEWS.slice().sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; }).forEach(function (n, i) {
       const li = el("li", (i >= SHOW ? "more " : "") + (color[n.site] || ""));
       const d = new Date(n.date + "T00:00:00");
       const t = el("time", null, (d.getMonth() + 1) + "/" + d.getDate());
