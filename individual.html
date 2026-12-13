@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>個別の宿題｜メガネプリント</title>
+<title>個別の宿題づくり｜メガネプリント</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
@@ -43,23 +43,27 @@
     line-height:1.7;
   }
   .wrap{ position:relative; z-index:1; max-width:760px; margin:0 auto; padding:56px 16px 72px; }
-  .subject-head{
-    display:flex; align-items:center; gap:12px;
-    margin:0 0 16px;
-    font-size:1.4rem; font-weight:700;
-    color:var(--c);
-  }
-  .subject-head::after{
-    content:""; flex:1; height:2px;
-    background:var(--c); opacity:.35; border-radius:2px;
-  }
   .wrap{padding-top:20px}
   button{max-width:100%}
   #name{min-width:160px}
   header{text-align:center}
-  header img{display:block;width:min(310px,80%);height:auto;margin:0 auto 12px}
+  header img{display:block;width:min(470px,94%);height:auto;margin:0 auto 12px}
   header a{color:var(--sub);font-size:.9rem;text-decoration:none}
-  h1.subject-head{--c:#7A4FB0;margin-top:10px}
+  h1{margin:0}
+  details{flex:1 0 100%;min-width:0}
+  summary{cursor:pointer;color:var(--c);font-weight:bold;padding:5px 0}
+  .assessment{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:12px;margin-top:8px;background:var(--paper);border-radius:10px;overflow-wrap:anywhere}
+  .assessment small{margin:0;grid-column:1}
+  .marks{display:flex;gap:6px;grid-column:2;grid-row:1/3}
+  .marks button{font:700 1.4rem/1 system-ui;width:44px;height:44px;padding:0}
+  .marks button[aria-pressed=true]{background:var(--c);color:white;box-shadow:0 0 0 2px white,0 0 0 4px var(--c)}
+  .marks button[aria-pressed=false]:hover{background:var(--hover);color:var(--c)}
+  .suggestion{grid-column:1/-1;color:var(--ink);font-size:.92rem}
+  .suggestion:not(:empty){border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+  @media(max-width:560px){
+    .assessment{display:block}
+    .marks{margin-top:8px}
+  }
   h2{font-size:1.12rem;margin:0}
   p,small{color:var(--sub);margin:.4em 0;font-size:.95rem}
   small{display:block;font-size:.86rem}
@@ -105,9 +109,9 @@
 <body class="c-red">
 <main class="wrap">
 <header>
-  <a href="./"><img id="logo" alt="メガネプリント教材庫" width="1200" height="540">教材庫にもどる</a>
+  <h1><img src="individual-logo.png" alt="個別の宿題づくり" width="2000" height="800"></h1>
+  <a href="./">メガネプリント教材庫にもどる</a>
 </header>
-<h1 class="subject-head">個別の宿題</h1>
 <fieldset id="subject" class="row" aria-label="教科">
   <label class="c-red"><input type="radio" name="subject" value="Kokugo" checked><span>国語</span></label>
   <label class="c-blue"><input type="radio" name="subject" value="Math"><span>算数</span></label>
@@ -126,26 +130,31 @@
 </section>
 <section>
 <div class="row"><h2 class="grow" id="count"></h2><label><input type="checkbox" id="all">全員</label></div>
+<small>配るプリントが決まったら、プレビューで「今回の宿題に記録」を押します。返却後、下の一覧で評価できます。</small>
 <div id="people"></div>
 <div class="row">
-<select id="mode" aria-label="問題の作り方"><option value="same">保存した問題</option><option value="new">新しい問題で作成</option></select>
+<select id="mode" aria-label="問題の作り方"><option value="next">次のおすすめ</option><option value="same">保存した問題</option><option value="new">新しい問題で作成</option></select>
 <label><input type="checkbox" id="answers">解答も付ける</label>
 <button class="primary" id="batch">一括印刷</button>
 </div>
-<small>新しい問題にすると、出題が変わる単元だけ内容が変わります。</small>
+<small>「次のおすすめ」は評価済みの問題を更新します。未評価のものはそのままです。シードを変えても出題が同じ教材があります。</small>
+</section>
+<section>
+<h2>宿題記録</h2>
+<div class="row"><span class="grow" id="recordCount"></span><button id="export" type="button">Excelに出力</button></div>
+<small>このブラウザの宿題記録と、児童生徒ごとの教科別集計を保存できます。</small>
 </section>
 <div role="status" id="status"></div>
 </main>
 <dialog id="viewer">
-<nav class="row"><button id="closeView">戻る</button><strong id="caption" class="grow"></strong><button class="primary" id="commit">保存</button></nav>
+<nav class="row"><button id="closeView">戻る</button><strong id="caption" class="grow"></strong><button id="record" hidden>今回の宿題に記録</button><button class="primary" id="commit">保存</button></nav>
 <iframe title="宿題の編集・印刷"></iframe>
 </dialog>
+<script defer src="exceljs.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const keys = {Kokugo:'kokugo-hw',Math:'sansu-print:hw',Science:'rika-print:hw'};
 const frame = document.querySelector('iframe');
-const season = ['winter','spring','summer','autumn'][Math.floor((new Date().getMonth()+1)%12/3)];
-$('logo').src = 'seasons/logo-'+season+'.png?v=1';
 const subject = () => $('subject').querySelector(':checked').value;
 const prefix = () => 'megane:individual:v1:' + subject() + ':';
 const selected = new Set();
@@ -178,7 +187,219 @@ function update(){
   $('batch').textContent='印刷プレビュー（'+n+'人）';
   $('batch').disabled=!n;
 }
+const levels=['basic','normal','challenge'];
+function difficulty(item){
+  if(item.f) return levels.indexOf(item.f.l)+1;
+  const st=item.st;
+  if(!st.grade || ['kimari','renshu','nikki','yobi'].includes(st.kind)) return 0;
+  if(st.kind==='long' && !st.nRead && !st.nWrite) return 0;
+  return Number(st.level)||0;
+}
+function seedOf(item){
+  return Number((item.st||item).seed)||1;
+}
+function setVariant(item,variant){
+  (item.st||item).seed=variant.seed;
+  if(!variant.level) return;
+  if(item.f) item.f.l=levels[variant.level-1];
+  else item.st.level=variant.level;
+}
+function recommendation(result){
+  const {score,level,seed}=result;
+  if(!score) return result;
+  const harder=score==='◎' && level>0 && level<3;
+  const reason=harder?'ひとつ難しく':score==='△'?'同じ内容でもう一度':
+    level===3?'最高レベルで別問題':level?'同じ難しさで別問題':'同じ設定で別問題';
+  return {level:harder?level+1:level,seed:seed%999999+1,reason};
+}
+function describe(variant){
+  return (variant.level?'★'.repeat(variant.level)+' ・ ':'')+'シード '+variant.seed;
+}
+function initial(item){
+  return {level:difficulty(item),seed:seedOf(item)};
+}
+function stamp(){
+  const now=new Date();
+  return {date:now.toLocaleDateString('ja-JP'),time:now.getTime()};
+}
+function assessment(person,past=false){
+  const details=document.createElement('details');
+  const summary=document.createElement('summary');
+  const work=person.work;
+  const field=past?'history':'results';
+  const results=work[field]||work.items.map(initial);
+  const updateSummary=()=>{
+    const done=results.filter(result=>result.score).length;
+    summary.textContent=(past?'これまでの記録　':'評価と次のおすすめ　')+done+' / '+results.length+' 枚';
+  };
+  updateSummary();
+  details.append(summary);
+  const help=document.createElement('small');
+  help.textContent='◎ よくできた　○ できた　△ 難しかった　（もう一度押すと解除）';
+  details.append(help);
+  results.forEach((result,index)=>{
+    const line=document.createElement('div');
+    line.className='assessment';
+    const title=document.createElement('strong');
+    title.textContent=(past?result.task+'　':'')+(result.number||index+1)+'枚目　'+(result.title||'');
+    const currentInfo=document.createElement('small');
+
+    const buttons=document.createElement('div');
+    buttons.className='marks';
+    const hint=document.createElement('div');
+    hint.className='suggestion';
+    hint.setAttribute('aria-live','polite');
+    function draw(){
+      currentInfo.textContent=[result.date,describe(result)].filter(Boolean).join('　');
+      for(const button of buttons.children){
+        button.setAttribute('aria-pressed',String(result.score===button.textContent));
+      }
+      const next=recommendation(result);
+      hint.textContent=!past && result.score?'おすすめ　'+next.reason+'（'+describe(next)+'）':'';
+      updateSummary();
+    }
+    for(const score of ['◎','○','△']){
+      const button=action(score,()=>{
+        const key=prefix()+person.name;
+        if(localStorage.getItem(key)!==person.raw) throw Error('設定が更新されました。再読み込みしてください。');
+        const changed={...result,score:result.score===score?'':score};
+        if(!changed.date) Object.assign(changed,stamp(),{task:work.title||'宿題',number:index+1});
+        const copy=results.slice();
+        copy[index]=changed;
+        const raw=JSON.stringify({...work,[field]:copy});
+        localStorage.setItem(key,raw);
+        person.raw=raw;
+        Object.assign(result,changed);
+        work[field]=results;
+        updateExport();
+        draw();
+        message(person.name+' の評価を保存しました。');
+      });
+      button.setAttribute('aria-label',person.name+' '+(index+1)+'枚目 '+score);
+      buttons.append(button);
+    }
+    draw();
+    line.append(title,currentInfo,buttons,hint);
+    details.append(line);
+  });
+  return details;
+}
+function prepareWork(raw,mode){
+  const work=JSON.parse(raw);
+  work.items.forEach((item,index)=>{
+    const result=work.results?.[index]||initial(item);
+    if(mode==='next') setVariant(item,recommendation(result));
+    if(mode==='new'){
+      const seed=(result.seed+Math.floor(Math.random()*999998))%999999+1;
+      setVariant(item,{level:result.level,seed});
+    }
+  });
+  delete work.history;
+  delete work.results;
+  return work;
+}
+function recordBatch(assignments){
+  const changed=[];
+  try{
+    const issued=stamp();
+    for(const {person,results} of assignments){
+      results.forEach(item=>Object.assign(item,issued));
+      const key=prefix()+person.name;
+      if(localStorage.getItem(key)!==person.raw) throw Error('設定が更新されました。プレビューを開き直してください。');
+      const history=[...(person.work.results||[]).filter(item=>item.date),...(person.work.history||[])];
+      localStorage.setItem(key,JSON.stringify({...person.work,results,history}));
+      changed.push({key,raw:person.raw});
+    }
+  }catch(error){
+    for(const entry of changed) localStorage.setItem(entry.key,entry.raw);
+    throw error;
+  }
+  refresh();
+  message('今回の宿題を記録しました。返却後に「評価と次のおすすめ」を開いてください。');
+}
+const subjectNames={Kokugo:'国語',Math:'算数',Science:'理科'};
+function records(){
+  const rows=[];
+  for(const [code,label] of Object.entries(subjectNames)){
+    const start='megane:individual:v1:'+code+':';
+    for(const key of Object.keys(localStorage)){
+      if(!key.startsWith(start)) continue;
+      const work=JSON.parse(localStorage.getItem(key));
+      const name=key.slice(start.length);
+      for(const result of [...(work.history||[]),...(work.results||[])]){
+        if(result.date) rows.push({...result,name,subject:label});
+      }
+    }
+  }
+  return rows.sort((a,b)=>b.time-a.time||a.name.localeCompare(b.name,'ja',{numeric:true}));
+}
+function updateExport(){
+  const count=records().length;
+  $('export').disabled=!count;
+  $('recordCount').textContent='全教科・全員分　'+count+'枚';
+}
+function formatSheet(sheet,columns){
+  sheet.columns=columns.map(([header,width])=>({header,width}));
+  sheet.views=[{state:'frozen',ySplit:1}];
+  sheet.properties.defaultRowHeight=24;
+  sheet.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:1'};
+}
+function finishSheet(sheet){
+  sheet.autoFilter={from:{row:1,column:1},to:{row:sheet.rowCount,column:sheet.columnCount}};
+  sheet.eachRow((row,index)=>{
+    row.eachCell({includeEmpty:true},cell=>{
+      const header=index===1;
+      cell.font={name:'BIZ UDPゴシック',size:11,bold:header,color:{argb:header?'FFFFFFFF':'FF3A231C'}};
+      cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:header?'FF533F78':index%2?'FFFFFFFF':'FFF2F5FA'}};
+      cell.alignment={vertical:'middle',wrapText:true};
+    });
+  });
+}
+async function exportBook(){
+  const rows=records();
+  if(!rows.length) return;
+  if(!window.ExcelJS) throw Error('Excel出力の読み込みに失敗しました。ページを再読み込みしてください。');
+  $('export').disabled=true;
+  try{
+    const book=new ExcelJS.Workbook();
+    const log=book.addWorksheet('宿題記録');
+    const summary=book.addWorksheet('児童生徒別集計');
+    formatSheet(log,[['配布日',16],['名前・番号',20],['教科',10],['宿題',22],['順番',9],['単元・内容',34],['難易度',12],['シード値',13],['評価',10],['次のおすすめ',26],['次の難易度',15],['次のシード値',17]]);
+    formatSheet(summary,[['名前・番号',22],['教科',12],['配布枚数',14],['◎ よくできた',19],['○ できた',16],['△ 難しかった',20],['未評価',14],['最終配布日',18]]);
+    const totals=new Map();
+    for(const entry of rows){
+      const {name,subject,date,level,seed,score,title,number,task}=entry;
+      const next=recommendation(entry);
+      const day=new Date(Date.UTC(...date.split('/').map((part,i)=>Number(part)-(i===1?1:0))));
+      const line=log.addRow([day,name,subject,task,number,title||'プリント',level||'固定',seed,score||'未評価',next.reason||'',score?(next.level||'固定'):'',score?next.seed:'']);
+      line.height=40;
+      const key=JSON.stringify([name,subject]);
+      if(!totals.has(key)) totals.set(key,{name,subject,day,total:0,'◎':0,'○':0,'△':0,none:0});
+      const tally=totals.get(key);
+      tally.total++;
+      tally[score||'none']++;
+      if(day>tally.day) tally.day=day;
+    }
+    for(const t of [...totals.values()].sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true}))){
+      summary.addRow([t.name,t.subject,t.total,t['◎'],t['○'],t['△'],t.none,t.day]);
+    }
+    log.getColumn(1).numFmt='yyyy/mm/dd';
+    summary.getColumn(8).numFmt='yyyy/mm/dd';
+    finishSheet(log);
+    finishSheet(summary);
+    const bytes=await book.xlsx.writeBuffer();
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    link.download='宿題記録_'+new Date().toLocaleDateString('ja-JP').replaceAll('/','-')+'.xlsx';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  }finally{updateExport();}
+}
+$('export').onclick=()=>run(exportBook);
 function refresh(){
+  updateExport();
   const base=prefix();
   people=Object.keys(localStorage).filter(k=>k.startsWith(base)).sort((a,b)=>a.localeCompare(b,'ja',{numeric:true})).map(key=>{
     const raw=localStorage.getItem(key);
@@ -189,7 +410,7 @@ function refresh(){
   list.replaceChildren();
   $('count').textContent='保存した設定（'+people.length+'人）';
   for(const person of people){
-    const {name,work,raw}=person;
+    const {name,work}=person;
     const row=document.createElement('div');
     row.className='row person';
     const label=document.createElement('label');
@@ -206,11 +427,13 @@ function refresh(){
     info.className='grow';
     info.textContent=(work.title||'宿題')+' ・ '+work.items.length+'件';
     row.append(label,info,action('編集',()=>edit(person)),action('削除',()=>{
-      if(confirm(name+' のこの教科の設定を削除しますか？') && localStorage.getItem(base+name)===raw){
+      if(confirm(name+' のこの教科の設定と宿題記録をすべて削除しますか？') && localStorage.getItem(base+name)===person.raw){
         localStorage.removeItem(base+name);
         refresh();
       }
     }));
+    row.append(assessment(person));
+    if(work.history?.length) row.append(assessment(person,true));
     list.append(row);
   }
   const n=current()?.items?.length||0;
@@ -250,6 +473,8 @@ function closeView(){
   $('viewer').close();
   frame.removeAttribute('srcdoc');
   $('commit').onclick=null;
+  $('record').hidden=true;
+  $('record').onclick=null;
 }
 $('viewer').oncancel=e=>{e.preventDefault();$('closeView').click();};
 // Each subject keeps its generator inside a closure. Expose only the homework
@@ -269,6 +494,7 @@ async function openSubject(caption,editing){
     const bridge=`
       window.individual = {
         read: () => hw,
+        describeItem: item => item.st ? favName(item.st) : hwName(item).name,
         edit(value){
           hw = value;
           hwRender();
@@ -309,14 +535,34 @@ async function openSubject(caption,editing){
 }
 async function edit({name,raw}){
   const api=await openSubject(name+' ｜ まとめて宿題に入れて保存',true);
-  try{api.edit(JSON.parse(raw));}catch(e){closeView();throw e;}
+  const original=JSON.parse(raw);
+  const editable=JSON.parse(raw);
+  if(editable){
+    delete editable.results;
+    delete editable.history;
+  }
+  const before=JSON.stringify(editable);
+  try{api.edit(editable);}catch(e){closeView();throw e;}
   $('closeView').onclick=()=>{
-    if(JSON.stringify(api.read())!==(raw||'null') && !confirm('変更を破棄しますか？')) return;
+    if(JSON.stringify(api.read())!==before && !confirm('変更を破棄しますか？')) return;
     closeView();
   };
   $('commit').disabled=false;
   $('commit').onclick=()=>{
-    try{save(name,api.read(),raw);closeView();}
+    try{
+      const work=JSON.parse(JSON.stringify(api.read()));
+      if(work){
+        const removed=(original?.results||[]).filter((result,index)=>
+          result.date && !work.items.some(item=>JSON.stringify(item)===JSON.stringify(original.items[index])));
+        work.history=[...removed,...(original?.history||[])];
+        work.results=work.items.map(item=>{
+          const index=original?.items.findIndex(old=>JSON.stringify(old)===JSON.stringify(item));
+          return original?.results?.[index]||{...initial(item),title:api.describeItem(item)};
+        });
+      }
+      save(name,work,raw);
+      closeView();
+    }
     catch(e){alert(e.message);}
   };
 }
@@ -326,15 +572,15 @@ $('batch').onclick=()=>run(async()=>{
   try{
     const pages=[];
     let container;
-    for(const {name,raw} of group){
-      const work=JSON.parse(raw);
+    const assignments=[];
+    for(const person of group){
+      const {name,raw}=person;
+      const work=prepareWork(raw,$('mode').value);
+      const results=work.items.map((item,index)=>({
+        ...initial(item),title:api.describeItem(item),...stamp(),number:index+1,task:work.title||'宿題'
+      }));
+      assignments.push({person,results});
       work.title=name+'　'+(work.title||'宿題');
-      if($('mode').value==='new'){
-        for(const item of work.items){
-          const state=item.st||item;
-          state.seed=(Number(state.seed||1)+Math.floor(Math.random()*999998))%999999+1;
-        }
-      }
       container=api.make(work,$('answers').checked);
       const sheets=Array.from(container.querySelectorAll('.sheet'));
       if(sheets.length<work.items.length) throw Error(name+' の問題をすべて作れませんでした。設定を確認してください。');
@@ -356,6 +602,16 @@ $('batch').onclick=()=>run(async()=>{
       return img.decode().catch(()=>{});
     }));
     $('caption').textContent=group.length+'人分 ・ '+pages.length+'ページ';
+    $('record').hidden=false;
+    $('record').disabled=false;
+    $('record').textContent='今回の宿題に記録';
+    $('record').onclick=()=>{
+      try{
+        recordBatch(assignments);
+        $('record').disabled=true;
+        $('record').textContent='記録済み';
+      }catch(error){alert(error.message);}
+    };
     $('commit').onclick=()=>frame.contentWindow.print();
     $('commit').disabled=false;
   }catch(e){closeView();throw e;}
@@ -365,4 +621,5 @@ run(refresh);
 </script>
 </body>
 </html>
+
 
