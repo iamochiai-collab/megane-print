@@ -711,6 +711,7 @@
      GoatCounter の設定「Allow adding visitor counts on your website」を オンにすると出る */
   (function () {
     const BASE = "https://megane-print.goatcounter.com/counter/TOTAL.json";
+    const PAST = 500;   // ★ GoatCounter を入れる前の分（ざっくり）。「のべ」にだけ足す
     const box = document.getElementById("visits");
     // 今週 = 日本時間の 月曜日から
     const now = new Date(Date.now() + 9 * 3600 * 1000);
@@ -725,7 +726,8 @@
     }
     Promise.all([get(BASE + "?start=" + start), get(BASE)]).then(function (v) {
       document.getElementById("v-week").textContent = v[0];
-      document.getElementById("v-total").textContent = v[1];
+      const total = parseInt(String(v[1]).replace(/[^0-9]/g, ""), 10) || 0;
+      document.getElementById("v-total").textContent = (total + PAST).toLocaleString("ja-JP");
       box.classList.remove("is-hidden");
     }).catch(function () { /* 数がとれないときは 出さない */ });
   })();
