@@ -356,6 +356,10 @@
   .vdone button{ margin-left:.6em; padding:.25rem .8rem; border:2px solid currentColor; border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:.85rem; cursor:pointer; }
   @media (prefers-reduced-motion: reduce){ .vsend, .vchips button, .chips button{ transition:none; } .vsend:hover:not(:disabled){ transform:none; } }
 
+  .goals{ margin:0 0 14px; }
+  .goals h2{ margin:0 0 7px; font-size:1rem; }
+  .goal-count{ margin:.45rem 0 0; color:var(--sub); font-size:.88rem; }
+  .goal-count:empty{ display:none; }
   /* ===== サイトのプレビュー（パソコンだけ） ===== */
   .preview{
     position:fixed; z-index:50;
@@ -513,6 +517,11 @@
       <ul id="news-list"></ul>
     </section>
 
+    <section class="goals voice" aria-labelledby="goals-h">
+      <h2 id="goals-h">練習したいことから さがす</h2>
+      <div class="vchips" id="goal-chips" role="group" aria-label="練習したいこと"></div>
+      <p id="goal-count" class="goal-count" role="status"></p>
+    </section>
     <div class="finder" role="search">
       <div class="finder-box">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>
@@ -526,7 +535,7 @@
     </nav>
 
     <main id="subjects"></main>
-    <p class="finder-none is-hidden" id="none">見つかりませんでした。ことばを かえるか、「すべて」を おしてください。</p>
+    <p class="finder-none is-hidden" id="none">見つかりませんでした。ことばを かえるか、学年や 練習したいことの しぼりこみを はずしてください。</p>
 
     <section class="voice" aria-labelledby="voice-h">
       <h2 id="voice-h">先生の声をおしえてください</h2>
@@ -631,6 +640,14 @@
     /* ★ 写真の送り先（Apps Script のウェブアプリのURL）。入れると「写真」が出る */
     photoUrl: "https://script.google.com/macros/s/AKfycbwe6zDOdmWSpfmCZHMXVj5OlbxnXDQPWs_wf87RHIU-QL5w2yS08Sg2ub0sZNRwRv7c/exec"
   };
+  // 教科をまたいで使う入口。リンク先は既存の教材カードと同じ。
+  const GOALS = [
+    { id: "", label: "ぜんぶ" },
+    { id: "shopping", label: "買い物", keys: ["budget", "okane", "shokugyo"] },
+    { id: "time", label: "時刻", keys: ["sansu", "shokugyo"] },
+    { id: "work", label: "仕事の記録", keys: ["shokugyo", "kokugo"] },
+    { id: "story", label: "お話を読む・書く", keys: ["story", "kokugo"] }
+  ];
   const SUBJECTS = [
     {
       name: "国語",
@@ -643,6 +660,14 @@
           url: "https://iamochiai-collab.github.io/Kokugo-worksheet-generator/",
           key: "kokugo",
           tags: ["ようじ","小学校","中学","特別支援","ひらがな","カタカナ","漢字","読解","日記","作文","宿題","かんじ","にっき","さくぶん","しゅくだい","どっかい"]
+        },
+        {
+          ji: "話",
+          name: "同じお話で 3つのプリント",
+          desc: "同じ3場面の絵で、順番に並べる・文と結ぶ・一文を書く練習。",
+          url: "story.html",
+          key: "story",
+          tags: ["小学校","中学","高校","特別支援","読解","作文","お話","おはなし","じゅんばん"]
         },
         {
           ji: "漢",
@@ -673,6 +698,14 @@
           url: "https://iamochiai-collab.github.io/Math-worksheet-generator/",
           key: "sansu",
           tags: ["ようじ","小学校","中学","高校","特別支援","計算","図形","グラフ","時計","お金","くらしの数学","電車","けいさん","とけい","おかね","でんしゃ","ずけい","すうがく"]
+        },
+        {
+          ji: "買",
+          name: "チラシを見て、予算内で買おう",
+          desc: "予算の中で品物を選び、組み合わせや合計を考えるプリント。",
+          url: "shopping.html",
+          key: "budget",
+          tags: ["小学校","中学","高校","特別支援","お金","買い物","かいもの","予算","チラシ","けいさん"]
         },
         {
           ji: "円",
@@ -785,6 +818,7 @@
         const li = el("li", "item");
         li.dataset.search = (s.name + " " + s.desc + " " + (s.tags || []).join(" ")).toLowerCase();
         li.dataset.tags = (s.tags || []).join(" ");
+        li.dataset.key = s.key;
         const a = el("a");
         a.href = s.url;
 
@@ -875,6 +909,20 @@
     const none = document.getElementById("none");
     const CHIPS = ["すべて", "ようじ", "小学校", "中学", "高校", "特別支援"];
     let chip = "すべて";
+    let goal = GOALS[0];
+    const goalBox = document.getElementById("goal-chips");
+    const goalCount = document.getElementById("goal-count");
+    GOALS.forEach(function (g) {
+      const b = el("button", null, g.label);
+      b.type = "button";
+      b.setAttribute("aria-pressed", g === goal ? "true" : "false");
+      b.addEventListener("click", function () {
+        goal = g;
+        goalBox.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        apply();
+      });
+      goalBox.appendChild(b);
+    });
     CHIPS.forEach(function (c) {
       const li = el("li");
       const b = el("button", null, c);
@@ -900,18 +948,20 @@
           const hay = norm(li.dataset.search);
           const okWord = words.every(function (w) { return hay.indexOf(w) !== -1; });
           const okChip = chip === "すべて" || li.dataset.tags.split(" ").indexOf(chip) !== -1;
-          const ok = okWord && okChip;
+          const okGoal = !goal.id || goal.keys.includes(li.dataset.key);
+          const ok = okWord && okChip && okGoal;
           li.classList.toggle("is-hidden", !ok);
           if (ok) n++;
         });
         const empty = sec.querySelector(".empty");
-        const hide = n === 0 && !(empty && !words.length && chip === "すべて");
+        const hide = n === 0 && !(empty && !words.length && chip === "すべて" && !goal.id);
         sec.classList.toggle("is-hidden", hide);
         const j = document.querySelector('#jump li[data-target="' + sec.id + '"]');
         if (j) j.classList.toggle("is-hidden", hide);
         shown += n;
       });
       none.classList.toggle("is-hidden", shown > 0);
+      goalCount.textContent = goal.id ? goal.label + "：" + shown + "件" : "";
     }
     q.addEventListener("input", apply);
   })();

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#edf6ff">
+<title>予算内で かいもの | メガネプリント教材庫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{font-family:"BIZ UDPGothic",sans-serif;color:#172b40;background-color:#f3f8ff;background-image:linear-gradient(#dce8f655 1px,transparent 1px),linear-gradient(90deg,#dce8f655 1px,transparent 1px);background-size:23px 23px;line-height:1.55;--blue:#155794;--line:#96b2cb;--pale:#e8f4ff}
+*{box-sizing:border-box}body{margin:0}.layout{width:min(100% - 24px,860px);margin:20px auto}.back{color:#164d80;display:inline-block;margin:0 0 12px;font-weight:700}.tools{display:flex;align-items:end;flex-wrap:wrap;gap:10px;padding:14px 16px;margin:0 0 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff}.tools label{display:grid;gap:4px;font-size:.88rem;font-weight:700}.tools button,.tools select{color:#173452;font:inherit;font-weight:700;min-height:42px;border:1.5px solid #8daac5;border-radius:9px;background:white;padding:7px 10px}.tools button{cursor:pointer}.tools .primary{background:var(--blue);color:white;border-color:var(--blue)}*:focus-visible{outline:3px solid #9c4100;outline-offset:3px}.worksheet{padding:clamp(14px,4vw,28px);background:#fff;border:1.5px solid var(--line);border-radius:15px;box-shadow:0 3px 9px #19345418}.type{margin:0;color:var(--blue);font-size:.9rem;font-weight:700}h1{font-size:clamp(1.45rem,5vw,2.1rem);margin:4px 0 8px;line-height:1.25}.meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin:10px 0}.name-line{display:inline-block;min-width:140px;border-bottom:1px solid}.prompt{margin:10px 0 14px;border-left:5px solid var(--blue);background:var(--pale);padding:8px 12px}.prompt p{margin:0}.budget{font-weight:700;font-size:1.23em}.market{border:1.5px solid #52677a;border-radius:10px;padding:11px 13px}.market h2,.work h2{font-size:1.05rem;margin:0 0 7px}.stalls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stall h3{margin:0 0 5px;border-bottom:1px solid #52677a;font-size:1rem}.stall ul{margin:0;padding:0;list-style:none}.stall li{display:flex;gap:6px;justify-content:space-between;min-height:34px;align-items:center;border-bottom:1px dotted #98a7b3}.stall li:last-child{border:0}.price{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.work{margin-top:14px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{padding:8px 11px;border:1.5px solid #52677a;border-radius:9px;min-height:68px}.choice b{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border:1px solid;border-radius:50%;margin-right:6px}.blank{display:inline-block;height:2em;min-width:6em;border-bottom:1px solid;vertical-align:middle}.blank.short{min-width:3.4em}.rows{display:grid;gap:5px}.key{margin-top:16px;padding:10px 12px;border:1.5px dashed #52677a;border-radius:9px;background:#f4f8fc}.key h2{margin:0;font-size:1.06rem}.key p,.key ul{margin:6px 0}.key ul{padding-left:1.4em}.visually-hidden{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:510px){.choices{grid-template-columns:1fr}.stalls{gap:10px}.market{padding:9px}.stall li{font-size:.9rem}.stall h3{font-size:.9rem}.tools{padding:10px}.tools label{width:100%}.tools label select{width:100%}}
+@page{size:A4 portrait;margin:14mm}
+@media print{:root{background:#fff;color:#000;font-size:13pt}.layout{margin:0;width:100%}.tools,.back,.visually-hidden{display:none!important}.worksheet{padding:0;border:0;border-radius:0;box-shadow:none}.type{color:#000}.prompt{background:none;border-color:#000}.market,.choice,.key,.stall h3,.stall li{border-color:#000}.key{background:none}.stalls,.choices{grid-template-columns:1fr 1fr}.market,.work,.key{break-inside:avoid}.worksheet .key{display:none!important}.worksheet.print-key .key{display:block!important}}
+</style>
+</head>
+<body>
+<main class="layout">
+<a class="back" href="index.html">← メガネプリント教材庫へ</a>
+<section class="tools" aria-label="プリントの設定">
+<label>むずかしさ<select id="level"><option value="1">★1　2つから えらぶ</option><option value="2">★2　じぶんで えらぶ</option></select></label>
+<button type="button" id="another">べつの もんだい</button>
+<button type="button" id="toggle" aria-controls="key" aria-expanded="false">こたえを 見る</button>
+<button type="button" id="print" class="primary">プリントを 印刷</button>
+<button type="button" id="printKey">答えつきで 印刷</button>
+</section>
+<article class="worksheet" id="sheet" aria-labelledby="title">
+<p class="type" id="type"></p>
+<h1 id="title">チラシを 見て、よさん内で かいもの</h1>
+<div class="meta"><span>なまえ <span class="name-line"></span></span><span id="variant"></span></div>
+<div class="prompt" id="prompt"></div>
+<section class="market" aria-labelledby="market-title"><h2 id="market-title">おみせの チラシ</h2><div class="stalls" id="stalls"></div></section>
+<section class="work" id="work" aria-labelledby="work-title"></section>
+<section class="key" id="key" aria-labelledby="key-title" hidden></section>
+</article>
+<p id="status" class="visually-hidden" role="status"></p>
+<noscript>このプリントを作るには、ブラウザーの JavaScript をオンにしてください。</noscript>
+</main>
+<script>
+"use strict";
+const variants=[
+{budget:500,food:[["あんパン",190],["サンドイッチ",340],["メロンパン",240]],drink:[["お茶",120],["ジュース",180],["牛乳",160]],pairs:[[0,1],[1,1]]},
+{budget:500,food:[["ジャムパン",210],["カレーパン",270],["ホットドッグ",350]],drink:[["水",110],["お茶",150],["ジュース",170]],pairs:[[2,2],[1,1]]},
+{budget:400,food:[["あんパン",170],["チーズパン",220],["サンドイッチ",290]],drink:[["水",100],["牛乳",130],["お茶",140]],pairs:[[1,1],[2,1]]},
+{budget:600,food:[["たまごパン",320],["ツナサンド",390],["チーズパン",250]],drink:[["ジュース",220],["お茶",170],["牛乳",190]],pairs:[[1,0],[0,2]]},
+{budget:500,food:[["バターロール",160],["チーズパン",230],["サンドイッチ",350]],drink:[["水",120],["お茶",150],["ジュース",190]],pairs:[[2,1],[2,2]]},
+{budget:400,food:[["クリームパン",190],["メロンパン",240],["ホットドッグ",320]],drink:[["水",100],["お茶",140],["ジュース",170]],pairs:[[2,0],[1,0]]}
+];
+const $=id=>document.getElementById(id);
+const letters=["ア","イ"];
+const initial=Number(new URL(location.href).searchParams.get("q"));
+let current=Number.isInteger(initial)&&initial>=1&&initial<=variants.length?initial-1:0;
+if(new URL(location.href).searchParams.get("level")==="2") $("level").value="2";
+function pair(v,[f,d]){return {food:v.food[f][0],drink:v.drink[d][0],total:v.food[f][1]+v.drink[d][1]};}
+function label(x){return x.food+" と "+x.drink;}
+function stall(title,items){return '<section class="stall"><h3>'+title+'</h3><ul>'+items.map(([name,price])=>'<li><span>'+name+'</span><span class="price">'+price+' 円</span></li>').join('')+'</ul></section>';}
+function showAnswer(visible){
+ $("key").hidden=!visible;
+ $("toggle").setAttribute("aria-expanded",String(visible));
+ $("toggle").textContent=visible?"こたえを かくす":"こたえを 見る";
+}
+function render(announce){
+ const v=variants[current],level=$("level").value,within=x=>x.total<=v.budget;
+ const shown=v.pairs.map(p=>pair(v,p));
+ const all=v.food.flatMap((_,f)=>v.drink.map((_,d)=>pair(v,[f,d]))).filter(within);
+ $("type").textContent="算数プリント　"+(level==="1"?"★1":"★2");
+ $("variant").textContent="もんだい No. "+(current+1);
+ $("prompt").innerHTML='<p>よさん：<span class="budget">'+v.budget+' 円</span></p><p>パンと のみものを 1つずつ 買います。'+(level==="1"?"よさん内で 買える くみあわせに ○を つけましょう。":"よさん内で 買える くみあわせを 1つ えらび、ぜんぶで 何円か 書きましょう。")+'</p>';
+ $("stalls").innerHTML=stall("パン",v.food)+stall("のみもの",v.drink);
+ if(level==="1"){
+   $("work").innerHTML='<h2 id="work-title">どちらが 買えますか？</h2><div class="choices">'+shown.map((x,i)=>'<div class="choice"><b>'+letters[i]+'</b><span>'+label(x)+'</span></div>').join('')+'</div>';
+   $("key").innerHTML='<h2 id="key-title">こたえ</h2><p><strong>'+letters[shown.findIndex(within)]+'</strong> が 買えます。</p><ul>'+shown.map((x,i)=>'<li>'+letters[i]+'：'+x.total+' 円'+(within(x)?'（よさん内）':'（よさんを こえる）')+'</li>').join('')+'</ul>';
+ }else{
+   $("work").innerHTML='<h2 id="work-title">えらんだ くみあわせ</h2><div class="rows"><div>パン <span class="blank"></span>　<span class="blank short"></span> 円</div><div>のみもの <span class="blank"></span>　<span class="blank short"></span> 円</div><div><strong>ぜんぶで</strong> <span class="blank short"></span> 円</div></div>';
+   $("key").innerHTML='<h2 id="key-title">こたえ：買える くみあわせ</h2><p>どれか 1つを 書けたら 正解です。</p><ul>'+all.map(x=>'<li>'+label(x)+'：'+x.total+' 円</li>').join('')+'</ul>';
+ }
+ showAnswer(false);
+ if(announce) $("status").textContent=(level==="1"?"レベル1":"レベル2")+"、もんだい "+(current+1)+"を表示しました。";
+}
+$("level").addEventListener("change",()=>render(true));
+$("another").addEventListener("click",()=>{current=(current+1)%variants.length;render(true);});
+$("toggle").addEventListener("click",()=>showAnswer($("key").hidden));
+function printPage(withAnswer){
+ const wasVisible=!$("key").hidden;
+ $("sheet").classList.toggle("print-key",withAnswer);
+ if(withAnswer) showAnswer(true);
+ window.print();
+ $("sheet").classList.remove("print-key");
+ showAnswer(wasVisible);
+}
+$("print").addEventListener("click",()=>printPage(false));
+$("printKey").addEventListener("click",()=>printPage(true));
+render(false);
+</script>
+</body>
+</html>
+
