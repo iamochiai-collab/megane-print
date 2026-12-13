@@ -3,41 +3,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>個別の宿題｜メガネプリント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f6f9fb;color:#3a231c;font:16px/1.65 "BIZ UDPGothic","Yu Gothic",sans-serif}
-main{max-width:860px;margin:auto;padding:24px 16px}
-a{color:#23587b;font-weight:bold}
-h1{font-size:1.65rem;margin:18px 0}
-h2{font-size:1.15rem;margin:0}
-section{background:white;border:2px solid #3a231c;border-radius:18px;padding:18px;margin:18px 0;box-shadow:0 4px #3a231c}
-button,input,select{font:inherit;color:inherit;border:2px solid #3a231c;border-radius:10px;background:white;padding:8px 12px;max-width:100%}
-button,select,label{cursor:pointer;font-weight:bold}
-button:hover{background:#eaf6ff}
-button:disabled{opacity:.5;cursor:default}
-.primary{background:#ffcf5b}
-.primary:hover{background:#ffdb85}
-.row,label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.row{margin:10px 0}
-.grow{flex:1;min-width:100px;overflow-wrap:anywhere}
-input[type=checkbox]{width:21px;height:21px;accent-color:#22567b}
-small{display:block;color:#645950}
-.person{border-top:1px solid #ded9d3;padding:10px 0}
-#status{color:#943614;font-weight:bold}
-dialog{padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none}
-dialog[open]{display:flex;flex-direction:column}
-nav{padding:6px 12px;background:#fff5d9}
-iframe{width:100%;flex:1;border:0}
+  :root{
+    --paper:#F6F9FB;
+    --grid:#DCE7EE;
+    --ink:#3A231C;
+    --sub:#6A5A52;
+    --card:#FFFFFF;
+    --line:#C8D5DE;
+    --hover:#F0F5F8;
+  }
+
+  /* 教科の色（明るい画面 / 暗い画面） */
+  .c-red   { --c:#C23B33; }
+  .c-blue  { --c:#2B66AE; }
+  .c-yellow{ --c:#A87F00; }
+  .c-green { --c:#2E8A57; }
+  .c-purple{ --c:#7A4FB0; }
+  .c-gray  { --c:#6E6259; }
+
+  *{ box-sizing:border-box; }
+
+  /* メガネのマウスポインター（数字はクリックする位置＝メガネの真ん中） */
+  html{ cursor:url("cursor.png") 24 10, auto; }
+  a, button{ cursor:url("cursor-hover.png") 24 10, pointer; }
+  @media (prefers-reduced-motion: no-preference){ html{ scroll-behavior:smooth; } }
+  body{
+    margin:0;
+    color:var(--ink);
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    font-family:"BIZ UDPGothic", system-ui, sans-serif;
+    line-height:1.7;
+  }
+  .wrap{ position:relative; z-index:1; max-width:760px; margin:0 auto; padding:56px 16px 72px; }
+  .subject-head{
+    display:flex; align-items:center; gap:12px;
+    margin:0 0 16px;
+    font-size:1.4rem; font-weight:700;
+    color:var(--c);
+  }
+  .subject-head::after{
+    content:""; flex:1; height:2px;
+    background:var(--c); opacity:.35; border-radius:2px;
+  }
+  .wrap{padding-top:20px}
+  button{max-width:100%}
+  #name{min-width:160px}
+  header{text-align:center}
+  header img{display:block;width:min(310px,80%);height:auto;margin:0 auto 12px}
+  header a{color:var(--sub);font-size:.9rem;text-decoration:none}
+  h1.subject-head{--c:#7A4FB0;margin-top:10px}
+  h2{font-size:1.12rem;margin:0}
+  p,small{color:var(--sub);margin:.4em 0;font-size:.95rem}
+  small{display:block;font-size:.86rem}
+  section{
+    background:var(--card);border:1px solid var(--line);border-left:8px solid var(--c);
+    border-radius:10px;padding:18px 20px;margin-top:18px;
+  }
+  fieldset{min-width:0;border:0;margin:0;padding:0}
+  fieldset label{position:relative}
+  fieldset input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  fieldset span,button{
+    padding:.4rem 1rem;border:2px solid var(--c);border-radius:999px;
+    background:var(--card);color:var(--c);font:inherit;font-weight:700;
+  }
+  fieldset input:checked + span,button:enabled:hover,.primary{
+    background:var(--c);color:white;
+  }
+  fieldset input:focus-visible + span,:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  .primary:enabled:hover{filter:brightness(.88)}
+  button:disabled{color:var(--sub);border-color:var(--line);background:var(--paper);cursor:default}
+  input[type=text],select{
+    font:inherit;color:inherit;border:2px solid var(--line);border-radius:10px;
+    background:var(--card);padding:9px 12px;max-width:100%;
+  }
+  .row,label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  label,select{font-weight:700;cursor:pointer}
+  .row{margin:12px 0}
+  .grow{flex:1;min-width:120px;overflow-wrap:anywhere}
+  input[type=checkbox]{width:20px;height:20px;accent-color:var(--c)}
+  .person{border-top:1px dashed var(--line);padding:10px 0}
+  #status{color:var(--ink);font-weight:bold;margin-top:14px}
+  dialog{padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;color:inherit}
+  dialog[open]{display:flex;flex-direction:column}
+  nav.row{margin:0;padding:10px 14px;background:var(--paper);border-bottom:1px solid var(--line)}
+  iframe{width:100%;flex:1;border:0;min-height:0}
+  @media(max-width:600px){
+    section{padding:14px;border-left-width:5px}
+    #name,#batch,#mode,.person span{flex-basis:100%;width:100%}
+    fieldset span,button{padding:.4rem .7rem;font-size:.93rem}
+    nav .grow{min-width:70px;font-size:.82rem}
+  }
 </style>
-<main>
-<a href="./">‹ メガネプリント教材庫</a>
-<h1>個別の宿題</h1>
-<label>教科 <select id="subject"><option value="Kokugo">国語</option><option value="Math">算数</option><option value="Science">理科</option></select></label>
+<body class="c-red">
+<main class="wrap">
+<header>
+  <a href="./"><img id="logo" alt="メガネプリント教材庫" width="1200" height="540">教材庫にもどる</a>
+</header>
+<h1 class="subject-head">個別の宿題</h1>
+<fieldset id="subject" class="row" aria-label="教科">
+  <label class="c-red"><input type="radio" name="subject" value="Kokugo" checked><span>国語</span></label>
+  <label class="c-blue"><input type="radio" name="subject" value="Math"><span>算数</span></label>
+  <label class="c-green"><input type="radio" name="subject" value="Science"><span>理科</span></label>
+</fieldset>
 <section>
 <h2>一人分の設定を保存</h2>
 <p>名前や出席番号を入力し、「問題を選ぶ」から教科の「まとめて宿題」にプリントを入れてください。</p>
 <form id="add" class="row">
-<input id="name" class="grow" maxlength="16" placeholder="例　出席番号 01" aria-label="名前または出席番号" required>
+<input type="text" id="name" class="grow" maxlength="16" placeholder="例　出席番号 01" aria-label="名前または出席番号" required>
 <button class="primary">問題を選ぶ</button>
 <button id="import" type="button">今の宿題を取り込む</button>
 </form>
@@ -64,7 +144,9 @@ iframe{width:100%;flex:1;border:0}
 const $ = id => document.getElementById(id);
 const keys = {Kokugo:'kokugo-hw',Math:'sansu-print:hw',Science:'rika-print:hw'};
 const frame = document.querySelector('iframe');
-const subject = () => $('subject').value;
+const season = ['winter','spring','summer','autumn'][Math.floor((new Date().getMonth()+1)%12/3)];
+$('logo').src = 'seasons/logo-'+season+'.png?v=1';
+const subject = () => $('subject').querySelector(':checked').value;
 const prefix = () => 'megane:individual:v1:' + subject() + ':';
 const selected = new Set();
 let people = [];
@@ -151,7 +233,11 @@ function student(){
   if(localStorage.getItem(prefix()+name)!==null) throw Error('登録済みです。一覧の「編集」を使ってください。');
   return name;
 }
-$('subject').onchange=()=>{selected.clear();run(refresh);};
+$('subject').onchange=event=>{
+  document.body.className=event.target.closest('label').className;
+  selected.clear();
+  run(refresh);
+};
 $('all').onchange=()=>{
   selected.clear();
   if($('all').checked) people.forEach(p=>selected.add(p.name));
@@ -274,6 +360,9 @@ $('batch').onclick=()=>run(async()=>{
     $('commit').disabled=false;
   }catch(e){closeView();throw e;}
 });
+document.body.className=$('subject').querySelector(':checked').closest('label').className;
 run(refresh);
 </script>
+</body>
 </html>
+
