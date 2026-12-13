@@ -614,9 +614,11 @@
 
   /*
     ★ おしらせ：上に新しいものを足す。date は 年-月-日、site は上の key（サイト名は色つきで自動で前につく）
-      14日いないの おしらせがあるサイトのカードには「NEW」がつく
+      7日いないの おしらせがあるサイトのカードには「NEW」がつく
   */
   const NEWS = [
+    { date: "2026-12-13", site: "budget", text: "「チラシを見て、予算内で買おう」が入りました。トップの「練習したいことから さがす」でも、買い物や時刻などから教材を探せます。" },
+    { date: "2026-12-13", site: "story", text: "同じお話で、順番に並べる・絵と文を結ぶ・一文を書く、3つのプリントが作れます。" },
     { date: "2026-12-13", text: "国語・算数・理科・社会・職業プリントの右はしに「ご要望」をつけました。いま見ているプリントの番号（シード）や設定も、ボタン1つで入れて送れます。このページの下の「先生の声」からも送れます。" },
     { date: "2026-12-09", site: "kokugo", text: "「日記を書こう」「絵日記をかこう」「日記メモを書こう」が入りました。" },
     { date: "2026-12-08", site: "shokugyo", text: "特別支援学校 高等部の「職業」のプリントができました。高等部1段階・2段階の29単元です。" },
@@ -786,11 +788,11 @@
   const main = document.getElementById("subjects");
 
   function dayDiff(dateStr) {
-    const d = new Date(dateStr + "T00:00:00");
+    const d = new Date(dateStr + "T00:00:00+09:00");
     return (Date.now() - d.getTime()) / 86400000;
   }
   function isNew(key) {
-    return NEWS.some(function (n) { return n.site === key && dayDiff(n.date) >= 0 && dayDiff(n.date) < 14; });
+    return NEWS.some(function (n) { return n.site === key && dayDiff(n.date) >= 0 && dayDiff(n.date) < 7; });
   }
 
   SUBJECTS.forEach(function (sub, i) {
