@@ -308,20 +308,43 @@
   .finder-none{ margin:20px 0 0; padding:16px 20px; border:2px dashed var(--line); border-radius:10px; color:var(--sub); }
   .is-hidden{ display:none !important; }
 
-  /* ===== ご意見・ご要望 ===== */
+  /* ===== 先生の声（ご意見フォーム） ===== */
   .voice{
-    margin:56px 0 0; padding:20px 22px; background:var(--card); border:2px solid var(--ink); border-radius:16px;
-    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    margin:56px 0 0; padding:22px 24px 24px; background:var(--card); border:2px solid var(--ink); border-radius:16px;
   }
-  .voice b{ display:block; font-size:1.1rem; }
-  .voice p{ margin:.2rem 0 0; color:var(--sub); font-size:.92rem; }
-  .voice a{
-    display:inline-block; padding:.6rem 1.3rem; border-radius:999px; background:var(--ink); color:#fff;
-    font-weight:700; text-decoration:none; white-space:nowrap; transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+  .voice h2{ margin:0; font-size:1.2rem; }
+  .voice-lead{ margin:.3rem 0 0; color:var(--sub); font-size:.92rem; }
+  .vq{ margin:18px 0 0; padding:0; border:0; min-width:0; }
+  .vq legend, .vq > label{ display:block; padding:0; margin:0 0 8px; font-weight:700; font-size:.98rem; }
+  .vq small{ font-weight:400; color:var(--sub); font-size:.85rem; margin-left:.3em; }
+  .vchips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .vchips button{
+    padding:.4rem 1rem; border:2px solid var(--line); border-radius:999px; background:var(--card);
+    color:var(--ink); font:inherit; font-size:.92rem; font-weight:700; cursor:pointer;
+    transition:background-color .15s, border-color .15s, color .15s;
   }
-  .voice a:hover{ transform:translateY(-2px); }
-  .voice a:focus-visible{ outline:3px solid #2B66AE; outline-offset:3px; }
-  @media (prefers-reduced-motion: reduce){ .voice a, .chips button{ transition:none; } .voice a:hover{ transform:none; } }
+  .vchips button:hover{ border-color:var(--ink); }
+  .vchips button[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .vchips button:focus-visible, .voice select:focus-visible, .voice textarea:focus-visible,
+  .voice input:focus-visible, .vsend:focus-visible{ outline:3px solid #2B66AE; outline-offset:2px; }
+  .voice select, .voice textarea, .voice input{
+    width:100%; box-sizing:border-box; padding:.55rem .75rem; border:2px solid var(--line); border-radius:10px;
+    background:#fff; color:var(--ink); font:inherit; font-size:1rem;
+  }
+  .voice select{ max-width:420px; }
+  .voice input{ max-width:320px; }
+  .voice textarea{ min-height:96px; resize:vertical; line-height:1.6; }
+  .vfoot{ margin:20px 0 0; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .vsend{
+    padding:.65rem 1.8rem; border:0; border-radius:999px; background:var(--ink); color:#fff;
+    font:inherit; font-weight:700; font-size:1rem; cursor:pointer; transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .vsend:hover:not(:disabled){ transform:translateY(-2px); }
+  .vsend:disabled{ opacity:.4; cursor:not-allowed; }
+  .vnote{ margin:0; color:var(--sub); font-size:.85rem; }
+  .vdone{ margin:16px 0 0; padding:18px 20px; border-radius:12px; background:#EEF6EF; color:#1F5E37; font-weight:700; }
+  .vdone button{ margin-left:.6em; padding:.25rem .8rem; border:2px solid currentColor; border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:.85rem; cursor:pointer; }
+  @media (prefers-reduced-motion: reduce){ .vsend, .vchips button, .chips button{ transition:none; } .vsend:hover:not(:disabled){ transform:none; } }
 
   /* ===== サイトのプレビュー（パソコンだけ） ===== */
   .preview{
@@ -488,11 +511,46 @@
     <p class="finder-none is-hidden" id="none">見つかりませんでした。ことばを かえるか、「すべて」を おしてください。</p>
 
     <section class="voice" aria-labelledby="voice-h">
-      <div>
-        <b id="voice-h">ご意見・ご要望、ドシドシどうぞ</b>
-        <p>「こんなプリントがほしい」「ここが使いにくい」など、高：落合まで。</p>
-      </div>
-      <a id="voice-link" class="is-hidden" target="_blank" rel="noopener">ご意見を送る</a>
+      <h2 id="voice-h">先生の声をおしえてください</h2>
+      <p class="voice-lead">「ここを直してほしい」「こんなプリントがほしい」など、高：落合にとどきます。</p>
+      <form id="vform" novalidate>
+        <fieldset class="vq">
+          <legend>どんな声？</legend>
+          <div class="vchips" data-name="kind">
+            <button type="button" aria-pressed="false">ここを直してほしい</button>
+            <button type="button" aria-pressed="false">こんな機能がほしい</button>
+            <button type="button" aria-pressed="false">うまく動かない</button>
+            <button type="button" aria-pressed="false">よかった！</button>
+            <button type="button" aria-pressed="false">その他</button>
+          </div>
+        </fieldset>
+        <div class="vq">
+          <label for="v-site">どのサイトのこと？<small>えらばなくてもOK</small></label>
+          <select id="v-site"><option value="">（えらばない）</option></select>
+        </div>
+        <fieldset class="vq">
+          <legend>どんな場面で？<small>えらばなくてもOK</small></legend>
+          <div class="vchips" data-name="scene">
+            <button type="button" aria-pressed="false">授業中</button>
+            <button type="button" aria-pressed="false">家庭学習</button>
+            <button type="button" aria-pressed="false">先生の準備</button>
+            <button type="button" aria-pressed="false">まだ使っていない</button>
+          </div>
+        </fieldset>
+        <div class="vq">
+          <label for="v-msg">ひとこと<small>なくてもOK</small></label>
+          <textarea id="v-msg" maxlength="2000" placeholder="例）3年の漢字プリントで、ふりがなを小さくしたい"></textarea>
+        </div>
+        <div class="vq">
+          <label for="v-name">お名前<small>ニックネームOK・なくてもOK</small></label>
+          <input id="v-name" type="text" maxlength="60" autocomplete="off">
+        </div>
+        <div class="vfoot">
+          <button type="submit" class="vsend" id="v-send" disabled>送る</button>
+          <p class="vnote" id="v-note">「どんな声？」をえらぶと送れます。児童・生徒の名前は書かないでください。</p>
+        </div>
+      </form>
+      <p class="vdone is-hidden" id="v-done" role="status">とどきました。ありがとうございます！<button type="button" id="v-again">もう1つ送る</button></p>
     </section>
 
     <footer>使いたいものをえらんでください。</footer>
@@ -527,8 +585,15 @@
     { date: "2026-11-11", site: "shakai", text: "小4に「都道府県チャレンジ」が入りました。" }
   ];
 
-  /* ★ ご意見フォームのアドレス（Googleフォームなど）。入れると「ご意見を送る」ボタンが出る */
-  const FORM_URL = "";
+  /* ★ 先生の声の送り先（Googleフォーム「メガネプリント教材庫 先生の声」） */
+  const VOICE_FORM = {
+    url:   "https://docs.google.com/forms/d/e/1FAIpQLSflt80HD9R5AZDkp1j8vkbLERT4SYyDN1Ook-0SGQc_PZK7SQ/formResponse",
+    kind:  "entry.1186640689",  // どんな声
+    scene: "entry.779837097",   // 場面
+    msg:   "entry.617000005",   // ひとこと
+    name:  "entry.1561473104",  // お名前
+    site:  "entry.1534297251"   // サイト
+  };
   const SUBJECTS = [
     {
       name: "国語",
@@ -814,10 +879,63 @@
     q.addEventListener("input", apply);
   })();
 
-  /* ===== ご意見フォーム ===== */
+  /* ===== 先生の声（Googleフォームへ送る） ===== */
   (function () {
-    const a = document.getElementById("voice-link");
-    if (FORM_URL) { a.href = FORM_URL; a.classList.remove("is-hidden"); }
+    const form = document.getElementById("vform");
+    const send = document.getElementById("v-send");
+    const note = document.getElementById("v-note");
+    const done = document.getElementById("v-done");
+    const site = document.getElementById("v-site");
+    const pick = { kind: "", scene: "" };
+
+    site.appendChild(new Option("このページ（メガネプリント教材庫）", "メガネプリント教材庫"));
+    SUBJECTS.forEach(sub => sub.sites.forEach(x => site.appendChild(new Option(sub.name + "：" + x.name, x.name))));
+
+    form.querySelectorAll(".vchips").forEach(group => {
+      const key = group.dataset.name;
+      group.addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const on = b.getAttribute("aria-pressed") !== "true";
+        group.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+        b.setAttribute("aria-pressed", String(on));
+        pick[key] = on ? b.textContent.trim() : "";
+        send.disabled = !pick.kind;
+      });
+    });
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!pick.kind || send.disabled) return;
+      const body = new URLSearchParams();
+      body.append(VOICE_FORM.kind, pick.kind);
+      body.append(VOICE_FORM.scene, pick.scene);
+      body.append(VOICE_FORM.msg, document.getElementById("v-msg").value.trim());
+      body.append(VOICE_FORM.name, document.getElementById("v-name").value.trim());
+      body.append(VOICE_FORM.site, site.value);
+      send.disabled = true;
+      send.textContent = "送っています…";
+      fetch(VOICE_FORM.url, { method: "POST", mode: "no-cors", body })
+        .then(() => {
+          form.classList.add("is-hidden");
+          done.classList.remove("is-hidden");
+        })
+        .catch(() => {
+          note.textContent = "うまく送れませんでした。インターネットにつながっているか たしかめて、もう一度おしてください。";
+          send.disabled = false;
+        })
+        .finally(() => { send.textContent = "送る"; });
+    });
+
+    document.getElementById("v-again").addEventListener("click", () => {
+      form.reset();
+      form.querySelectorAll(".vchips button").forEach(x => x.setAttribute("aria-pressed", "false"));
+      pick.kind = pick.scene = "";
+      send.disabled = true;
+      note.textContent = "「どんな声？」をえらぶと送れます。児童・生徒の名前は書かないでください。";
+      done.classList.add("is-hidden");
+      form.classList.remove("is-hidden");
+    });
   })();
   /* ===== カードにマウスを乗せると、サイトのプレビューが出る（パソコンだけ） ===== */
   (function () {
