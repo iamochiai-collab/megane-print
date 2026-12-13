@@ -464,7 +464,7 @@
         <video class="logo-src" muted playsinline preload="auto" aria-hidden="true"></video>
       </h1>
       <p>プリント作りやふせんボードなど、授業で使えるサイトの入口です。</p>
-      <p class="visits is-hidden" id="visits" aria-live="polite"><span>今週 <b id="v-week">-</b>人<i>・</i>合計 <b id="v-total">-</b>人</span></p>
+      <p class="visits is-hidden" id="visits" aria-live="polite"><span>今週 <b id="v-week">-</b>回<i>・</i>のべ <b id="v-total">-</b>回</span></p>
     </header>
 
     <section class="news" id="news" aria-labelledby="news-h">
@@ -707,7 +707,7 @@
     main.appendChild(section);
   });
 
-  /* ===== 見た人数（GoatCounter の数。メガネプリント教材庫と各プリントサイトの合計） =====
+  /* ===== 開かれた回数（GoatCounter の数。メガネプリント教材庫と各プリントサイトの合計。Sessions をオフにして、開くたびに数える） =====
      GoatCounter の設定「Allow adding visitor counts on your website」を オンにすると出る */
   (function () {
     const BASE = "https://megane-print.goatcounter.com/counter/TOTAL.json";
