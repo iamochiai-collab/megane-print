@@ -116,17 +116,19 @@
   <label class="c-red"><input type="radio" name="subject" value="Kokugo" checked><span>国語</span></label>
   <label class="c-blue"><input type="radio" name="subject" value="Math"><span>算数</span></label>
   <label class="c-green"><input type="radio" name="subject" value="Science"><span>理科</span></label>
+  <label class="c-yellow"><input type="radio" name="subject" value="Social"><span>社会</span></label>
+  <label class="c-purple"><input type="radio" name="subject" value="Vocational"><span>職業</span></label>
 </fieldset>
 <section>
 <h2>一人分の設定を保存</h2>
-<p>名前や出席番号を入力し、「問題を選ぶ」から教科の「まとめて宿題」にプリントを入れてください。</p>
+<p>「問題を選ぶ」から教科の「まとめて宿題」にプリントを入れてください。</p>
 <form id="add" class="row">
-<input type="text" id="name" class="grow" maxlength="16" placeholder="例　出席番号 01" aria-label="名前または出席番号" required>
+<input type="text" id="name" class="grow" maxlength="16" placeholder="管理用の名前・番号（任意）" aria-label="管理用の名前または番号（任意）">
 <button class="primary">問題を選ぶ</button>
 <button id="import" type="button">今の宿題を取り込む</button>
 </form>
 <small id="source"></small>
-<small>保存先はこの端末のこのブラウザです。名前や番号は印刷時の見出しにも入ります。</small>
+<small>空欄なら管理番号を自動で付けます。名前・番号は画面とExcel用です。設定はこのブラウザに保存されます。</small>
 </section>
 <section>
 <div class="row"><h2 class="grow" id="count"></h2><label><input type="checkbox" id="all">全員</label></div>
@@ -153,7 +155,7 @@
 <script defer src="exceljs.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const keys = {Kokugo:'kokugo-hw',Math:'sansu-print:hw',Science:'rika-print:hw'};
+const keys = {Kokugo:'kokugo-hw',Math:'sansu-print:hw',Science:'rika-print:hw',Social:'shakai-print:hw',Vocational:'shokugyo-print:hw'};
 const frame = document.querySelector('iframe');
 const subject = () => $('subject').querySelector(':checked').value;
 const prefix = () => 'megane:individual:v1:' + subject() + ':';
@@ -210,7 +212,7 @@ function recommendation(result){
   const harder=score==='◎' && level>0 && level<3;
   const reason=harder?'ひとつ難しく':score==='△'?'同じ内容でもう一度':
     level===3?'最高レベルで別問題':level?'同じ難しさで別問題':'同じ設定で別問題';
-  return {level:harder?level+1:level,seed:seed%999999+1,reason};
+  return {level:harder?level+1:level,seed:seed%(seed>999999?999999999:999999)+1,reason};
 }
 function describe(variant){
   return (variant.level?'★'.repeat(variant.level)+' ・ ':'')+'シード '+variant.seed;
@@ -317,7 +319,7 @@ function recordBatch(assignments){
   refresh();
   message('今回の宿題を記録しました。返却後に「評価と次のおすすめ」を開いてください。');
 }
-const subjectNames={Kokugo:'国語',Math:'算数',Science:'理科'};
+const subjectNames={Kokugo:'国語',Math:'算数',Science:'理科',Social:'社会',Vocational:'職業'};
 function records(){
   const rows=[];
   for(const [code,label] of Object.entries(subjectNames)){
@@ -452,7 +454,11 @@ async function run(fn){
 }
 function student(){
   const name=$('name').value.trim();
-  if(!name) throw Error('名前か番号を入力してください。');
+  if(!name){
+    let number=1;
+    while(localStorage.getItem(prefix()+'管理番号 '+number)!==null) number++;
+    return '管理番号 '+number;
+  }
   if(localStorage.getItem(prefix()+name)!==null) throw Error('登録済みです。一覧の「編集」を使ってください。');
   return name;
 }
@@ -580,7 +586,7 @@ $('batch').onclick=()=>run(async()=>{
         ...initial(item),title:api.describeItem(item),...stamp(),number:index+1,task:work.title||'宿題'
       }));
       assignments.push({person,results});
-      work.title=name+'　'+(work.title||'宿題');
+      work.title=work.title||'';
       container=api.make(work,$('answers').checked);
       const sheets=Array.from(container.querySelectorAll('.sheet'));
       if(sheets.length<work.items.length) throw Error(name+' の問題をすべて作れませんでした。設定を確認してください。');
@@ -621,5 +627,3 @@ run(refresh);
 </script>
 </body>
 </html>
-
-
