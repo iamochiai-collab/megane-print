@@ -332,6 +332,16 @@
     background:#fff; color:var(--ink); font:inherit; font-size:1rem;
   }
   .voice select{ max-width:420px; }
+  .vrow{ display:grid; grid-template-columns:minmax(0,1fr) 240px; gap:12px; max-width:660px; }
+  .vrow label, .vlabel{ display:block; margin:0 0 8px; font-weight:700; font-size:.98rem; }
+  .vrow input{ max-width:none; }
+  .vfile{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .vfile label{ padding:.4rem 1rem; border:2px dashed #8A7A72; border-radius:10px; cursor:pointer; font-weight:700; font-size:.92rem; }
+  .vfile:focus-within label{ outline:3px solid #2B66AE; outline-offset:2px; }
+  .vfile input{ position:absolute; width:1px; height:1px; opacity:0; }
+  .vfile img{ width:72px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+  .vdel{ border:0; background:transparent; color:#A33; font:inherit; font-size:.88rem; text-decoration:underline; cursor:pointer; }
+  @media (max-width:520px){ .vrow{ grid-template-columns:1fr; } }
   .voice input{ max-width:320px; }
   .voice textarea{ min-height:96px; resize:vertical; line-height:1.6; }
   .vfoot{ margin:20px 0 0; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
@@ -528,6 +538,10 @@
           <label for="v-site">どのサイトのこと？<small>えらばなくてもOK</small></label>
           <select id="v-site"><option value="">（えらばない）</option></select>
         </div>
+        <div class="vq vrow">
+          <div><label for="v-field">分野<small>なくてもOK</small></label><input id="v-field" type="text" maxlength="200" placeholder="例）小3・漢字の読み書き"></div>
+          <div><label for="v-no">番号（シード）<small>なくてもOK</small></label><input id="v-no" type="text" maxlength="40" inputmode="numeric" placeholder="プリントの右下"></div>
+        </div>
         <fieldset class="vq">
           <legend>どんな場面で？<small>えらばなくてもOK</small></legend>
           <div class="vchips" data-name="scene">
@@ -541,13 +555,22 @@
           <label for="v-msg">ひとこと<small>なくてもOK</small></label>
           <textarea id="v-msg" maxlength="2000" placeholder="例）3年の漢字プリントで、ふりがなを小さくしたい"></textarea>
         </div>
+        <div class="vq is-hidden" id="v-photo-q">
+          <span class="vlabel">写真<small>なくてもOK・1まい</small></span>
+          <div class="vfile">
+            <label for="v-photo">写真をえらぶ</label>
+            <input type="file" id="v-photo" accept="image/*">
+            <img id="v-thumb" class="is-hidden" alt="えらんだ写真">
+            <button type="button" class="vdel is-hidden" id="v-del">とりけす</button>
+          </div>
+        </div>
         <div class="vq">
           <label for="v-name">お名前<small>ニックネームOK・なくてもOK</small></label>
           <input id="v-name" type="text" maxlength="60" autocomplete="off">
         </div>
         <div class="vfoot">
           <button type="submit" class="vsend" id="v-send" disabled>送る</button>
-          <p class="vnote" id="v-note">「どんな声？」をえらぶと送れます。児童・生徒の名前は書かないでください。</p>
+          <p class="vnote" id="v-note">「どんな声？」をえらぶと送れます。児童・生徒の名前や顔は入れないでください。</p>
         </div>
       </form>
       <p class="vdone is-hidden" id="v-done" role="status">とどきました。ありがとうございます！<button type="button" id="v-again">もう1つ送る</button></p>
@@ -592,7 +615,12 @@
     scene: "entry.779837097",   // 場面
     msg:   "entry.617000005",   // ひとこと
     name:  "entry.1561473104",  // お名前
-    site:  "entry.1534297251"   // サイト
+    site:  "entry.1534297251",  // サイト
+    field: "entry.1398535694",  // 分野
+    no:    "entry.195500829",   // 番号
+    photo: "entry.1202070517",  // 写真（ドライブのリンク）
+    /* ★ 写真の送り先（Apps Script のウェブアプリのURL）。入れると「写真」が出る */
+    photoUrl: ""
   };
   const SUBJECTS = [
     {
@@ -887,6 +915,41 @@
     const done = document.getElementById("v-done");
     const site = document.getElementById("v-site");
     const pick = { kind: "", scene: "" };
+    let photo = null;   // { type, data(base64) }
+    const NOTE = note.textContent;
+    if (VOICE_FORM.photoUrl) document.getElementById("v-photo-q").classList.remove("is-hidden");
+    const thumb = document.getElementById("v-thumb"), del = document.getElementById("v-del"), pin = document.getElementById("v-photo");
+    function clearPhoto() { photo = null; pin.value = ""; thumb.classList.add("is-hidden"); del.classList.add("is-hidden"); }
+    /* 写真：大きいものは 長い辺 1600px に ちぢめて JPEG に */
+    pin.addEventListener("change", () => {
+      const f = pin.files && pin.files[0];
+      if (!f) return;
+      const img = new Image(), url = URL.createObjectURL(f);
+      img.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const cv = document.createElement("canvas");
+        cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+        const g = cv.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+        g.drawImage(img, 0, 0, cv.width, cv.height);
+        const d = cv.toDataURL("image/jpeg", 0.85);
+        photo = { type: "image/jpeg", data: d.split(",")[1] };
+        thumb.src = d; thumb.classList.remove("is-hidden"); del.classList.remove("is-hidden");
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => { note.textContent = "この写真は読みこめませんでした。べつの写真をえらんでください。"; URL.revokeObjectURL(url); };
+      img.src = url;
+    });
+    del.addEventListener("click", clearPhoto);
+    async function upload() {
+      if (!photo) return "";
+      try {
+        const r = await fetch(VOICE_FORM.photoUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ type: photo.type, data: photo.data, site: site.value || "メガネプリント教材庫" }) });
+        const j = await r.json();
+        return j.ok ? j.url : "（写真は送れませんでした）";
+      } catch (e) { return "（写真は送れませんでした）"; }
+    }
 
     site.appendChild(new Option("このページ（メガネプリント教材庫）", "メガネプリント教材庫"));
     SUBJECTS.forEach(sub => sub.sites.forEach(x => site.appendChild(new Option(sub.name + "：" + x.name, x.name))));
@@ -904,35 +967,40 @@
       });
     });
 
-    form.addEventListener("submit", e => {
+    form.addEventListener("submit", async e => {
       e.preventDefault();
       if (!pick.kind || send.disabled) return;
+      send.disabled = true;
+      send.textContent = photo ? "写真を送っています…" : "送っています…";
+      const photoLink = await upload();
+      const v = id => document.getElementById(id).value.trim();
       const body = new URLSearchParams();
       body.append(VOICE_FORM.kind, pick.kind);
       body.append(VOICE_FORM.scene, pick.scene);
-      body.append(VOICE_FORM.msg, document.getElementById("v-msg").value.trim());
-      body.append(VOICE_FORM.name, document.getElementById("v-name").value.trim());
+      body.append(VOICE_FORM.msg, v("v-msg"));
+      body.append(VOICE_FORM.name, v("v-name"));
       body.append(VOICE_FORM.site, site.value);
-      send.disabled = true;
-      send.textContent = "送っています…";
-      fetch(VOICE_FORM.url, { method: "POST", mode: "no-cors", body })
-        .then(() => {
-          form.classList.add("is-hidden");
-          done.classList.remove("is-hidden");
-        })
-        .catch(() => {
-          note.textContent = "うまく送れませんでした。インターネットにつながっているか たしかめて、もう一度おしてください。";
-          send.disabled = false;
-        })
-        .finally(() => { send.textContent = "送る"; });
+      body.append(VOICE_FORM.field, v("v-field"));
+      body.append(VOICE_FORM.no, v("v-no"));
+      body.append(VOICE_FORM.photo, photoLink);
+      try {
+        await fetch(VOICE_FORM.url, { method: "POST", mode: "no-cors", body });
+        form.classList.add("is-hidden");
+        done.classList.remove("is-hidden");
+      } catch (err) {
+        note.textContent = "うまく送れませんでした。インターネットにつながっているか たしかめて、もう一度おしてください。";
+        send.disabled = false;
+      }
+      send.textContent = "送る";
     });
 
     document.getElementById("v-again").addEventListener("click", () => {
       form.reset();
       form.querySelectorAll(".vchips button").forEach(x => x.setAttribute("aria-pressed", "false"));
       pick.kind = pick.scene = "";
+      clearPhoto();
       send.disabled = true;
-      note.textContent = "「どんな声？」をえらぶと送れます。児童・生徒の名前は書かないでください。";
+      note.textContent = NOTE;
       done.classList.add("is-hidden");
       form.classList.remove("is-hidden");
     });
