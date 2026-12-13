@@ -288,6 +288,9 @@
   .newbadge{ display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px; background:#E2574C; color:#fff; font-size:.72rem; font-weight:700; letter-spacing:.04em; vertical-align:3px; }
 
   /* ===== さがす・しぼる ===== */
+  .individual-link{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin-top:20px; padding:14px 18px; border:2px solid var(--ink); border-radius:14px; color:var(--ink); background:#fff4cf; text-decoration:none; }
+  .individual-link:hover{ background:#ffe8a1; }
+  .individual-link span{ font-size:.88rem; }
   .finder{ margin:22px 0 0; }
   .finder-box{ position:relative; }
   .finder input{
@@ -499,6 +502,8 @@
       <p>プリント作りやふせんボードなど、授業で使えるサイトの入口です。</p>
       <p class="visits is-hidden" id="visits" aria-live="polite"><span>今週 <b id="v-week">-</b>回<i>・</i>のべ <b id="v-total">-</b>回</span></p>
     </header>
+
+    <a class="individual-link" href="individual.html"><strong>個別の宿題を作る ›</strong><span>国語・算数・理科　児童生徒ごとに保存して一括印刷</span></a>
 
     <section class="news" id="news" aria-labelledby="news-h">
       <h2 id="news-h">おしらせ</h2>
@@ -1484,3 +1489,4 @@
 <script data-goatcounter="https://megane-print.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
+

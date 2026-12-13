@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>個別の宿題｜メガネプリント</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f9fb;color:#3a231c;font:16px/1.65 "BIZ UDPGothic","Yu Gothic",sans-serif}
+main{max-width:860px;margin:auto;padding:24px 16px}
+a{color:#23587b;font-weight:bold}
+h1{font-size:1.65rem;margin:18px 0}
+h2{font-size:1.15rem;margin:0}
+section{background:white;border:2px solid #3a231c;border-radius:18px;padding:18px;margin:18px 0;box-shadow:0 4px #3a231c}
+button,input,select{font:inherit;color:inherit;border:2px solid #3a231c;border-radius:10px;background:white;padding:8px 12px;max-width:100%}
+button,select,label{cursor:pointer;font-weight:bold}
+button:hover{background:#eaf6ff}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:#ffcf5b}
+.primary:hover{background:#ffdb85}
+.row,label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{margin:10px 0}
+.grow{flex:1;min-width:100px;overflow-wrap:anywhere}
+input[type=checkbox]{width:21px;height:21px;accent-color:#22567b}
+small{display:block;color:#645950}
+.person{border-top:1px solid #ded9d3;padding:10px 0}
+#status{color:#943614;font-weight:bold}
+dialog{padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none}
+dialog[open]{display:flex;flex-direction:column}
+nav{padding:6px 12px;background:#fff5d9}
+iframe{width:100%;flex:1;border:0}
+</style>
+<main>
+<a href="./">‹ メガネプリント教材庫</a>
+<h1>個別の宿題</h1>
+<label>教科 <select id="subject"><option value="Kokugo">国語</option><option value="Math">算数</option><option value="Science">理科</option></select></label>
+<section>
+<h2>一人分の設定を保存</h2>
+<p>名前や出席番号を入力し、「問題を選ぶ」から教科の「まとめて宿題」にプリントを入れてください。</p>
+<form id="add" class="row">
+<input id="name" class="grow" maxlength="16" placeholder="例　出席番号 01" aria-label="名前または出席番号" required>
+<button class="primary">問題を選ぶ</button>
+<button id="import" type="button">今の宿題を取り込む</button>
+</form>
+<small id="source"></small>
+<small>保存先はこの端末のこのブラウザです。名前や番号は印刷時の見出しにも入ります。</small>
+</section>
+<section>
+<div class="row"><h2 class="grow" id="count"></h2><label><input type="checkbox" id="all">全員</label></div>
+<div id="people"></div>
+<div class="row">
+<select id="mode" aria-label="問題の作り方"><option value="same">保存した問題</option><option value="new">新しい問題で作成</option></select>
+<label><input type="checkbox" id="answers">解答も付ける</label>
+<button class="primary" id="batch">一括印刷</button>
+</div>
+<small>新しい問題にすると、出題が変わる単元だけ内容が変わります。</small>
+</section>
+<div role="status" id="status"></div>
+</main>
+<dialog id="viewer">
+<nav class="row"><button id="closeView">戻る</button><strong id="caption" class="grow"></strong><button class="primary" id="commit">保存</button></nav>
+<iframe title="宿題の編集・印刷"></iframe>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const keys = {Kokugo:'kokugo-hw',Math:'sansu-print:hw',Science:'rika-print:hw'};
+const frame = document.querySelector('iframe');
+const subject = () => $('subject').value;
+const prefix = () => 'megane:individual:v1:' + subject() + ':';
+const selected = new Set();
+let people = [];
+let busy = false;
+function message(text){ $('status').textContent = text; }
+function current(){
+  return JSON.parse(localStorage.getItem(keys[subject()]) || 'null');
+}
+function save(name,work,original){
+  if(!work?.items?.length) throw Error('「まとめて宿題」にプリントを入れてください。');
+  const key = prefix()+name;
+  if(localStorage.getItem(key) !== original) throw Error('同じ名前の設定があります。一覧を確認して「編集」を使ってください。');
+  localStorage.setItem(key,JSON.stringify(work));
+  selected.add(name);
+  $('name').value='';
+  refresh();
+  message(name+' の設定を保存しました。');
+}
+function action(text,fn){
+  const button=document.createElement('button');
+  button.textContent=text;
+  button.onclick=()=>run(fn);
+  return button;
+}
+function update(){
+  const n=selected.size;
+  $('all').checked=n>0 && n===people.length;
+  $('all').indeterminate=n>0 && n<people.length;
+  $('batch').textContent='印刷プレビュー（'+n+'人）';
+  $('batch').disabled=!n;
+}
+function refresh(){
+  const base=prefix();
+  people=Object.keys(localStorage).filter(k=>k.startsWith(base)).sort((a,b)=>a.localeCompare(b,'ja',{numeric:true})).map(key=>{
+    const raw=localStorage.getItem(key);
+    return {name:key.slice(base.length),raw,work:JSON.parse(raw)};
+  });
+  for(const name of selected) if(!people.some(p=>p.name===name)) selected.delete(name);
+  const list=$('people');
+  list.replaceChildren();
+  $('count').textContent='保存した設定（'+people.length+'人）';
+  for(const person of people){
+    const {name,work,raw}=person;
+    const row=document.createElement('div');
+    row.className='row person';
+    const label=document.createElement('label');
+    label.className='grow';
+    const box=document.createElement('input');
+    box.type='checkbox';
+    box.checked=selected.has(name);
+    box.onchange=()=>{
+      if(box.checked) selected.add(name); else selected.delete(name);
+      update();
+    };
+    label.append(box,name);
+    const info=document.createElement('span');
+    info.className='grow';
+    info.textContent=(work.title||'宿題')+' ・ '+work.items.length+'件';
+    row.append(label,info,action('編集',()=>edit(person)),action('削除',()=>{
+      if(confirm(name+' のこの教科の設定を削除しますか？') && localStorage.getItem(base+name)===raw){
+        localStorage.removeItem(base+name);
+        refresh();
+      }
+    }));
+    list.append(row);
+  }
+  const n=current()?.items?.length||0;
+  $('source').textContent='教科サイトの「まとめて宿題」から取り込めるプリントは '+n+' 件です。';
+  $('import').disabled=!n;
+  update();
+}
+async function run(fn){
+  if(busy) return;
+  busy=true;
+  $('subject').disabled=true;
+  message('');
+  try{await fn();}
+  catch(e){message(e.name==='QuotaExceededError'?'保存容量が足りません。':e.message);}
+  finally{busy=false;$('subject').disabled=false;}
+}
+function student(){
+  const name=$('name').value.trim();
+  if(!name) throw Error('名前か番号を入力してください。');
+  if(localStorage.getItem(prefix()+name)!==null) throw Error('登録済みです。一覧の「編集」を使ってください。');
+  return name;
+}
+$('subject').onchange=()=>{selected.clear();run(refresh);};
+$('all').onchange=()=>{
+  selected.clear();
+  if($('all').checked) people.forEach(p=>selected.add(p.name));
+  refresh();
+};
+$('import').onclick=()=>run(()=>save(student(),current(),null));
+$('add').onsubmit=e=>{e.preventDefault();run(()=>edit({name:student(),raw:null}));};
+window.addEventListener('storage',()=>run(refresh));
+function closeView(){
+  $('viewer').close();
+  frame.removeAttribute('srcdoc');
+  $('commit').onclick=null;
+}
+$('viewer').oncancel=e=>{e.preventDefault();$('closeView').click();};
+// Each subject keeps its generator inside a closure. Expose only the homework
+// controls in a temporary copy, isolating the editor from the original basket.
+async function openSubject(caption,editing){
+  const url=new URL('../'+subject()+'-worksheet-generator/',location.href);
+  $('caption').textContent='読み込み中…';
+  $('commit').disabled=true;
+  $('closeView').disabled=true;
+  $('commit').textContent=editing?'設定を保存':'印刷する';
+  $('viewer').showModal();
+  try{
+    const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
+    const html=await response.text();
+    const marker='function hwShow() {';
+    if(!response.ok || !html.includes(marker)) throw Error('教科の宿題機能を読み込めません。');
+    const bridge=`
+      window.individual = {
+        read: () => hw,
+        edit(value){
+          hw = value;
+          hwRender();
+          document.getElementById('hw-tab').click();
+        },
+        make(value,answers){
+          hw = value;
+          document.getElementById('hw-ans').checked=answers;
+          hwShow();
+          return document.querySelector('#sheets') || el.preview;
+        }
+      };
+    `;
+    const setup=`<base href="${url.href}"><script>
+      const tempStore=new Map();
+      Object.defineProperty(window,'localStorage',{value:{
+        getItem(key){return tempStore.get(key) ?? null},
+        setItem(key,value){tempStore.set(key,String(value))}
+      }});
+    <\/script>`;
+    const ready=new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('読み込みがタイムアウトしました。')),30000);
+      frame.onload=()=>{
+        clearTimeout(timer);
+        frame.onload=null;
+        resolve();
+      };
+    });
+    frame.srcdoc=html.replace(/<head[^>]*>/i,tag=>tag+setup).replace(marker,()=>bridge+marker);
+    await ready;
+    const api=frame.contentWindow.individual;
+    if(!api) throw Error('教科の読み込みに失敗しました。');
+    $('caption').textContent=caption;
+    $('closeView').onclick=closeView;
+    $('closeView').disabled=false;
+    return api;
+  }catch(e){closeView();throw e;}
+}
+async function edit({name,raw}){
+  const api=await openSubject(name+' ｜ まとめて宿題に入れて保存',true);
+  try{api.edit(JSON.parse(raw));}catch(e){closeView();throw e;}
+  $('closeView').onclick=()=>{
+    if(JSON.stringify(api.read())!==(raw||'null') && !confirm('変更を破棄しますか？')) return;
+    closeView();
+  };
+  $('commit').disabled=false;
+  $('commit').onclick=()=>{
+    try{save(name,api.read(),raw);closeView();}
+    catch(e){alert(e.message);}
+  };
+}
+$('batch').onclick=()=>run(async()=>{
+  const group=people.filter(p=>selected.has(p.name));
+  const api=await openSubject(group.length+'人分の宿題',false);
+  try{
+    const pages=[];
+    let container;
+    for(const {name,raw} of group){
+      const work=JSON.parse(raw);
+      work.title=name+'　'+(work.title||'宿題');
+      if($('mode').value==='new'){
+        for(const item of work.items){
+          const state=item.st||item;
+          state.seed=(Number(state.seed||1)+Math.floor(Math.random()*999998))%999999+1;
+        }
+      }
+      container=api.make(work,$('answers').checked);
+      const sheets=Array.from(container.querySelectorAll('.sheet'));
+      if(sheets.length<work.items.length) throw Error(name+' の問題をすべて作れませんでした。設定を確認してください。');
+      pages.push(...sheets);
+    }
+    container.replaceChildren(...pages);
+    // Keep the subject's print styles but hide its single-student controls.
+    const style=frame.contentDocument.createElement('style');
+    style.textContent='@media screen { [data-batch-parent] > :not([data-batch-parent],[data-batch-pages]) { display:none!important } }';
+    container.dataset.batchPages='';
+    for(let node=container.parentElement;node && node!==frame.contentDocument.documentElement;node=node.parentElement){
+      node.dataset.batchParent='';
+    }
+    frame.contentDocument.head.append(style);
+    frame.contentWindow.dispatchEvent(new Event('resize'));
+    await frame.contentDocument.fonts.ready;
+    await Promise.all(Array.from(container.querySelectorAll('img'),img=>{
+      img.loading='eager';
+      return img.decode().catch(()=>{});
+    }));
+    $('caption').textContent=group.length+'人分 ・ '+pages.length+'ページ';
+    $('commit').onclick=()=>frame.contentWindow.print();
+    $('commit').disabled=false;
+  }catch(e){closeView();throw e;}
+});
+run(refresh);
+</script>
+</html>
