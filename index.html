@@ -262,6 +262,16 @@
     .allwear, .allwear.out{ animation:none; opacity:1; transform:translate(-50%, 0); }
   }
 
+  /* ===== 見た人数 ===== */
+  .visits{ display:flex; justify-content:center; margin:14px 0 0; }
+  .visits span{
+    display:inline-flex; align-items:baseline; gap:6px; padding:6px 18px;
+    background:var(--card); border:1px solid var(--line); border-radius:999px;
+    box-shadow:0 2px 0 rgba(58,30,22,.06); color:var(--sub); font-size:.95rem; white-space:nowrap;
+  }
+  .visits b{ color:#2E8A57; font-size:1.25rem; font-variant-numeric:tabular-nums; }
+  .visits i{ font-style:normal; margin:0 4px; color:var(--line); }
+
   /* ===== おしらせ ===== */
   .news{ margin:30px 0 0; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px 10px; }
   .news h2{ margin:0 0 6px; font-size:1rem; font-weight:700; display:flex; align-items:center; gap:8px; }
@@ -454,6 +464,7 @@
         <video class="logo-src" muted playsinline preload="auto" aria-hidden="true"></video>
       </h1>
       <p>プリント作りやふせんボードなど、授業で使えるサイトの入口です。</p>
+      <p class="visits is-hidden" id="visits" aria-live="polite"><span>今週 <b id="v-week">-</b>人<i>・</i>合計 <b id="v-total">-</b>人</span></p>
     </header>
 
     <section class="news" id="news" aria-labelledby="news-h">
@@ -695,6 +706,29 @@
     }
     main.appendChild(section);
   });
+
+  /* ===== 見た人数（GoatCounter の数。メガネプリント教材庫と各プリントサイトの合計） =====
+     GoatCounter の設定「Allow adding visitor counts on your website」を オンにすると出る */
+  (function () {
+    const BASE = "https://megane-print.goatcounter.com/counter/TOTAL.json";
+    const box = document.getElementById("visits");
+    // 今週 = 日本時間の 月曜日から
+    const now = new Date(Date.now() + 9 * 3600 * 1000);
+    const dow = (now.getUTCDay() + 6) % 7;
+    const mon = new Date(now.getTime() - dow * 86400000);
+    const start = mon.toISOString().slice(0, 10);
+    function get(url) {
+      return fetch(url, { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (j) { return j.count; });
+    }
+    Promise.all([get(BASE + "?start=" + start), get(BASE)]).then(function (v) {
+      document.getElementById("v-week").textContent = v[0];
+      document.getElementById("v-total").textContent = v[1];
+      box.classList.remove("is-hidden");
+    }).catch(function () { /* 数がとれないときは 出さない */ });
+  })();
 
   /* ===== おしらせ ===== */
   (function () {
