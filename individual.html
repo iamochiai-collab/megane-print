@@ -572,6 +572,32 @@ async function edit({name,raw}){
     catch(e){alert(e.message);}
   };
 }
+// 印刷は 枠(iframe)の 中では なく、できた ページを 新しい タブに うつして そこで 行う。
+// (Chrome で 枠の 中を 印刷すると 白紙に なる ことが あったため)
+function printPages(title){
+  const src=frame.contentDocument;
+  const clone=src.documentElement.cloneNode(true);
+  clone.querySelectorAll('script,dialog,iframe').forEach(n=>n.remove());
+  const w=window.open('','_blank');
+  if(!w){
+    alert('新しいタブを開けませんでした。ブラウザの「ポップアップをブロック」をこのページだけ許可してから、もう一度「印刷する」を押してください。');
+    return;
+  }
+  w.document.open();
+  w.document.write('<!DOCTYPE html>'+clone.outerHTML);
+  w.document.close();
+  w.document.title=title;
+  const go=async()=>{
+    try{
+      await w.document.fonts.ready;
+      await Promise.all(Array.from(w.document.images,img=>img.decode().catch(()=>{})));
+    }catch(e){}
+    w.focus();
+    w.print();
+  };
+  if(w.document.readyState==='complete') setTimeout(go,300);
+  else w.addEventListener('load',()=>setTimeout(go,300),{once:true});
+}
 $('batch').onclick=()=>run(async()=>{
   const group=people.filter(p=>selected.has(p.name));
   const api=await openSubject(group.length+'人分の宿題',false);
@@ -618,7 +644,7 @@ $('batch').onclick=()=>run(async()=>{
         $('record').textContent='記録済み';
       }catch(error){alert(error.message);}
     };
-    $('commit').onclick=()=>frame.contentWindow.print();
+    $('commit').onclick=()=>printPages(group.length+'人分の宿題');
     $('commit').disabled=false;
   }catch(e){closeView();throw e;}
 });
