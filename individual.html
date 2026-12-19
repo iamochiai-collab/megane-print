@@ -143,8 +143,8 @@
 </section>
 <section>
 <h2>宿題記録</h2>
-<div class="row"><span class="grow" id="recordCount"></span><button id="export" type="button">Excelに出力</button></div>
-<small>このブラウザの宿題記録と、児童生徒ごとの教科別集計を保存できます。</small>
+<div class="row"><span class="grow" id="recordCount"></span><button id="export" type="button">Excelに出力</button><button id="restore" type="button">Excelから読み込む</button><input type="file" id="restoreFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+<small>このブラウザの宿題記録と、児童生徒ごとの教科別集計を保存できます。出力したExcelには全教科・全員の設定も入るので、「Excelから読み込む」で別のパソコンやブラウザにもどせます。</small>
 </section>
 <div role="status" id="status"></div>
 </main>
@@ -335,9 +335,13 @@ function records(){
   }
   return rows.sort((a,b)=>b.time-a.time||a.name.localeCompare(b.name,'ja',{numeric:true}));
 }
+// 個別の宿題づくりの 設定(全教科・全員)。Excel の かくしシートに 入れて、読み込みで もどす
+const SAVE_PREFIX='megane:individual:v1:';
+const BACKUP_SHEET='もどす用データ';
+function savedKeys(){ return Object.keys(localStorage).filter(k=>k.startsWith(SAVE_PREFIX)); }
 function updateExport(){
   const count=records().length;
-  $('export').disabled=!count;
+  $('export').disabled=!count && !savedKeys().length;
   $('recordCount').textContent='全教科・全員分　'+count+'枚';
 }
 function formatSheet(sheet,columns){
@@ -359,7 +363,7 @@ function finishSheet(sheet){
 }
 async function exportBook(){
   const rows=records();
-  if(!rows.length) return;
+  if(!rows.length && !savedKeys().length) return;
   if(!window.ExcelJS) throw Error('Excel出力の読み込みに失敗しました。ページを再読み込みしてください。');
   $('export').disabled=true;
   try{
@@ -385,6 +389,12 @@ async function exportBook(){
     for(const t of [...totals.values()].sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true}))){
       summary.addRow([t.name,t.subject,t.total,t['◎'],t['○'],t['△'],t.none,t.day]);
     }
+    // もどす用:設定を そのまま JSON で(1つの セルは 32767字まで なので 3万字ずつ)
+    const backup=book.addWorksheet(BACKUP_SHEET,{state:'veryHidden'});
+    const items={};
+    for(const key of savedKeys()) items[key]=localStorage.getItem(key);
+    const json=JSON.stringify({app:'megane-individual',v:1,saved:new Date().toISOString(),items});
+    for(let i=0;i<json.length;i+=30000) backup.addRow([json.slice(i,i+30000)]);
     log.getColumn(1).numFmt='yyyy/mm/dd';
     summary.getColumn(8).numFmt='yyyy/mm/dd';
     finishSheet(log);
@@ -400,6 +410,35 @@ async function exportBook(){
   }finally{updateExport();}
 }
 $('export').onclick=()=>run(exportBook);
+async function restoreBook(file){
+  if(!window.ExcelJS) throw Error('Excelの読み込みに失敗しました。ページを再読み込みしてください。');
+  const book=new ExcelJS.Workbook();
+  try{ await book.xlsx.load(await file.arrayBuffer()); }
+  catch{ throw Error('このファイルは読み込めませんでした。「Excelに出力」で作ったファイルをえらんでください。'); }
+  const sheet=book.getWorksheet(BACKUP_SHEET);
+  if(!sheet) throw Error('このファイルには もどす用のデータがありません。2026年12月19日より前に出力したファイルは読み込めません。');
+  let json='';
+  sheet.eachRow(row=>{ const v=row.getCell(1).value; json+=typeof v==='string'?v:(v&&v.richText?v.richText.map(t=>t.text).join(''):String(v??'')); });
+  let data;
+  try{ data=JSON.parse(json); }catch{ throw Error('もどす用のデータがこわれています。'); }
+  if(!data||data.app!=='megane-individual'||typeof data.items!=='object') throw Error('もどす用のデータがこわれています。');
+  const entries=Object.entries(data.items).filter(([k,v])=>k.startsWith(SAVE_PREFIX)&&typeof v==='string');
+  for(const [,v] of entries) JSON.parse(v);
+  if(!entries.length) throw Error('このファイルには 設定が入っていません。');
+  const clash=entries.filter(([k,v])=>localStorage.getItem(k)!==null&&localStorage.getItem(k)!==v);
+  let overwrite=false;
+  if(clash.length) overwrite=confirm('このブラウザにも 同じ名前の設定が '+clash.length+'件 あります。\nOK：ファイルの内容で上書きする\nキャンセル：このブラウザの内容をのこす（ほかの人だけ読み込む）');
+  let added=0,updated=0;
+  for(const [k,v] of entries){
+    const cur=localStorage.getItem(k);
+    if(cur===null){ localStorage.setItem(k,v); added++; }
+    else if(cur!==v&&overwrite){ localStorage.setItem(k,v); updated++; }
+  }
+  refresh();
+  message('読み込みました（新しく '+added+'件'+(updated?'・上書き '+updated+'件':'')+'）。');
+}
+$('restore').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(f) run(()=>restoreBook(f)); };
 function refresh(){
   updateExport();
   const base=prefix();
