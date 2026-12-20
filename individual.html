@@ -23,6 +23,7 @@
   .c-yellow{ --c:#A87F00; }
   .c-green { --c:#2E8A57; }
   .c-purple{ --c:#7A4FB0; }
+  .c-pink  { --c:#C8507A; }
   .c-gray  { --c:#6E6259; }
 
   *{ box-sizing:border-box; }
@@ -118,6 +119,7 @@
   <label class="c-green"><input type="radio" name="subject" value="Science"><span>理科</span></label>
   <label class="c-yellow"><input type="radio" name="subject" value="Social"><span>社会</span></label>
   <label class="c-purple"><input type="radio" name="subject" value="Vocational"><span>職業</span></label>
+  <label class="c-pink"><input type="radio" name="subject" value="Kateika"><span>家庭科</span></label>
 </fieldset>
 <section>
 <h2>一人分の設定を保存</h2>
@@ -155,7 +157,7 @@
 <script defer src="exceljs.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const keys = {Kokugo:'kokugo-hw',Math:'sansu-print:hw',Science:'rika-print:hw',Social:'shakai-print:hw',Vocational:'shokugyo-print:hw'};
+const keys = {Kokugo:'kokugo-hw',Math:'sansu-print:hw',Science:'rika-print:hw',Social:'shakai-print:hw',Vocational:'shokugyo-print:hw',Kateika:'kateika-print:hw'};
 const frame = document.querySelector('iframe');
 const subject = () => $('subject').querySelector(':checked').value;
 const prefix = () => 'megane:individual:v1:' + subject() + ':';
@@ -319,7 +321,7 @@ function recordBatch(assignments){
   refresh();
   message('今回の宿題を記録しました。返却後に「評価と次のおすすめ」を開いてください。');
 }
-const subjectNames={Kokugo:'国語',Math:'算数',Science:'理科',Social:'社会',Vocational:'職業'};
+const subjectNames={Kokugo:'国語',Math:'算数',Science:'理科',Social:'社会',Vocational:'職業',Kateika:'家庭科'};
 function records(){
   const rows=[];
   for(const [code,label] of Object.entries(subjectNames)){
@@ -525,7 +527,8 @@ $('viewer').oncancel=e=>{e.preventDefault();$('closeView').click();};
 // Each subject keeps its generator inside a closure. Expose only the homework
 // controls in a temporary copy, isolating the editor from the original basket.
 async function openSubject(caption,editing){
-  const url=new URL('../'+subject()+'-worksheet-generator/',location.href);
+  // 家庭科は 教材庫の中(kateika/)にある
+  const url=new URL(subject()==='Kateika'?'kateika/':'../'+subject()+'-worksheet-generator/',location.href);
   $('caption').textContent='読み込み中…';
   $('commit').disabled=true;
   $('closeView').disabled=true;
