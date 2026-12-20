@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>表・カード・用紙｜メガネプリント</title>
+<meta name="description" content="ひらがな表・九九の表・原稿用紙・位の表・時計など、教室でよく使う表・カード・用紙をA4で印刷できます。">
+<link rel="icon" href="icon.png?v=2">
+<link rel="apple-touch-icon" href="icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style id="pagesize">@page{ size:A4 portrait; margin:0; }</style>
+<style>
+  :root{
+    --paper:#F6F9FB;
+    --grid:#DCE7EE;
+    --ink:#3A231C;
+    --sub:#6A5A52;
+    --card:#FFFFFF;
+    --line:#C8D5DE;
+    --hover:#F0F5F8;
+  }
+  .c-red   { --c:#C23B33; }
+  .c-blue  { --c:#2B66AE; }
+  .c-yellow{ --c:#A87F00; }
+  .c-green { --c:#2E8A57; }
+  .c-purple{ --c:#7A4FB0; }
+  .c-gray  { --c:#6E6259; }
+  *{ box-sizing:border-box; }
+  html{ cursor:url("cursor.png") 24 10, auto; }
+  a, button, label{ cursor:url("cursor-hover.png") 24 10, pointer; }
+  body{
+    margin:0; color:var(--ink);
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    font-family:"BIZ UDPGothic", system-ui, sans-serif;
+    line-height:1.7;
+  }
+  .wrap{ max-width:1120px; margin:0 auto; padding:20px 16px 72px; }
+  header{ text-align:center; }
+  header h1{ display:flex; align-items:center; justify-content:center; gap:14px; margin:8px 0 4px; font-size:1.9rem; }
+  header p{ margin:.2em 0; color:var(--sub); }
+  .masu{
+    position:relative; width:56px; height:56px; flex:none;
+    border:2px solid var(--c); background:var(--card);
+    display:grid; place-items:center;
+    font-family:"Klee One", serif; font-weight:600; font-size:1.9rem; line-height:1; color:var(--c);
+  }
+  .masu::before, .masu::after{ content:""; position:absolute; opacity:.45; }
+  .masu::before{ left:50%; top:0; bottom:0; border-left:1px dashed var(--c); }
+  .masu::after { top:50%; left:0; right:0; border-top:1px dashed var(--c); }
+  .masu span{ position:relative; z-index:1; }
+  .back{ display:inline-block; margin-top:4px; color:var(--sub); font-size:.9rem; }
+
+  .menu{ list-style:none; margin:22px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(176px,1fr)); gap:10px; }
+  .menu button{
+    width:100%; display:flex; align-items:center; gap:10px; text-align:left;
+    padding:8px 10px; background:var(--card); color:var(--ink);
+    border:1px solid var(--line); border-left:6px solid var(--c); border-radius:10px;
+    font:inherit; font-weight:700; font-size:.98rem; line-height:1.3;
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, background-color .2s;
+  }
+  .menu .masu{ width:40px; height:40px; font-size:1.35rem; border-width:1.5px; }
+  .menu button:hover, .menu button:focus-visible{ transform:translateY(-2px); box-shadow:0 8px 18px rgba(58,35,28,.13); background:var(--hover); }
+  .menu button[aria-pressed=true]{ background:var(--c); color:#fff; border-color:var(--c); }
+  .menu button:focus-visible{ outline:3px solid var(--c); outline-offset:3px; }
+  .kind{ margin:14px 0 0; font-size:.86rem; color:var(--sub); }
+
+  .work{ display:grid; grid-template-columns:330px 1fr; gap:18px; margin-top:20px; align-items:start; }
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-left:8px solid var(--c);
+    border-radius:10px; padding:16px 18px; position:sticky; top:12px;
+  }
+  .panel h2{ margin:0; font-size:1.25rem; color:var(--c); }
+  .panel > p{ margin:.3em 0 .6em; color:var(--sub); font-size:.92rem; }
+  .opt{ margin:12px 0 0; padding:0; border:0; min-width:0; }
+  .opt legend{ padding:0; margin:0 0 6px; font-weight:700; font-size:.92rem; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chips label{ position:relative; }
+  .chips input{ position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; }
+  .chips span{
+    display:inline-block; padding:.28rem .8rem; border:2px solid var(--c); border-radius:999px;
+    background:var(--card); color:var(--c); font-weight:700; font-size:.9rem;
+  }
+  .chips input:checked + span{ background:var(--c); color:#fff; }
+  .chips input:focus-visible + span{ outline:3px solid var(--ink); outline-offset:2px; }
+  .chips input[type=checkbox] + span::before{ content:"□ "; }
+  .chips input[type=checkbox]:checked + span::before{ content:"☑ "; }
+  .acts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .acts button{
+    padding:.45rem 1.1rem; border:2px solid var(--c); border-radius:999px;
+    background:var(--card); color:var(--c); font:inherit; font-weight:700;
+  }
+  .acts .primary, .acts button:hover{ background:var(--c); color:#fff; }
+  .acts .primary:hover{ filter:brightness(.88); }
+  .note{ margin:10px 0 0; color:var(--sub); font-size:.84rem; }
+  .say-note{ color:var(--ink); }
+
+  .preview{ min-width:0; }
+  .pv{ position:relative; overflow:hidden; margin:0 auto 16px; box-shadow:0 4px 18px rgba(58,35,28,.16); background:#fff; }
+  .pv .page{ position:absolute; left:0; top:0; transform-origin:0 0; }
+  .page{ background:#fff; overflow:hidden; }
+  .page svg{ display:block; width:100%; height:100%; }
+  .page [data-say]{ cursor:url("cursor-hover.png") 24 10, pointer; }
+  .page [data-say]:hover rect{ stroke:#C23B33; stroke-width:.8; }
+  .pcount{ text-align:center; color:var(--sub); font-size:.85rem; margin:-8px 0 12px; }
+
+  footer{ margin-top:40px; color:var(--sub); font-size:.85rem; text-align:center; }
+
+  @media (max-width:820px){
+    .work{ grid-template-columns:1fr; }
+    .panel{ position:static; }
+  }
+  @media (max-width:520px){
+    header h1{ font-size:1.5rem; }
+    .menu{ grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* ===== 印刷：プリントだけ ===== */
+  @media print{
+    body{ background:none; }
+    .wrap{ max-width:none; padding:0; }
+    header, .menu, .kind, .panel, footer, .pcount{ display:none !important; }
+    .work{ display:block; margin:0; }
+    .pv{ box-shadow:none; margin:0; overflow:visible; width:auto !important; height:auto !important; break-after:page; page-break-after:always; }
+    .pv:last-child{ break-after:auto; page-break-after:auto; }
+    .pv .page{ position:static; transform:none !important; width:100vw !important; height:99.5vh !important; }
+  }
+</style>
+</head>
+<body class="c-gray">
+<div class="wrap">
+  <header>
+    <a class="mp-home mp-inline" href="./" title="メガネプリント教材庫（ほかの教材）へ" style="margin:0 auto 6px"><img src="icon.png?v=2" alt="" onerror="this.remove()">メガネプリント教材庫にもどる</a>
+    <h1><span class="masu" aria-hidden="true"><span>表</span></span>表・カード・用紙</h1>
+    <p>教室でよく使う表・カード・用紙を、A4で印刷できます。</p>
+  </header>
+
+  <ul class="menu" id="menu" aria-label="つくるもの"></ul>
+
+  <div class="work" id="work">
+    <section class="panel" id="panel" aria-labelledby="sheet-name">
+      <h2 id="sheet-name"></h2>
+      <p id="sheet-desc"></p>
+      <form id="opts" onsubmit="return false"></form>
+      <div class="acts">
+        <button type="button" class="primary" id="print">印刷する</button>
+        <button type="button" id="reroll" hidden>べつの空らんにする</button>
+      </div>
+      <p class="note say-note" id="say-note" hidden>画面の文字をおすと、読み上げます。</p>
+      <p class="note">PDFにするときは、印刷の画面で「PDFに保存」をえらびます。用紙はA4です。</p>
+    </section>
+    <div class="preview" id="preview" aria-label="見本"></div>
+  </div>
+
+  <footer>メガネプリント教材庫</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* 学年別漢字配当表（平成29年告示。小1 80・小2 160・小3 200・小4 202・小5 193・小6 191字）
+     国語プリント（Kokugo-worksheet-generator/src/data/kanji_grades.json）と同じもの */
+  const KANJI = {"1":"一右雨円王音下火花貝学気九休玉金空月犬見五口校左三山子四糸字耳七車手十出女小上森人水正生青夕石赤千川先早草足村大男竹中虫町天田土二日入年白八百文木本名目立力林六","2":"引羽雲園遠何科夏家歌画回会海絵外角楽活間丸岩顔汽記帰弓牛魚京強教近兄形計元言原戸古午後語工公広交光考行高黄合谷国黒今才細作算止市矢姉思紙寺自時室社弱首秋週春書少場色食心新親図数西声星晴切雪船線前組走多太体台地池知茶昼長鳥朝直通弟店点電刀冬当東答頭同道読内南肉馬売買麦半番父風分聞米歩母方北毎妹万明鳴毛門夜野友用曜来里理話","3":"悪安暗医委意育員院飲運泳駅央横屋温化荷界開階寒感漢館岸起期客究急級宮球去橋業曲局銀区苦具君係軽血決研県庫湖向幸港号根祭皿仕死使始指歯詩次事持式実写者主守取酒受州拾終習集住重宿所暑助昭消商章勝乗植申身神真深進世整昔全相送想息速族他打対待代第題炭短談着注柱丁帳調追定庭笛鉄転都度投豆島湯登等動童農波配倍箱畑発反坂板皮悲美鼻筆氷表秒病品負部服福物平返勉放味命面問役薬由油有遊予羊洋葉陽様落流旅両緑礼列練路和","4":"愛案以衣位茨印英栄媛塩岡億加果貨課芽賀改械害街各覚潟完官管関観願岐希季旗器機議求泣給挙漁共協鏡競極熊訓軍郡群径景芸欠結建健験固功好香候康佐差菜最埼材崎昨札刷察参産散残氏司試児治滋辞鹿失借種周祝順初松笑唱焼照城縄臣信井成省清静席積折節説浅戦選然争倉巣束側続卒孫帯隊達単置仲沖兆低底的典伝徒努灯働特徳栃奈梨熱念敗梅博阪飯飛必票標不夫付府阜富副兵別辺変便包法望牧末満未民無約勇要養浴利陸良料量輪類令冷例連老労録","5":"圧囲移因永営衛易益液演応往桜可仮価河過快解格確額刊幹慣眼紀基寄規喜技義逆久旧救居許境均禁句型経潔件険検限現減故個護効厚耕航鉱構興講告混査再災妻採際在財罪殺雑酸賛士支史志枝師資飼示似識質舎謝授修述術準序招証象賞条状常情織職制性政勢精製税責績接設絶祖素総造像増則測属率損貸態団断築貯張停提程適統堂銅導得毒独任燃能破犯判版比肥非費備評貧布婦武復複仏粉編弁保墓報豊防貿暴脈務夢迷綿輸余容略留領歴","6":"胃異遺域宇映延沿恩我灰拡革閣割株干巻看簡危机揮貴疑吸供胸郷勤筋系敬警劇激穴券絹権憲源厳己呼誤后孝皇紅降鋼刻穀骨困砂座済裁策冊蚕至私姿視詞誌磁射捨尺若樹収宗就衆従縦縮熟純処署諸除承将傷障蒸針仁垂推寸盛聖誠舌宣専泉洗染銭善奏窓創装層操蔵臓存尊退宅担探誕段暖値宙忠著庁頂腸潮賃痛敵展討党糖届難乳認納脳派拝背肺俳班晩否批秘俵腹奮並陛閉片補暮宝訪亡忘棒枚幕密盟模訳郵優預幼欲翌乱卵覧裏律臨朗論"};
+
+  const FK = "'Klee One', serif";            // 教科書に近い字
+  const FG = "'BIZ UDPGothic', sans-serif";  // 数字・見出し
+  const INK = "#222", TRACE = "#B9B9B9", LINE = "#555", LIGHT = "#A8A8A8";
+  const PASTEL = ["#FBE0DF","#FFE9CF","#FFF4C2","#E2F3D5","#D6EFEC","#DAE7FA","#E7DDF6","#F8DDEC","#EDE4D8","#DDECF0","#F2E8CF","#E4EFDD"];
+
+  /* ---------- 小さな道具 ---------- */
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function f(n) { return Math.round(n * 100) / 100; }
+  function T(x, y, s, size, o) {
+    o = o || {};
+    return '<text x="' + f(x) + '" y="' + f(y) + '" font-size="' + f(size) + '" text-anchor="' + (o.a || "middle") +
+      '" dominant-baseline="' + (o.b || "central") + '" font-family="' + (o.font || FG) + '" fill="' + (o.fill || INK) +
+      '"' + (o.w ? ' font-weight="' + o.w + '"' : "") + '>' + esc(s) + '</text>';
+  }
+  /* たて書きの文字（1字ずつ下へ） */
+  function VT(x, y, s, size, o) {
+    let out = "";
+    Array.from(s).forEach(function (ch, i) { out += T(x, y + i * size * 1.05, ch, size, o); });
+    return out;
+  }
+  function R(x, y, w, h, o) {
+    o = o || {};
+    return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" fill="' + (o.fill || "none") +
+      '" stroke="' + (o.stroke === undefined ? LINE : o.stroke) + '" stroke-width="' + (o.sw || 0.3) + '"' +
+      (o.dash ? ' stroke-dasharray="' + o.dash + '"' : "") + (o.rx ? ' rx="' + o.rx + '"' : "") + '/>';
+  }
+  function L(x1, y1, x2, y2, o) {
+    o = o || {};
+    return '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(x2) + '" y2="' + f(y2) + '" stroke="' + (o.stroke || LINE) +
+      '" stroke-width="' + (o.sw || 0.3) + '"' + (o.dash ? ' stroke-dasharray="' + o.dash + '"' : "") + '/>';
+  }
+  function C(cx, cy, r, o) {
+    o = o || {};
+    return '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(r) + '" fill="' + (o.fill || "none") + '" stroke="' + (o.stroke || "none") + '" stroke-width="' + (o.sw || 0.3) + '"/>';
+  }
+  function paper(orient) { return orient === "L" ? { W: 297, H: 210, orient: "L" } : { W: 210, H: 297, orient: "P" }; }
+  /* 上の見出しと名前らん。かえすのは中身をかける場所 */
+  function head(P, title, name, sub) {
+    let s = "";
+    if (title) s += T(12, 19, title, 7, { a: "start", w: 700 });
+    if (sub) s += T(12, 26, sub, 3.6, { a: "start", fill: "#555" });
+    if (name) {
+      const x = P.W - 12;
+      s += T(x - 64, 19, "なまえ", 4.2, { a: "end" });
+      s += L(x - 62, 22, x, 22, { sw: 0.4 });
+    }
+    const top = (title || name) ? (sub ? 32 : 28) : 12;
+    return { svg: s, box: { x: 12, y: top, w: P.W - 24, h: P.H - top - 12 } };
+  }
+  function svgPage(P, body) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + P.W + " " + P.H + '" width="' + P.W + 'mm" height="' + P.H + 'mm">' + body + "</svg>";
+  }
+  /* たねつきの乱数（同じたねなら同じ空らん） */
+  function rng(seed) {
+    let a = (seed * 2654435761) >>> 0 || 1;
+    return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  /* 字の出し方：ink こい / trace うすい（なぞる） / some ところどころ空らん / blank 空らん */
+  function show(mode, rand) {
+    if (mode === "trace") return TRACE;
+    if (mode === "blank") return null;
+    if (mode === "some") return rand() < 0.4 ? null : INK;
+    return INK;
+  }
+  const MODE = { key: "mode", label: "字の出し方", type: "radio", def: "ink",
+    choices: [["ink", "ふつう"], ["trace", "うすい（なぞる）"], ["some", "ところどころ空らん"], ["blank", "ぜんぶ空らん"]] };
+  const NAME = { key: "name", label: "名前らん", type: "check", text: "名前らんをつける", def: true };
+
+  /* ---------- ひらがな・カタカナ ---------- */
+  const SEION = [["あ","い","う","え","お"],["か","き","く","け","こ"],["さ","し","す","せ","そ"],["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],
+    ["は","ひ","ふ","へ","ほ"],["ま","み","む","め","も"],["や",null,"ゆ",null,"よ"],["ら","り","る","れ","ろ"],["わ",null,null,null,"を"],["ん",null,null,null,null]];
+  const DAKU = [["が","ぎ","ぐ","げ","ご"],["ざ","じ","ず","ぜ","ぞ"],["だ","ぢ","づ","で","ど"],["ば","び","ぶ","べ","ぼ"],["ぱ","ぴ","ぷ","ぺ","ぽ"]];
+  const YOUON = ["き","し","ち","に","ひ","み","り","ぎ","じ","び","ぴ"].map(function (c) { return [c + "ゃ", c + "ゅ", c + "ょ"]; });
+  function toKata(s) { return s.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); }); }
+
+  function kanaSheet(kata) {
+    return function (o, seed) {
+      const P = paper("P");
+      const conv = kata ? toKata : function (s) { return s; };
+      const hd = head(P, kata ? "カタカナ ひょう" : "ひらがな ひょう", o.name);
+      const B = hd.box;
+      const rand = rng(seed);
+      const tate = o.dir === "tate";
+      const blocks = [{ title: "", groups: SEION, cw: 1 }];
+      if (o.daku) blocks.push({ title: kata ? "だくおん・はんだくおん（゛゜）" : "だくおん・はんだくおん（゛゜）", groups: DAKU, cw: 1 });
+      if (o.you) blocks.push({ title: "ようおん（小さい ゃ・ゅ・ょ）", groups: YOUON, cw: 1.6 });
+      blocks.forEach(function (b) {
+        const n = b.groups.length, m = b.groups[0].length;
+        b.uw = tate ? n * b.cw : m * b.cw;
+        b.uh = tate ? m : n;
+        b.th = blocks.length > 1 ? 8 : 0;
+      });
+      /* ならべ方を いくつか ためして、いちばん大きく入るものにする */
+      const cands = [blocks.map(function (b) { return [b]; }), [blocks]];
+      if (blocks.length === 3) { cands.push([[blocks[0]], [blocks[1], blocks[2]]]); cands.push([[blocks[0], blocks[1]], [blocks[2]]]); }
+      const GX = 8, GY = 7;
+      let best = null;
+      cands.forEach(function (rows) {
+        let s = 22, sumH = 0, fixH = 0;
+        rows.forEach(function (row) {
+          const uw = row.reduce(function (a, b) { return a + b.uw; }, 0);
+          s = Math.min(s, (B.w - GX * (row.length - 1)) / uw);
+          sumH += Math.max.apply(null, row.map(function (b) { return b.uh; }));
+          fixH += Math.max.apply(null, row.map(function (b) { return b.th; }));
+        });
+        fixH += GY * (rows.length - 1);
+        s = Math.min(s, (B.h - fixH) / sumH);
+        if (!best || s > best.s + 0.01) best = { s: s, rows: rows };
+      });
+      const s = best.s;
+      let body = hd.svg, y = B.y;
+      const totalH = best.rows.reduce(function (a, row) { return a + Math.max.apply(null, row.map(function (b) { return b.uh * s + b.th; })); }, 0) + GY * (best.rows.length - 1);
+      y += Math.max(0, (B.h - totalH) / 3);
+      best.rows.forEach(function (row) {
+        const rw = row.reduce(function (a, b) { return a + b.uw * s; }, 0) + GX * (row.length - 1);
+        let x = B.x + (B.w - rw) / 2;
+        let rowH = 0;
+        row.forEach(function (b) {
+          if (b.title) body += T(x, y + 3.5, b.title, 4, { a: "start", w: 700, fill: "#444" });
+          const y0 = y + b.th, n = b.groups.length, m = b.groups[0].length, cw = s * b.cw;
+          b.groups.forEach(function (g, gi) {
+            const fill = o.color ? PASTEL[gi % PASTEL.length] : "#fff";
+            g.forEach(function (ch, k) {
+              const cx = tate ? x + (n - 1 - gi) * cw : x + k * cw;
+              const cy = tate ? y0 + k * s : y0 + gi * s;
+              if (!ch) { body += R(cx, cy, cw, s, { fill: "#F3F3F3", stroke: "#BBB" }); return; }
+              const t = conv(ch), col = show(o.mode, rand);
+              body += '<g data-say="' + esc(t) + '">' + R(cx, cy, cw, s, { fill: fill }) +
+                (col ? T(cx + cw / 2, cy + s * 0.53, t, s * (b.cw > 1 ? 0.5 : 0.68), { font: FK, fill: col }) : "") + "</g>";
+            });
+          });
+          body += R(x, y0, b.uw * s, b.uh * s, { sw: 0.7 });
+          x += b.uw * s + GX;
+          rowH = Math.max(rowH, b.uh * s + b.th);
+        });
+        y += rowH + GY;
+      });
+      return { orient: "P", pages: [svgPage(P, body)], reroll: o.mode === "some", say: true };
+    };
+  }
+
+  /* ---------- 漢字一覧表 ---------- */
+  function kanjiSheet(o, seed) {
+    const P = paper("P");
+    const chars = Array.from(KANJI[o.grade]);
+    const hd = head(P, o.grade + "年の 漢字（" + chars.length + "字）", o.name, o.check ? "おぼえた 字は、右上の ○ に 色を ぬろう。" : "");
+    const B = hd.box;
+    let best = null;
+    for (let cols = 6; cols <= 18; cols++) {
+      const rows = Math.ceil(chars.length / cols);
+      const s = Math.min(B.w / cols, B.h / rows, 26);
+      if (!best || s > best.s + 0.01) best = { s: s, cols: cols, rows: rows };
+    }
+    const s = best.s, x0 = B.x + (B.w - s * best.cols) / 2;
+    const rand = rng(seed);
+    let body = hd.svg;
+    chars.forEach(function (ch, i) {
+      const x = x0 + (i % best.cols) * s, y = B.y + Math.floor(i / best.cols) * s;
+      const col = show(o.mode, rand);
+      body += '<g data-say="' + esc(ch) + '">' + R(x, y, s, s, { fill: "#fff" });
+      if (o.check) body += C(x + s - s * 0.13, y + s * 0.13, s * 0.08, { stroke: "#888", sw: 0.25, fill: "#fff" });
+      if (col) body += T(x + s / 2, y + s * 0.55, ch, s * 0.64, { font: FK, fill: col });
+      body += "</g>";
+    });
+    body += R(x0, B.y, s * best.cols, s * Math.ceil(chars.length / best.cols), { sw: 0.7, stroke: LINE, fill: "none" });
+    return { orient: "P", pages: [svgPage(P, body)], reroll: o.mode === "some" };
+  }
+
+  /* ---------- 原稿用紙 ---------- */
+  function genkoSheet(o) {
+    const PRE = { "400": [20, 20], "200": [10, 20], "100": [10, 10], "big": [8, 8] };
+    const n = PRE[o.size][0], m = PRE[o.size][1];   // n 行（ぎょう）、m 字
+    const tate = o.dir === "tate";
+    const P = paper(tate ? "L" : "P");
+    const hd = head(P, "", o.name);
+    const B = hd.box;
+    const G = 0.32;                   // 行と行のあいだ（ふりがなの はば）
+    const mid = (n === 20) ? 0.9 : 0; // 400字は まん中に 柱
+    const across = n + (n - 1) * G + (mid ? mid - G : 0);
+    const s = tate ? Math.min(B.w / across, B.h / m, 20) : Math.min(B.h / across, B.w / m, 20);
+    const W = tate ? across * s : m * s, H = tate ? m * s : across * s;
+    const x0 = B.x + (B.w - W) / 2, y0 = B.y + (B.h - H) / 2;
+    let body = hd.svg;
+    let pos = 0;
+    for (let i = 0; i < n; i++) {
+      for (let k = 0; k < m; k++) {
+        const x = tate ? x0 + W - pos - s : x0 + k * s;
+        const y = tate ? y0 + k * s : y0 + pos;
+        body += R(x, y, s, s, { stroke: "#4E6A5A", sw: 0.3 });
+        if (o.cross) {
+          body += L(x + s / 2, y + 0.6, x + s / 2, y + s - 0.6, { stroke: "#B8C4BC", sw: 0.2, dash: "0.8 0.8" });
+          body += L(x + 0.6, y + s / 2, x + s - 0.6, y + s / 2, { stroke: "#B8C4BC", sw: 0.2, dash: "0.8 0.8" });
+        }
+      }
+      pos += s + ((mid && i === n / 2 - 1) ? mid * s : G * s);
+    }
+    if (mid) {
+      /* 柱（まん中の目じるし） */
+      const cx = tate ? x0 + W / 2 : x0 + W / 2;
+      if (tate) body += '<path d="M' + f(cx - s * 0.3) + " " + f(y0 + s * 0.4) + " L" + f(cx) + " " + f(y0 + s * 0.8) + " L" + f(cx + s * 0.3) + " " + f(y0 + s * 0.4) + '" fill="none" stroke="#4E6A5A" stroke-width="0.4"/>';
+    }
+    body += R(x0 - 1.2, y0 - 1.2, W + 2.4, H + 2.4, { stroke: "#4E6A5A", sw: 0.8 });
+    const cap = (n * m) + "字（" + m + "字 × " + n + "行）";
+    body += T(x0 + W, y0 + H + 6, cap, 3.2, { a: "end", fill: "#777" });
+    return { orient: P.orient, pages: [svgPage(P, body)] };
+  }
+
+  /* ---------- ます目・方眼 ---------- */
+  function masuSheet(o) {
+    const P = paper("P");
+    const hd = head(P, "", o.name);
+    const B = hd.box, s = Number(o.size);
+    const cols = Math.floor(B.w / s), rows = Math.floor(B.h / s);
+    const W = cols * s, H = rows * s, x0 = B.x + (B.w - W) / 2, y0 = B.y + (B.h - H) / 2;
+    let body = hd.svg;
+    const thin = s <= 5;
+    for (let i = 0; i <= cols; i++) {
+      const strong = thin ? i % 2 === 0 : true;
+      body += L(x0 + i * s, y0, x0 + i * s, y0 + H, { stroke: strong ? "#7E99AE" : "#BFD0DC", sw: strong ? 0.3 : 0.18 });
+    }
+    for (let j = 0; j <= rows; j++) {
+      const strong = thin ? j % 2 === 0 : true;
+      body += L(x0, y0 + j * s, x0 + W, y0 + j * s, { stroke: strong ? "#7E99AE" : "#BFD0DC", sw: strong ? 0.3 : 0.18 });
+    }
+    if (o.cross && s >= 10) {
+      for (let i = 0; i < cols; i++) body += L(x0 + i * s + s / 2, y0, x0 + i * s + s / 2, y0 + H, { stroke: "#C6D3DC", sw: 0.18, dash: "0.8 0.8" });
+      for (let j = 0; j < rows; j++) body += L(x0, y0 + j * s + s / 2, x0 + W, y0 + j * s + s / 2, { stroke: "#C6D3DC", sw: 0.18, dash: "0.8 0.8" });
+    }
+    body += R(x0, y0, W, H, { stroke: "#5E7A8E", sw: 0.6 });
+    return { orient: "P", pages: [svgPage(P, body)] };
+  }
+
+  /* ---------- 数の表 ---------- */
+  function kazuSheet(o, seed) {
+    const P = paper("P");
+    const start = o.range === "0-99" ? 0 : 1;
+    const rows = o.range === "1-120" ? 12 : 10;
+    const hd = head(P, "かずの ひょう（" + (start) + "〜" + (start + rows * 10 - 1) + "）", o.name);
+    const B = hd.box;
+    const s = Math.min(B.w / 10, B.h / rows, 17.5);
+    const x0 = B.x + (B.w - s * 10) / 2, y0 = B.y + Math.max(0, (B.h - s * rows) / 4);
+    const rand = rng(seed);
+    let body = hd.svg;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < 10; c++) {
+      const v = start + r * 10 + c, x = x0 + c * s, y = y0 + r * s;
+      const fill = o.color && (c === 4 || c === 9) ? (c === 9 ? "#DAE7FA" : "#FFF4C2") : "#fff";
+      const col = show(o.mode, rand);
+      body += R(x, y, s, s, { fill: fill }) + (col ? T(x + s / 2, y + s * 0.53, String(v), s * (v >= 100 ? 0.4 : 0.48), { fill: col }) : "");
+    }
+    body += R(x0, y0, s * 10, s * rows, { sw: 0.7 });
+    for (let r = 5; r < rows; r += 5) body += L(x0, y0 + r * s, x0 + s * 10, y0 + r * s, { sw: 0.7 });
+    body += L(x0 + 5 * s, y0, x0 + 5 * s, y0 + rows * s, { sw: 0.7 });
+    return { orient: "P", pages: [svgPage(P, body)], reroll: o.mode === "some" };
+  }
+
+  /* ---------- 九九の表 ---------- */
+  function kukuSheet(o, seed) {
+    const P = paper("P");
+    const hd = head(P, "九九の ひょう", o.name);
+    const B = hd.box;
+    const lab = 9;
+    const s = Math.min((B.w - lab) / 10, (B.h - lab) / 10, 17.5);
+    const x0 = B.x + lab + (B.w - lab - s * 10) / 2, y0 = B.y + lab;
+    const rand = rng(seed);
+    let body = hd.svg;
+    body += T(x0 + s * 5.5, y0 - 4.5, "かける数 →", 4, { fill: "#555" });
+    body += VT(x0 - 5, y0 + s * 3.2, "かけられる数", 4, { fill: "#555" });
+    body += T(x0 - 5, y0 + s * 3.2 + 4.2 * 6.3, "↓", 4, { fill: "#555" });
+    for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) {
+      const x = x0 + c * s, y = y0 + r * s;
+      if (r === 0 && c === 0) { body += R(x, y, s, s, { fill: "#E9E9E9" }) + T(x + s / 2, y + s / 2, "×", s * 0.45, { w: 700 }); continue; }
+      if (r === 0 || c === 0) { body += R(x, y, s, s, { fill: "#E9E9E9" }) + T(x + s / 2, y + s * 0.53, String(r || c), s * 0.48, { w: 700 }); continue; }
+      const fill = o.color ? PASTEL[(r - 1) % PASTEL.length] : "#fff";
+      const col = show(o.mode, rand);
+      body += R(x, y, s, s, { fill: fill }) + (col ? T(x + s / 2, y + s * 0.53, String(r * c), s * 0.44, { fill: col }) : "");
+    }
+    body += R(x0, y0, s * 10, s * 10, { sw: 0.7 }) + L(x0 + s, y0, x0 + s, y0 + s * 10, { sw: 0.7 }) + L(x0, y0 + s, x0 + s * 10, y0 + s, { sw: 0.7 });
+    body += T(x0, y0 + s * 10 + 7, "たての 数が「だん」です。（れい：3の だん → 3×1、3×2、3×3 …）", 3.6, { a: "start", fill: "#555" });
+    return { orient: "P", pages: [svgPage(P, body)], reroll: o.mode === "some" };
+  }
+
+  /* ---------- 位の表 ---------- */
+  function kuraiSheet(o) {
+    const P = paper("P");
+    const hd = head(P, "位（くらい）の ひょう", o.name, "右から 4けたごとに、万・億・兆と 名前が かわります。");
+    const B = hd.box;
+    const D = Number(o.digits), E = Number(o.dec), N = D + E, rows = Number(o.rows);
+    const cw = Math.min(B.w / N, 24);
+    const h1 = 9, h2 = E ? 17 : 11;
+    const rh = Math.min((B.h - h1 - h2 - 6) / rows, cw * 1.25, 22);
+    const W = cw * N, x0 = B.x + (B.w - W) / 2, y0 = B.y + 2;
+    const GROUP = ["", "万", "億", "兆"], PLACE = ["一", "十", "百", "千"], DEC = ["第一位", "第二位", "第三位"];
+    const GC = ["#DAE7FA", "#E2F3D5", "#FFF4C2", "#FBE0DF"];
+    let body = hd.svg;
+    for (let i = 0; i < D; i += 0) {
+      const p = D - 1 - i, g = Math.floor(p / 4), span = Math.min(p % 4 + 1, D - i);
+      body += R(x0 + i * cw, y0, span * cw, h1, { fill: GC[g] }) + T(x0 + (i + span / 2) * cw, y0 + h1 / 2, GROUP[g] ? GROUP[g] + " の まとまり" : "一の まとまり", Math.min(4, cw * 0.42), { w: 700 });
+      i += span;
+    }
+    if (E) body += R(x0 + D * cw, y0, E * cw, h1, { fill: "#EDE4D8" }) + T(x0 + (D + E / 2) * cw, y0 + h1 / 2, "小数", 4, { w: 700 });
+    for (let i = 0; i < N; i++) {
+      const x = x0 + i * cw;
+      if (i < D) {
+        const p = D - 1 - i;
+        body += R(x, y0 + h1, cw, h2, { fill: GC[Math.floor(p / 4)] });
+        const name = (p % 4 === 0 ? "" : PLACE[p % 4]) + (GROUP[Math.floor(p / 4)] || (p === 0 ? "一" : ""));
+        const sz = Math.min(4.6, cw * 0.45);
+        body += VT(x + cw / 2, y0 + h1 + (h2 - (name.length - 1) * sz * 1.05) / 2, name, sz, { w: 700 });
+      } else {
+        const sz = Math.min(3.8, cw * 0.4);
+        body += R(x, y0 + h1, cw, h2, { fill: "#EDE4D8" }) + VT(x + cw / 2, y0 + h1 + (h2 - 2 * sz * 1.05) / 2, DEC[i - D], sz, { w: 700 });
+      }
+    }
+    const yr = y0 + h1 + h2;
+    for (let r = 0; r < rows; r++) for (let i = 0; i < N; i++) body += R(x0 + i * cw, yr + r * rh, cw, rh);
+    /* 4けたごと と 小数点の 太い線 */
+    for (let i = 0; i <= D; i++) if ((D - i) % 4 === 0) body += L(x0 + i * cw, y0, x0 + i * cw, yr + rows * rh, { sw: 0.8 });
+    if (E) for (let r = 0; r < rows; r++) body += C(x0 + D * cw, yr + (r + 1) * rh - rh * 0.18, Math.min(1.1, cw * 0.1), { fill: INK });
+    body += R(x0, y0, W, h1 + h2 + rows * rh, { sw: 0.8 });
+    return { orient: "P", pages: [svgPage(P, body)] };
+  }
+
+  /* ---------- 単位の表 ---------- */
+  const TANI = [
+    ["長さ", [["1km", "1000", "m"], ["1m", "100", "cm"], ["1cm", "10", "mm"], ["1m", "1000", "mm"]]],
+    ["重さ", [["1t", "1000", "kg"], ["1kg", "1000", "g"], ["1g", "1000", "mg"]]],
+    ["かさ", [["1kL", "1000", "L"], ["1L", "10", "dL"], ["1dL", "100", "mL"], ["1L", "1000", "mL"]]],
+    ["面積", [["1cm²", "100", "mm²"], ["1m²", "10000", "cm²"], ["1a", "100", "m²"], ["1ha", "10000", "m²"], ["1km²", "1000000", "m²"]]],
+    ["体積", [["1cm³", "1", "mL"], ["1L", "1000", "cm³"], ["1m³", "1000000", "cm³"], ["1m³", "1", "kL"]]],
+    ["時間", [["1日", "24", "時間"], ["1時間", "60", "分"], ["1分", "60", "秒"]]]
+  ];
+  function taniSheet(o) {
+    const P = paper("P");
+    const hd = head(P, "たんいの ひょう", o.name);
+    const B = hd.box;
+    let body = hd.svg, y = B.y + 2;
+    /* メートル法の しくみ */
+    body += T(B.x, y + 3, "メートル法の しくみ", 4.6, { a: "start", w: 700 });
+    y += 8;
+    const lw = 20, cw = (B.w - lw) / 7, hr = 8.5, dr = 12;
+    const PRE = [["キロ", "1000倍"], ["ヘクト", "100倍"], ["デカ", "10倍"], ["もとの たんい", "1"], ["デシ", "10分の1"], ["センチ", "100分の1"], ["ミリ", "1000分の1"]];
+    const ROWS = [["長さ", ["km", "", "", "m", "", "cm", "mm"]], ["重さ", ["kg", "", "", "g", "", "", "mg"]], ["かさ", ["kL", "", "", "L", "dL", "", "mL"]]];
+    body += R(B.x, y, lw, hr * 2, { fill: "#EEE" });
+    PRE.forEach(function (p, i) {
+      const x = B.x + lw + i * cw;
+      body += R(x, y, cw, hr, { fill: i === 3 ? "#FFF4C2" : "#EEE" }) + T(x + cw / 2, y + hr / 2, p[0], i === 3 ? 3.4 : 3.8, { w: 700 });
+      body += R(x, y + hr, cw, hr, { fill: i === 3 ? "#FFF4C2" : "#fff" }) + T(x + cw / 2, y + hr * 1.5, p[1], 3.8);
+    });
+    y += hr * 2;
+    ROWS.forEach(function (r) {
+      body += R(B.x, y, lw, dr, { fill: "#EEE" }) + T(B.x + lw / 2, y + dr / 2, r[0], 4.2, { w: 700 });
+      r[1].forEach(function (u, i) {
+        const x = B.x + lw + i * cw;
+        body += R(x, y, cw, dr, { fill: i === 3 ? "#FFFBE6" : "#fff" });
+        if (u) body += T(x + cw / 2, y + dr / 2, u, 5.6, { w: 700 });
+      });
+      y += dr;
+    });
+    body += R(B.x, y - dr * 3 - hr * 2, B.w, dr * 3 + hr * 2, { sw: 0.7 });
+    y += 10;
+    /* 関係の まとめ（2れつ） */
+    const colW = (B.w - 8) / 2, lh = 8.6, th = 8;
+    const cols = [[0, 1, 2], [3, 4, 5]];
+    const yStart = y;
+    let yMax = y;
+    cols.forEach(function (list, ci) {
+      let yy = yStart;
+      const x = B.x + ci * (colW + 8);
+      list.forEach(function (ti) {
+        const t = TANI[ti], h = th + t[1].length * lh + 3;
+        body += R(x, yy, colW, h, { sw: 0.5, rx: 2 }) + R(x, yy, colW, th, { fill: PASTEL[ti * 2 % PASTEL.length], stroke: "none" });
+        body += L(x, yy + th, x + colW, yy + th, { sw: 0.4 }) + T(x + 4, yy + th / 2, t[0], 4.4, { a: "start", w: 700 });
+        t[1].forEach(function (e, k) {
+          const yl = yy + th + 1.5 + k * lh + lh / 2;
+          body += T(x + 30, yl, e[0], 4.8, { a: "end" }) + T(x + 34, yl, "=", 4.8);
+          if (o.blank) {
+            body += R(x + 38.5, yl - 3.4, 26, 6.8, { stroke: "#888" }) + T(x + 66.5, yl, e[2], 4.8, { a: "start" });
+          } else {
+            body += T(x + 38.5, yl, e[1] + " " + e[2], 4.8, { a: "start" });
+          }
+        });
+        yy += h + 6;
+      });
+      yMax = Math.max(yMax, yy);
+    });
+    return { orient: "P", pages: [svgPage(P, body)] };
+  }
+
+  /* ---------- 数字カード・位のカード ---------- */
+  function tenFrame(x, y, w, n) {
+    const c = w / 5, h = c * 2;
+    let s = R(x, y, w, h, { stroke: "#999", sw: 0.3 });
+    for (let i = 1; i < 5; i++) s += L(x + i * c, y, x + i * c, y + h, { stroke: "#999", sw: 0.25 });
+    s += L(x, y + c, x + w, y + c, { stroke: "#999", sw: 0.25 });
+    for (let i = 0; i < n; i++) s += C(x + (i % 5) * c + c / 2, y + Math.floor(i / 5) * c + c / 2, c * 0.34, { fill: "#333" });
+    return s;
+  }
+  function cardSheet(o) {
+    const P = paper("P");
+    const DASH = "2 1.5";
+    if (o.kind === "kurai") {
+      const places = Number(o.places);
+      const hd = head(P, "位（くらい）の カード", o.name, "点線で 切ります。右はしを そろえて かさねると、3725 のような 数が できます。");
+      const B = hd.box;
+      const units = places * (places + 1) / 2, gap = 5;
+      const u = Math.min((B.w - gap * (places - 1)) / units, 22);
+      const ch = Math.min((B.h - 4) / 9, u * 1.4);
+      const totalW = units * u + gap * (places - 1);
+      let x = B.x + (B.w - totalW) / 2, body = hd.svg;
+      const COL = ["#DAE7FA", "#E2F3D5", "#FFF4C2", "#FBE0DF"], NAMES = ["一の位", "十の位", "百の位", "千の位"];
+      for (let p = places - 1; p >= 0; p--) {
+        const d = p + 1, w = d * u;
+        for (let k = 1; k <= 9; k++) {
+          const y = B.y + 2 + (k - 1) * ch;
+          body += R(x, y, w, ch, { fill: COL[p], stroke: "#888", dash: DASH });
+          const str = String(k * Math.pow(10, p));
+          Array.from(str).forEach(function (dg, j) { body += T(x + j * u + u / 2, y + ch * 0.55, dg, Math.min(u * 0.95, ch * 0.7), { w: 700 }); });
+          body += T(x + 1.2, y + 2.6, NAMES[p], 2.4, { a: "start", fill: "#666" });
+        }
+        x += w + gap;
+      }
+      return { orient: "P", pages: [svgPage(P, body)] };
+    }
+    const dots = o.kind === "dots";
+    const small = o.size === "small";
+    const hd = head(P, dots ? "すうじと ● の カード" : "すうじ カード", o.name, "点線で 切って つかいます。");
+    const B = hd.box;
+    const cols = small ? 4 : 2, rows = 5;
+    const w = B.w / cols, h = B.h / rows;
+    let body = hd.svg;
+    for (let i = 0; i < cols * rows; i++) {
+      const n = i % 10, x = B.x + (i % cols) * w, y = B.y + Math.floor(i / cols) * h;
+      body += R(x, y, w, h, { stroke: "#999", dash: DASH });
+      if (dots) {
+        const fw = Math.min(w * 0.8, h * 0.36 * 2.5);
+        body += T(x + w / 2, y + h * 0.29, String(n), Math.min(h * 0.4, w * 0.5), { w: 700 });
+        body += tenFrame(x + (w - fw) / 2, y + h * 0.56, fw, n);
+      } else {
+        body += T(x + w / 2, y + h * 0.53, String(n), Math.min(h * 0.82, w * 0.85), { w: 700 });
+      }
+    }
+    return { orient: "P", pages: [svgPage(P, body)] };
+  }
+
+  /* ---------- 時計 ---------- */
+  function clock(cx, cy, r, o) {
+    let s = C(cx, cy, r, { stroke: "#222", sw: Math.max(0.5, r * 0.012), fill: "#fff" });
+    for (let i = 0; i < 60; i++) {
+      const a = i * Math.PI / 30, big = i % 5 === 0, len = r * (big ? 0.09 : 0.045);
+      s += L(cx + Math.sin(a) * r, cy - Math.cos(a) * r, cx + Math.sin(a) * (r - len), cy - Math.cos(a) * (r - len), { stroke: "#222", sw: big ? Math.max(0.45, r * 0.012) : 0.25 });
+    }
+    if (o.hour) for (let h = 1; h <= 12; h++) {
+      const a = h * Math.PI / 6;
+      s += T(cx + Math.sin(a) * r * 0.76, cy - Math.cos(a) * r * 0.76 + r * 0.01, String(h), r * 0.17, { w: 700 });
+    }
+    if (o.min) for (let m = 5; m <= 60; m += 5) {
+      const a = m * Math.PI / 30;
+      s += T(cx + Math.sin(a) * r * 1.11, cy - Math.cos(a) * r * 1.11, String(m), Math.max(2.6, r * 0.075), { fill: "#555" });
+    }
+    s += C(cx, cy, Math.max(0.8, r * 0.025), { fill: "#222" });
+    return s;
+  }
+  function tokeiSheet(o) {
+    const P = paper("P");
+    const hd = head(P, "とけい", o.name);
+    const B = hd.box;
+    const n = Number(o.n), cols = n === 1 ? 1 : 2, rows = Math.ceil(n / cols);
+    const w = B.w / cols, h = B.h / rows, line = o.write ? 14 : 0;
+    const r = Math.min(w, h - line) / 2 * (o.min ? 0.78 : 0.86);
+    let body = hd.svg;
+    for (let i = 0; i < n; i++) {
+      const cx = B.x + (i % cols) * w + w / 2, cy = B.y + Math.floor(i / cols) * h + (h - line) / 2;
+      body += clock(cx, cy, r, o);
+      if (o.write) body += T(cx, cy + r * (o.min ? 1.22 : 1.08) + 7, "（　　　）じ（　　　）ふん", Math.min(5.2, w * 0.06));
+    }
+    return { orient: "P", pages: [svgPage(P, body)] };
+  }
+
+  /* ---------- つくれるもの ---------- */
+  const SHEETS = [
+    { id: "hiragana", ji: "あ", name: "ひらがな表", color: "c-red", desc: "あいうえお表。だくおん・ようおんも のせられます。",
+      build: kanaSheet(false),
+      opts: [{ key: "dir", label: "ならび", type: "radio", def: "tate", choices: [["tate", "たて（右から あ行）"], ["yoko", "よこ（左から）"]] },
+        { key: "daku", label: "のせるもの", type: "check", text: "だくおん・はんだくおん", def: false },
+        { key: "you", label: "", type: "check", text: "ようおん（ゃゅょ）", def: false },
+        MODE,
+        { key: "color", label: "色", type: "check", text: "行ごとに うすい色", def: true }, NAME] },
+    { id: "katakana", ji: "ア", name: "カタカナ表", color: "c-red", desc: "アイウエオ表。だくおん・ようおんも のせられます。",
+      build: kanaSheet(true), opts: null },
+    { id: "kanji", ji: "漢", name: "漢字一覧表", color: "c-red", desc: "学年の漢字を1まいに。おぼえた字の ○ に色をぬれます。",
+      build: kanjiSheet,
+      opts: [{ key: "grade", label: "学年", type: "radio", def: "1", choices: [["1", "1年"], ["2", "2年"], ["3", "3年"], ["4", "4年"], ["5", "5年"], ["6", "6年"]] },
+        { key: "check", label: "", type: "check", text: "おぼえたら ぬる ○", def: true },
+        { key: "mode", label: "字の出し方", type: "radio", def: "ink", choices: [["ink", "ふつう"], ["trace", "うすい（なぞる）"]] }, NAME] },
+    { id: "genko", ji: "原", name: "原稿用紙", color: "c-red", desc: "たて書き・よこ書きの原稿用紙。マスの数をえらべます。",
+      build: genkoSheet,
+      opts: [{ key: "size", label: "マスの数", type: "radio", def: "400", choices: [["400", "400字"], ["200", "200字"], ["100", "100字"], ["big", "大きいマス（64字）"]] },
+        { key: "dir", label: "書き方", type: "radio", def: "tate", choices: [["tate", "たて書き（A4よこ）"], ["yoko", "よこ書き（A4たて）"]] },
+        { key: "cross", label: "", type: "check", text: "マスに 十字の点線", def: false },
+        { key: "name", label: "名前らん", type: "check", text: "名前らんをつける", def: false }] },
+    { id: "masu", ji: "方", name: "ます目・方眼用紙", color: "c-gray", desc: "5mm〜2cmの方眼。十字の点線つきマスにもできます。",
+      build: masuSheet,
+      opts: [{ key: "size", label: "マスの大きさ", type: "radio", def: "10", choices: [["5", "5mm"], ["10", "1cm"], ["15", "1.5cm"], ["20", "2cm"]] },
+        { key: "cross", label: "", type: "check", text: "十字の点線（1cm以上）", def: false }, NAME] },
+    { id: "kazu", ji: "百", name: "数の表", color: "c-blue", desc: "1〜100（0〜99・1〜120）の表。空らんにして書きこめます。",
+      build: kazuSheet,
+      opts: [{ key: "range", label: "はんい", type: "radio", def: "1-100", choices: [["1-100", "1〜100"], ["0-99", "0〜99"], ["1-120", "1〜120"]] }, MODE,
+        { key: "color", label: "色", type: "check", text: "5と10の列に色", def: true }, NAME] },
+    { id: "kuku", ji: "九", name: "九九の表", color: "c-blue", desc: "1〜9のだんの表。答えを空らんにして書きこめます。",
+      build: kukuSheet,
+      opts: [MODE, { key: "color", label: "色", type: "check", text: "だんごとに うすい色", def: true }, NAME] },
+    { id: "kurai", ji: "位", name: "位の表", color: "c-blue", desc: "一の位から 千兆の位まで。小数の位もつけられます。",
+      build: kuraiSheet,
+      opts: [{ key: "digits", label: "いちばん上の位", type: "radio", def: "4", choices: [["4", "千"], ["8", "千万"], ["12", "千億"], ["16", "千兆"]] },
+        { key: "dec", label: "小数", type: "radio", def: "0", choices: [["0", "なし"], ["1", "第一位まで"], ["2", "第二位まで"], ["3", "第三位まで"]] },
+        { key: "rows", label: "書く行", type: "radio", def: "8", choices: [["5", "5行"], ["8", "8行"], ["12", "12行"]] }, NAME] },
+    { id: "tani", ji: "単", name: "単位の表", color: "c-blue", desc: "長さ・重さ・かさ・面積・体積・時間の単位のまとめ。",
+      build: taniSheet,
+      opts: [{ key: "blank", label: "", type: "check", text: "数を空らんにする（書きこみ用）", def: false }, NAME] },
+    { id: "card", ji: "数", name: "数字・位のカード", color: "c-blue", desc: "切って使う 0〜9のカードや、かさねて使う位のカード。",
+      build: cardSheet,
+      opts: [{ key: "kind", label: "しゅるい", type: "radio", def: "num", choices: [["num", "すうじ"], ["dots", "すうじと●"], ["kurai", "位のカード"]] },
+        { key: "size", label: "1まいに（すうじ）", type: "radio", def: "big", choices: [["big", "10まい"], ["small", "20まい"]] },
+        { key: "places", label: "位のカード", type: "radio", def: "4", choices: [["2", "十・一"], ["3", "百・十・一"], ["4", "千・百・十・一"]] },
+        { key: "name", label: "名前らん", type: "check", text: "名前らんをつける", def: false }] },
+    { id: "tokei", ji: "時", name: "時計の文字ばん", color: "c-blue", desc: "はりのない時計。はりを書きこんで使えます。",
+      build: tokeiSheet,
+      opts: [{ key: "n", label: "1まいに", type: "radio", def: "4", choices: [["1", "1こ"], ["4", "4こ"], ["6", "6こ"]] },
+        { key: "hour", label: "数字", type: "check", text: "1〜12の数字", def: true },
+        { key: "min", label: "", type: "check", text: "外がわに 分の数字（5・10…）", def: false },
+        { key: "write", label: "", type: "check", text: "下に（　）じ（　）ふん", def: false }, NAME] }
+  ];
+  SHEETS[1].opts = SHEETS[0].opts;
+
+  /* ---------- 画面 ---------- */
+  const $ = function (id) { return document.getElementById(id); };
+  const menu = $("menu"), form = $("opts"), preview = $("preview");
+  let cur = null, seed = 1;
+  const saved = {};   // 切りかえても 設定を おぼえておく
+
+  SHEETS.forEach(function (sh) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button"; b.className = sh.color; b.dataset.id = sh.id; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = '<span class="masu" aria-hidden="true"><span>' + esc(sh.ji) + "</span></span><span>" + esc(sh.name) + "</span>";
+    b.addEventListener("click", function () { select(sh.id, true); });
+    li.appendChild(b); menu.appendChild(li);
+  });
+
+  function values() {
+    const o = {};
+    cur.opts.forEach(function (op) {
+      if (op.type === "check") o[op.key] = !!(form.elements[op.key] && form.elements[op.key].checked);
+      else { const el = form.querySelector('input[name="' + op.key + '"]:checked'); o[op.key] = el ? el.value : op.def; }
+    });
+    return o;
+  }
+
+  function buildForm() {
+    const keep = saved[cur.id] || {};
+    form.innerHTML = "";
+    let fs = null, fsType = "";
+    cur.opts.forEach(function (op) {
+      if (!fs || op.label || op.type === "radio" || fsType === "radio") {
+        fsType = op.type;
+        fs = document.createElement("fieldset");
+        fs.className = "opt";
+        if (op.label) { const lg = document.createElement("legend"); lg.textContent = op.label; fs.appendChild(lg); }
+        const box = document.createElement("div"); box.className = "chips"; fs.appendChild(box);
+        form.appendChild(fs);
+      }
+      const box = fs.querySelector(".chips");
+      if (op.type === "radio") {
+        const v = keep[op.key] !== undefined ? keep[op.key] : op.def;
+        op.choices.forEach(function (c) {
+          const lb = document.createElement("label");
+          lb.innerHTML = '<input type="radio" name="' + op.key + '" value="' + esc(c[0]) + '"' + (c[0] === v ? " checked" : "") + "><span>" + esc(c[1]) + "</span>";
+          box.appendChild(lb);
+        });
+      } else {
+        const v = keep[op.key] !== undefined ? keep[op.key] : op.def;
+        const lb = document.createElement("label");
+        lb.innerHTML = '<input type="checkbox" name="' + op.key + '"' + (v ? " checked" : "") + "><span>" + esc(op.text) + "</span>";
+        box.appendChild(lb);
+      }
+    });
+  }
+
+  const MM = 96 / 25.4;
+  let result = null;
+  function render() {
+    const o = values();
+    saved[cur.id] = o;
+    result = cur.build(o, seed);
+    const P = paper(result.orient);
+    $("pagesize").textContent = "@page{ size:A4 " + (result.orient === "L" ? "landscape" : "portrait") + "; margin:0; }";
+    preview.innerHTML = "";
+    result.pages.forEach(function (svg) {
+      const pv = document.createElement("div");
+      pv.className = "pv";
+      const pg = document.createElement("div");
+      pg.className = "page";
+      pg.style.width = P.W + "mm"; pg.style.height = P.H + "mm";
+      pg.innerHTML = svg;
+      pv.appendChild(pg);
+      preview.appendChild(pv);
+    });
+    $("reroll").hidden = !result.reroll;
+    $("say-note").hidden = !result.say;
+    fit();
+  }
+  function fit() {
+    if (!result) return;
+    const P = paper(result.orient);
+    const avail = preview.clientWidth || 600;
+    const k = Math.min(1, avail / (P.W * MM));
+    preview.querySelectorAll(".pv").forEach(function (pv) {
+      pv.style.width = (P.W * MM * k) + "px";
+      pv.style.height = (P.H * MM * k) + "px";
+      pv.firstChild.style.transform = "scale(" + k + ")";
+    });
+  }
+  window.addEventListener("resize", fit);
+
+  function select(id, user) {
+    const sh = SHEETS.find(function (s) { return s.id === id; }) || SHEETS[0];
+    cur = sh;
+    menu.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.id === sh.id)); });
+    $("panel").className = "panel " + sh.color;
+    $("sheet-name").textContent = sh.name;
+    $("sheet-desc").textContent = sh.desc;
+    buildForm();
+    render();
+    try { history.replaceState(null, "", "?t=" + sh.id); } catch (e) {}
+    if (user && window.innerWidth <= 820) $("panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  form.addEventListener("change", function () { render(); });
+  $("reroll").addEventListener("click", function () { seed++; render(); });
+  $("print").addEventListener("click", function () {
+    const go = function () { window.print(); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+  });
+
+  /* 文字をおすと 読み上げ */
+  preview.addEventListener("click", function (e) {
+    const g = e.target.closest && e.target.closest("[data-say]");
+    if (!g || !("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(g.getAttribute("data-say"));
+    u.lang = "ja-JP"; u.rate = 0.8;
+    speechSynthesis.speak(u);
+  });
+
+  const q = new URLSearchParams(location.search).get("t");
+  select(q || "hiragana", false);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+
+<!-- ===== メガネプリント教材庫 共通（もどるリンク・先生の声・開かれた回数） ===== -->
+<style>
+.mp-home { position: fixed; left: 8px; bottom: 8px; z-index: 40; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border: 1.5px solid #3A231C; border-radius: 999px; background: rgba(255,255,255,.95); color: #3A231C; font: 700 13px/1.2 "BIZ UDPGothic", system-ui, sans-serif; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.mp-home:hover { background: #FFF3E6; }
+.mp-home:focus-visible, .mv-tab:focus-visible { outline: 3px solid #2B66AE; outline-offset: 2px; }
+.mp-home img { width: 20px; height: 20px; }
+.mp-home.mp-inline { position: static; box-shadow: none; }
+.mv-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; align-items: center; padding: 12px 7px 12px 9px; border: 2px solid #B35F12; border-right: 0; border-radius: 12px 0 0 12px; background: #fff; color: #B35F12; font: 700 15px/1.25 "BIZ UDPGothic", system-ui, sans-serif; cursor: pointer; box-shadow: -2px 3px 12px rgba(0,0,0,0.12); }
+.mv-tab:hover { background: #FFF3E6; }
+.mv-tab span { writing-mode: vertical-rl; letter-spacing: 0.12em; }
+@media (max-width: 760px) { .mv-tab { padding: 7px 3px 7px 4px; font-size: 12px; border-width: 1.5px; border-radius: 9px 0 0 9px; } .mp-home { font-size: 12px; padding: 5px 10px 5px 6px; } }
+.mv-link { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.mv-dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 2px solid #3A231C; border-radius: 16px; background: #fff; color: #3A231C; font-family: "BIZ UDPGothic", system-ui, sans-serif; font-size: 15px; line-height: 1.5; text-align: left; box-shadow: 0 18px 48px rgba(0,0,0,.25); user-select: text; -webkit-user-select: text; }
+.mv-dlg::backdrop { background: rgba(30,20,15,.45); }
+.mv-dlg * { box-sizing: border-box; }
+.mv-in { padding: 20px 22px 22px; }
+.mv-head { display: flex; align-items: flex-start; gap: 12px; }
+.mv-head h2 { margin: 0; font-size: 19px; flex: 1; }
+.mv-x { border: 0; background: transparent; font-size: 24px; line-height: 1; cursor: pointer; color: #6A5A52; padding: 2px 6px; border-radius: 8px; }
+.mv-lead { margin: 4px 0 0; color: #6A5A52; font-size: 13.5px; }
+.mv-q { margin: 16px 0 0; padding: 0; border: 0; min-width: 0; }
+.mv-q legend, .mv-q > label, .mv-q > .mv-lab { display: block; padding: 0; margin: 0 0 7px; font-weight: 700; font-size: 14.5px; }
+.mv-q small { font-weight: 400; color: #6A5A52; font-size: 12.5px; margin-left: .3em; }
+.mv-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.mv-chips button { padding: 6px 14px; border: 2px solid #C8D5DE; border-radius: 999px; background: #fff; color: #3A231C; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.mv-chips button:hover { border-color: #3A231C; }
+.mv-chips button[aria-pressed="true"] { background: #3A231C; border-color: #3A231C; color: #fff; }
+.mv-dlg input[type=text], .mv-dlg textarea { width: 100%; padding: 8px 10px; border: 2px solid #C8D5DE; border-radius: 10px; background: #fff; color: #3A231C; font: inherit; font-size: 15px; }
+.mv-dlg textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+.mv-dlg button:focus-visible, .mv-dlg input:focus-visible, .mv-dlg textarea:focus-visible, .mv-file:focus-within { outline: 3px solid #2B66AE; outline-offset: 2px; }
+.mv-file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mv-file label { padding: 6px 14px; border: 2px dashed #8A7A72; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13.5px; }
+.mv-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mv-file img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #C8D5DE; }
+.mv-file .mv-del { border: 0; background: transparent; color: #A33; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.mv-foot { margin: 18px 0 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mv-send { padding: 10px 26px; border: 0; border-radius: 999px; background: #3A231C; color: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.mv-send:disabled { opacity: .4; cursor: not-allowed; }
+.mv-note { margin: 0; flex: 1; min-width: 180px; color: #6A5A52; font-size: 12.5px; }
+.mv-done { padding: 26px 22px; text-align: center; font-weight: 700; color: #1F5E37; }
+.mv-done button { margin-top: 14px; padding: 8px 20px; border: 2px solid currentColor; border-radius: 999px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.mv-hide { display: none !important; }
+@media print { .mp-home, .mv-tab, .mv-dlg { display: none !important; } }
+</style>
+<button type="button" class="mv-tab" id="mv-tab" aria-label="ご要望(先生の声を おくる)" aria-haspopup="dialog" title="こまったこと・ほしいものを 制作者に 送れます"><span>ご要望</span></button>
+<dialog class="mv-dlg" id="mv-dlg" aria-labelledby="mv-h">
+  <div class="mv-in" id="mv-form-wrap">
+    <div class="mv-head">
+      <h2 id="mv-h">先生の声をおしえてください</h2>
+      <button type="button" class="mv-x" id="mv-x" aria-label="とじる">×</button>
+    </div>
+    <p class="mv-lead">こまったこと・ほしいものなど、制作者にとどきます。</p>
+    <form id="mv-form" novalidate>
+      <fieldset class="mv-q">
+        <legend>どんな声？</legend>
+        <div class="mv-chips" data-name="kind">
+          <button type="button" aria-pressed="false">ここを直してほしい</button>
+          <button type="button" aria-pressed="false">こんな機能がほしい</button>
+          <button type="button" aria-pressed="false">うまく動かない</button>
+          <button type="button" aria-pressed="false">よかった！</button>
+          <button type="button" aria-pressed="false">その他</button>
+        </div>
+      </fieldset>
+      <fieldset class="mv-q">
+        <legend>どんな場面で？<small>えらばなくてもOK</small></legend>
+        <div class="mv-chips" data-name="scene">
+          <button type="button" aria-pressed="false">授業中</button>
+          <button type="button" aria-pressed="false">家庭学習</button>
+          <button type="button" aria-pressed="false">先生の準備</button>
+          <button type="button" aria-pressed="false">まだ使っていない</button>
+        </div>
+      </fieldset>
+      <div class="mv-q">
+        <label for="mv-msg">ひとこと<small>なくてもOK</small></label>
+        <textarea id="mv-msg" maxlength="2000" placeholder="例）こんな問題もほしい／ここがうまく動かない"></textarea>
+      </div>
+      <div class="mv-q">
+        <span class="mv-lab">写真<small>なくてもOK・1まい</small></span>
+        <div class="mv-file">
+          <label for="mv-photo">写真をえらぶ</label>
+          <input type="file" id="mv-photo" accept="image/*">
+          <img id="mv-thumb" class="mv-hide" alt="えらんだ写真">
+          <button type="button" class="mv-del mv-hide" id="mv-del">とりけす</button>
+        </div>
+      </div>
+      <div class="mv-q">
+        <label for="mv-name">お名前<small>ニックネームOK・なくてもOK</small></label>
+        <input type="text" id="mv-name" maxlength="60" autocomplete="off" style="max-width:260px">
+      </div>
+      <div class="mv-foot">
+        <button type="submit" class="mv-send" id="mv-send" disabled>送る</button>
+        <p class="mv-note" id="mv-note">「どんな声？」をえらぶと送れます。児童・生徒の名前や顔は入れないでください。</p>
+      </div>
+    </form>
+  </div>
+  <div class="mv-done mv-hide" id="mv-done" role="status">
+    とどきました。ありがとうございます！<br>
+    <button type="button" id="mv-close">とじる</button>
+  </div>
+</dialog>
+<script>
+(function () {
+  /* 送り先（Googleフォーム「メガネプリント教材庫 先生の声」。ほかの教材サイトと同じ） */
+  const MV = {
+    site: "表・カード・用紙",
+    form: "https://docs.google.com/forms/d/e/1FAIpQLSflt80HD9R5AZDkp1j8vkbLERT4SYyDN1Ook-0SGQc_PZK7SQ/formResponse",
+    photoUrl: "https://script.google.com/macros/s/AKfycbwe6zDOdmWSpfmCZHMXVj5OlbxnXDQPWs_wf87RHIU-QL5w2yS08Sg2ub0sZNRwRv7c/exec",
+    e: { kind: "entry.1186640689", scene: "entry.779837097", msg: "entry.617000005", name: "entry.1561473104",
+         site: "entry.1534297251", photo: "entry.1202070517" }
+  };
+  const dlg = document.getElementById("mv-dlg");
+  const tab = document.getElementById("mv-tab");
+  if (!dlg || typeof dlg.showModal !== "function") { if (tab) tab.remove(); document.querySelectorAll("[data-mv-open]").forEach(b => b.remove()); return; }
+  const $ = id => document.getElementById(id);
+  const form = $("mv-form"), send = $("mv-send"), note = $("mv-note"), NOTE = note.textContent;
+  const pick = { kind: "", scene: "" };
+  let photo = null;
+  function reset() {
+    form.reset();
+    form.querySelectorAll(".mv-chips button").forEach(b => b.setAttribute("aria-pressed", "false"));
+    pick.kind = pick.scene = ""; photo = null;
+    $("mv-thumb").classList.add("mv-hide"); $("mv-del").classList.add("mv-hide");
+    send.disabled = true; send.textContent = "送る"; note.textContent = NOTE;
+    $("mv-form-wrap").classList.remove("mv-hide"); $("mv-done").classList.add("mv-hide");
+  }
+  function open() {
+    if (!$("mv-done").classList.contains("mv-hide")) reset();
+    if (dlg.open) return;
+    dlg.showModal();
+  }
+  window.meganeVoiceOpen = open;
+  if (tab) tab.addEventListener("click", open);
+  document.querySelectorAll("[data-mv-open]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); open(); }));
+  $("mv-x").addEventListener("click", () => dlg.close());
+  $("mv-close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  /* アプリの キー操作や ドラッグに まきこまれないように */
+  ["keydown", "keyup", "pointerdown", "touchstart", "mousedown"].forEach(t => dlg.addEventListener(t, e => e.stopPropagation()));
+  form.querySelectorAll(".mv-chips").forEach(g => g.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", String(on));
+    pick[g.dataset.name] = on ? b.textContent.trim() : "";
+    send.disabled = !pick.kind;
+  }));
+  /* 写真：大きいものは 長い辺 1600px に ちぢめて JPEG に */
+  $("mv-photo").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      const g = cv.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+      g.drawImage(img, 0, 0, cv.width, cv.height);
+      const d = cv.toDataURL("image/jpeg", 0.85);
+      photo = { type: "image/jpeg", data: d.split(",")[1] };
+      $("mv-thumb").src = d; $("mv-thumb").classList.remove("mv-hide"); $("mv-del").classList.remove("mv-hide");
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => { note.textContent = "この写真は読みこめませんでした。べつの写真をえらんでください。"; URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+  $("mv-del").addEventListener("click", () => {
+    photo = null; $("mv-photo").value = "";
+    $("mv-thumb").classList.add("mv-hide"); $("mv-del").classList.add("mv-hide");
+  });
+  async function upload() {
+    if (!photo) return "";
+    try {
+      const r = await fetch(MV.photoUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ type: photo.type, data: photo.data, site: MV.site }) });
+      const j = await r.json();
+      return j.ok ? j.url : "（写真は送れませんでした）";
+    } catch (e) { return "（写真は送れませんでした）"; }
+  }
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!pick.kind || send.disabled) return;
+    send.disabled = true;
+    send.textContent = photo ? "写真を送っています…" : "送っています…";
+    const photoLink = await upload();
+    const body = new URLSearchParams();
+    body.append(MV.e.kind, pick.kind);
+    body.append(MV.e.scene, pick.scene);
+    body.append(MV.e.msg, $("mv-msg").value.trim());
+    body.append(MV.e.name, $("mv-name").value.trim());
+    body.append(MV.e.site, MV.site);
+    body.append(MV.e.photo, photoLink);
+    try {
+      await fetch(MV.form, { method: "POST", mode: "no-cors", body });
+      $("mv-form-wrap").classList.add("mv-hide"); $("mv-done").classList.remove("mv-hide");
+    } catch (err) {
+      note.textContent = "うまく送れませんでした。インターネットにつながっているか たしかめて、もう一度おしてください。";
+      send.disabled = false; send.textContent = "送る";
+    }
+  });
+})();
+</script>
+<!-- 開かれた回数を数える(GoatCounter・クッキーなし。メガネプリント教材庫と同じ) -->
+<script data-goatcounter="https://megane-print.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- ===== /メガネプリント教材庫 共通 ===== -->
+</body>
+</html>
