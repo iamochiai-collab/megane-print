@@ -314,7 +314,7 @@
   function kanjiSheet(o, seed) {
     const P = paper("P");
     const chars = Array.from(KANJI[o.grade]);
-    const hd = head(P, o.grade + "年の 漢字（" + chars.length + "字）", o.name, o.check ? "おぼえた 字は、右上の ○ に 色を ぬろう。" : "");
+    const hd = head(P, "漢字（" + chars.length + "字）", o.name, o.check ? "おぼえた 字は、右上の ○ に 色を ぬろう。" : "");
     const B = hd.box;
     let best = null;
     for (let cols = 6; cols <= 18; cols++) {
