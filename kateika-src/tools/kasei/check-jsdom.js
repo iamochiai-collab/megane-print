@@ -26,7 +26,7 @@ setTimeout(() => {
         for (const s of col) {
           if (s == null) { gfail[`${unit.id} ${topic.generator} ${level}: empty`] = 1; continue; }
           const str = String(s);
-          if (/undefined|NaN|null|\{\{|\}\}|\$\{/.test(str)) gfail[`${unit.id} ${topic.generator}: bad ${str.slice(0, 70)}`] = 1;
+          if (/undefined|NaN|null|\{\{|\}\}|\$\{|(^|[^0-9A-Za-z])-[0-9]/.test(str.replace(/\{[^{}|]+\|[^{}]*\}/g, 'X'))) gfail[`${unit.id} ${topic.generator}: bad ${str.slice(0, 70)}`] = 1;
           const raw = str.replace(/\{([^{}|]+)\|([^{}|]*)\}/g, '');
           for (const ch of raw) if (isKanji(ch)) gfail[`${topic.generator}: no-ruby kanji ${ch} in ${str.slice(0, 40)}`] = 1;
         }

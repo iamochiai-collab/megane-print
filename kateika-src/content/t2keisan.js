@@ -140,9 +140,12 @@ var t2keisan = (() => {
     const outs = rng.shuffle(OUT.slice());
     for (let i = 0; i < n; i++) {
       const isIn = i === 0 || (i === 2 && lv >= 2);
-      const [k, v] = isIn ? rng.pick(IN) : outs[i];
-      have += isIn ? v : -v;
-      ev.push({ d: `${mm}/${3 + i * 4}`, k, inN: isIn ? v : 0, outN: isIn ? 0 : v, rest: have });
+      // 出たお金は、のこりより多くならないようにする(のこりがマイナスにならない)
+      const cand = outs.filter((x) => x[1] <= have && !ev.some((y) => y.k === x[0]));
+      const [k, v] = isIn ? rng.pick(IN) : cand.length ? rng.pick(cand) : rng.pick(IN);
+      const inFlag = isIn || !cand.length;
+      have += inFlag ? v : -v;
+      ev.push({ d: `${mm}/${3 + i * 4}`, k, inN: inFlag ? v : 0, outN: inFlag ? 0 : v, rest: have });
     }
     // のこりを かくす行(答える行)
     const hide = new Set(S === 1 && lv === 1 ? [ev.length - 1] : [1, ev.length - 1]);

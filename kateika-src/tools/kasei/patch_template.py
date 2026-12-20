@@ -90,3 +90,10 @@ if '<small>中</small>${g3 - 6}' in s:
     s = s.replace('単元の「基本問題」「地図・資料」などをおすと作れます', '単元の「基本問題」「表・資料」「計算問題」などをおすと作れます')
     p.write_text(s, encoding='utf-8')
     print('ok 2')
+
+# ===== 3回目:「ご要望」の アップデートの おしらせ は、新しい サイトなので 出さない =====
+s = p.read_text(encoding='utf-8')
+if 'var NOTICE = { id: "voice-2612"' in s:
+    s = s.replace('var NOTICE = { id: "voice-2612", until: "2027-01-31T23:59:59+09:00" };', 'var NOTICE = { id: "none", until: "2000-01-01T00:00:00+09:00" };')
+    p.write_text(s, encoding='utf-8')
+    print('ok 3')
