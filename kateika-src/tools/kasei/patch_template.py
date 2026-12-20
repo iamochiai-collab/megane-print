@@ -82,3 +82,11 @@ s = s[:i] + '''  var CHANGES = [
 ''' + s[j:]
 p.write_text(s, encoding='utf-8')
 print('ok')
+
+# ===== 2回目(公開ページを見て):中学のボタンは「中学」、ヒントの「地図・資料」を「表・資料」に =====
+s = p.read_text(encoding='utf-8')
+if '<small>中</small>${g3 - 6}' in s:
+    R('g3 >= 7 ? `<small>中</small>${g3 - 6}`', 'g3 >= 7 ? `中学`')
+    s = s.replace('単元の「基本問題」「地図・資料」などをおすと作れます', '単元の「基本問題」「表・資料」「計算問題」などをおすと作れます')
+    p.write_text(s, encoding='utf-8')
+    print('ok 2')

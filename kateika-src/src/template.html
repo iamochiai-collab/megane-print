@@ -41769,7 +41769,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
     homeEl.classList.add(`tab-${tab}`, ...keep);
     $("homeTabs").innerHTML = HOME_TABS.map((t) => `<button type="button" role="tab" class="htab${t.id === tab ? " on" : ""}" data-tab="${t.id}" aria-selected="${t.id === tab}"><img src="${t.icon}" alt=""><span>${t.short ? `<span class="tl-long">${t.label}</span><span class="tl-short">${t.short}</span>` : t.label}<small>${t.sub}</small></span></button>`).join("");
     if ($("homeNewsN")) $("homeNewsN").textContent = String(CHANGES.length);
-    const hgBtn = (g3) => `<button type="button" class="hg g${g3}${g3 === homeGrade && !homeDomain ? " on" : ""}" data-grade="${g3}" aria-pressed="${g3 === homeGrade}"${GRADES[g3] ? "" : " disabled"}>${g3 >= 21 ? GRADES[g3]?.btn ? `<span class="yj">${GRADES[g3].btn}</span>` : `${GRADES[g3]?.short ?? ""}<span class="stg">段階</span>` : g3 === 0 ? '<span class="yj">ようじ</span>' : g3 >= 10 ? `<small>数</small>${KOU_SHORT[g3]}` : g3 >= 7 ? `<small>中</small>${g3 - 6}` : `${g3}<small>年</small>`}</button>`;
+    const hgBtn = (g3) => `<button type="button" class="hg g${g3}${g3 === homeGrade && !homeDomain ? " on" : ""}" data-grade="${g3}" aria-pressed="${g3 === homeGrade}"${GRADES[g3] ? "" : " disabled"}>${g3 >= 21 ? GRADES[g3]?.btn ? `<span class="yj">${GRADES[g3].btn}</span>` : `${GRADES[g3]?.short ?? ""}<span class="stg">段階</span>` : g3 === 0 ? '<span class="yj">ようじ</span>' : g3 >= 10 ? `<small>数</small>${KOU_SHORT[g3]}` : g3 >= 7 ? `中学` : `${g3}<small>年</small>`}</button>`;
     $("homeStep1").textContent = tab === "domain" ? "内容" : stageMode ? "段階" : "学年";
     $("tkBanner").className = `tk-banner${stageMode ? " back" : ""}`;
     $("tkBanner").innerHTML = stageMode ? '<span class="tk-badge">学年べつ</span><span class="tk-main"><b>学年べつ(小学校・中学)に もどる</b><small>ふつうの学年・単元のプリントは こちら</small></span><span class="tk-go">◀</span>' : '<span class="tk-badge">特別支援</span><span class="tk-main"><b>特別支援学校 各段階のプリントは こちら！</b><small>知的障害の特別支援学校の学習指導要領(算数・数学)の段階に合わせています。小学部1〜3段階・中学部1・2段階・高等部1・2段階・くらしの数学・測定・計算パズル</small></span><span class="tk-go">▶</span>';
@@ -41789,7 +41789,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
     segSlide($("homeTabs"));
     const units = GRADES[homeGrade]?.units ?? [];
     $("homeUnitsTitle").textContent = homeGrade === 0 ? "ようじの プリント" : stageMode ? `${gradeName(homeGrade)}の内容` : `${gradeName(homeGrade)}の単元`;
-    $("homeHint").textContent = stageMode ? "単元の「基本問題」「表・資料」「計算問題」などをおすと作れます。「小単元をえらぶ」から、もっとしぼったプリントも作れます" : homeGrade === 0 ? "「プリントを つくる」を おすと できます。こたえは あかで かきこんだ ページが つきます" : homeGrade <= 6 ? "単元の「基本問題」「地図・資料」などをおすと作れます。「小単元をえらぶ」から小単元だけのプリントも作れます" : "単元の「基本問題」「地図・資料」などをおすと作れます";
+    $("homeHint").textContent = stageMode ? "単元の「基本問題」「表・資料」「計算問題」などをおすと作れます。「小単元をえらぶ」から、もっとしぼったプリントも作れます" : homeGrade === 0 ? "「プリントを つくる」を おすと できます。こたえは あかで かきこんだ ページが つきます" : homeGrade <= 6 ? "単元の「基本問題」「表・資料」「計算問題」などをおすと作れます。「小単元をえらぶ」から小単元だけのプリントも作れます" : "単元の「基本問題」「表・資料」「計算問題」などをおすと作れます";
     $("homeUnits").innerHTML = units.map((u2) => {
       const ready = isReady(u2);
       const kinds = ready ? unitKindsAvailable(u2) : [];
