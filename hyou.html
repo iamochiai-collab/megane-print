@@ -246,10 +246,7 @@
 
   function kanaSheet(kata) {
     return function (o, seed) {
-      const P = paper("P");
       const conv = kata ? toKata : function (s) { return s; };
-      const hd = head(P, kata ? "カタカナ ひょう" : "ひらがな ひょう", o.name);
-      const B = hd.box;
       const rand = rng(seed);
       const tate = o.dir === "tate";
       const blocks = [{ title: "", groups: SEION, cw: 1 }];
@@ -261,13 +258,15 @@
         b.uh = tate ? m : n;
         b.th = blocks.length > 1 ? 8 : 0;
       });
-      /* ならべ方を いくつか ためして、いちばん大きく入るものにする */
+      /* 用紙の向きと ならべ方を いくつか ためして、いちばん大きく入るものにする */
       const cands = [blocks.map(function (b) { return [b]; }), [blocks]];
       if (blocks.length === 3) { cands.push([[blocks[0]], [blocks[1], blocks[2]]]); cands.push([[blocks[0], blocks[1]], [blocks[2]]]); }
       const GX = 8, GY = 7;
       let best = null;
-      cands.forEach(function (rows) {
-        let s = 22, sumH = 0, fixH = 0;
+      ["P", "L"].forEach(function (ori) {
+       const P = paper(ori), hd = head(P, kata ? "カタカナ ひょう" : "ひらがな ひょう", o.name), B = hd.box;
+       cands.forEach(function (rows) {
+        let s = 30, sumH = 0, fixH = 0;
         rows.forEach(function (row) {
           const uw = row.reduce(function (a, b) { return a + b.uw; }, 0);
           s = Math.min(s, (B.w - GX * (row.length - 1)) / uw);
@@ -276,12 +275,13 @@
         });
         fixH += GY * (rows.length - 1);
         s = Math.min(s, (B.h - fixH) / sumH);
-        if (!best || s > best.s + 0.01) best = { s: s, rows: rows };
+        if (!best || s > best.s + 0.01) best = { s: s, rows: rows, P: P, hd: hd, B: B };
+       });
       });
-      const s = best.s;
+      const s = best.s, P = best.P, hd = best.hd, B = best.B;
       let body = hd.svg, y = B.y;
       const totalH = best.rows.reduce(function (a, row) { return a + Math.max.apply(null, row.map(function (b) { return b.uh * s + b.th; })); }, 0) + GY * (best.rows.length - 1);
-      y += Math.max(0, (B.h - totalH) / 3);
+      y += Math.max(0, (B.h - totalH) / 2.4);
       best.rows.forEach(function (row) {
         const rw = row.reduce(function (a, b) { return a + b.uw * s; }, 0) + GX * (row.length - 1);
         let x = B.x + (B.w - rw) / 2;
@@ -306,7 +306,7 @@
         });
         y += rowH + GY;
       });
-      return { orient: "P", pages: [svgPage(P, body)], reroll: o.mode === "some", say: true };
+      return { orient: P.orient, pages: [svgPage(P, body)], reroll: o.mode === "some", say: true };
     };
   }
 
