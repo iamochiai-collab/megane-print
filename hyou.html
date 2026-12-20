@@ -453,9 +453,10 @@
   /* ---------- 位の表 ---------- */
   function kuraiSheet(o) {
     const P = paper("P");
-    const hd = head(P, "位（くらい）の ひょう", o.name, "右から 4けたごとに、万・億・兆と 名前が かわります。");
+    const D0 = Number(o.digits);
+    const hd = head(P, "位（くらい）の ひょう", o.name, D0 > 4 ? "右から 4けたごとに、万・億・兆と 名前が かわります。" : "");
     const B = hd.box;
-    const D = Number(o.digits), E = Number(o.dec), N = D + E, rows = Number(o.rows);
+    const D = D0, E = Number(o.dec), N = D + E, rows = Number(o.rows);
     const cw = Math.min(B.w / N, 24);
     const h1 = 9, h2 = E ? 17 : 11;
     const rh = Math.min((B.h - h1 - h2 - 6) / rows, cw * 1.25, 22);
@@ -465,7 +466,7 @@
     let body = hd.svg;
     for (let i = 0; i < D; i += 0) {
       const p = D - 1 - i, g = Math.floor(p / 4), span = Math.min(p % 4 + 1, D - i);
-      body += R(x0 + i * cw, y0, span * cw, h1, { fill: GC[g] }) + T(x0 + (i + span / 2) * cw, y0 + h1 / 2, GROUP[g] ? GROUP[g] + " の まとまり" : "一の まとまり", Math.min(4, cw * 0.42), { w: 700 });
+      body += R(x0 + i * cw, y0, span * cw, h1, { fill: GC[g] }) + T(x0 + (i + span / 2) * cw, y0 + h1 / 2, GROUP[g] ? GROUP[g] + "の まとまり" : "一の まとまり", Math.min(4, cw * 0.42), { w: 700 });
       i += span;
     }
     if (E) body += R(x0 + D * cw, y0, E * cw, h1, { fill: "#EDE4D8" }) + T(x0 + (D + E / 2) * cw, y0 + h1 / 2, "小数", 4, { w: 700 });
@@ -604,10 +605,15 @@
       body += R(x, y, w, h, { stroke: "#999", dash: DASH });
       if (dots) {
         const fw = Math.min(w * 0.8, h * 0.36 * 2.5);
-        body += T(x + w / 2, y + h * 0.29, String(n), Math.min(h * 0.4, w * 0.5), { w: 700 });
+        const fs = Math.min(h * 0.4, w * 0.5);
+        body += T(x + w / 2, y + h * 0.29, String(n), fs, { w: 700 });
+        if (n === 6 || n === 9) body += L(x + w / 2 - fs * 0.2, y + h * 0.29 + fs * 0.42, x + w / 2 + fs * 0.2, y + h * 0.29 + fs * 0.42, { stroke: INK, sw: fs * 0.05 });
         body += tenFrame(x + (w - fw) / 2, y + h * 0.56, fw, n);
       } else {
-        body += T(x + w / 2, y + h * 0.53, String(n), Math.min(h * 0.82, w * 0.85), { w: 700 });
+        const fs = Math.min(h * 0.72, w * 0.8);
+        body += T(x + w / 2, y + h * 0.52, String(n), fs, { w: 700 });
+        /* 6 と 9 を まちがえないように 下に線 */
+        if (n === 6 || n === 9) body += L(x + w / 2 - fs * 0.2, y + h * 0.52 + fs * 0.42, x + w / 2 + fs * 0.2, y + h * 0.52 + fs * 0.42, { stroke: INK, sw: fs * 0.05 });
       }
     }
     return { orient: "P", pages: [svgPage(P, body)] };
