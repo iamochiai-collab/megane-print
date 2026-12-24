@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>理科シミュレーター｜メガネプリント</title>
+<meta name="description" content="月の満ち欠け・太陽とかげ・星の動き・ふりこ・てこ・電池のつなぎ方を、タブレットやパソコンで動かしてたしかめられる理科のシミュレーター。無料・登録なし。">
+<link rel="icon" href="../icon.png?v=2">
+<link rel="apple-touch-icon" href="../icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F9FB; --grid:#DCE7EE; --ink:#3A231C; --sub:#6A5A52;
+    --card:#FFFFFF; --line:#C8D5DE; --hover:#F0F5F8;
+    --c:#2E8A57; --c2:#E7F4EC;
+  }
+  *{ box-sizing:border-box; }
+  html{ cursor:url("../cursor.png") 24 10, auto; touch-action:manipulation; }
+  a, button, label, input[type=range]{ cursor:url("../cursor-hover.png") 24 10, pointer; }
+  body{
+    margin:0; color:var(--ink); background-color:var(--paper);
+    background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    font-family:"BIZ UDPGothic", system-ui, sans-serif; line-height:1.7;
+    touch-action:manipulation;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; padding:20px 16px 80px; }
+  header{ text-align:center; }
+  header h1{ display:flex; align-items:center; justify-content:center; gap:14px; margin:8px 0 4px; font-size:1.9rem; }
+  header p{ margin:.2em 0; color:var(--sub); }
+  .masu{
+    position:relative; width:56px; height:56px; flex:none; border:2px solid var(--c); background:var(--card);
+    display:grid; place-items:center; font-family:"Klee One", serif; font-weight:600; font-size:1.9rem; line-height:1; color:var(--c);
+  }
+  .masu::before, .masu::after{ content:""; position:absolute; opacity:.45; }
+  .masu::before{ left:50%; top:0; bottom:0; border-left:1px dashed var(--c); }
+  .masu::after { top:50%; left:0; right:0; border-top:1px dashed var(--c); }
+  .masu span{ position:relative; z-index:1; }
+  .badges{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:8px 0 0; padding:0; list-style:none; }
+  .badges li{ padding:.1rem .7rem; border:1.5px solid var(--c); border-radius:999px; background:#fff; color:var(--c); font-weight:700; font-size:.85rem; }
+
+  /* えらぶボタン */
+  .menu{ list-style:none; margin:20px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+  .menu button{
+    width:100%; display:flex; align-items:center; gap:10px; text-align:left; padding:8px 10px;
+    background:var(--card); color:var(--ink); border:1px solid var(--line); border-left:6px solid var(--c); border-radius:10px;
+    font:inherit; font-weight:700; font-size:1rem; line-height:1.3;
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, background-color .2s;
+  }
+  .menu .masu{ width:42px; height:42px; font-size:1.4rem; border-width:1.5px; }
+  .menu small{ display:block; font-weight:400; color:var(--sub); font-size:.8rem; }
+  .menu button:hover, .menu button:focus-visible{ transform:translateY(-2px); box-shadow:0 8px 18px rgba(58,35,28,.13); background:var(--hover); }
+  .menu button[aria-pressed=true]{ background:var(--c); color:#fff; border-color:var(--c); }
+  .menu button[aria-pressed=true] small{ color:#E7F4EC; }
+  .menu button:focus-visible{ outline:3px solid var(--c); outline-offset:3px; }
+
+  /* シミュレーターの台 */
+  .stage{ margin-top:18px; background:var(--card); border:1px solid var(--line); border-left:8px solid var(--c); border-radius:12px; padding:14px 16px 16px; }
+  .stage-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+  .stage-head h2{ margin:0; font-size:1.45rem; color:var(--c); }
+  .stage-head .gr{ color:var(--sub); font-size:.9rem; }
+  .stage-head .sp{ flex:1; }
+  .stage-lead{ margin:.2em 0 .7em; }
+  .sim-body{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start; }
+  .view{ min-width:0; }
+  .view svg{ display:block; width:100%; height:auto; border-radius:10px; touch-action:none; user-select:none; -webkit-user-select:none; font-family:"BIZ UDPGothic", system-ui, sans-serif; }
+  .ctrl{ display:flex; flex-direction:column; gap:12px; }
+  .cg{ background:#F7FBF8; border:1px solid #D5E8DC; border-radius:10px; padding:8px 10px 10px; }
+  .cg-t{ font-weight:700; font-size:.92rem; margin-bottom:6px; }
+  .cg-v{ font-weight:700; color:var(--c); font-size:1.15rem; margin-left:.3em; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip, .btn{
+    min-height:40px; padding:.3rem .9rem; border:2px solid var(--c); border-radius:999px; background:#fff; color:var(--c);
+    font:inherit; font-weight:700; font-size:.95rem; line-height:1.2;
+  }
+  .chip[aria-pressed=true], .btn.primary{ background:var(--c); color:#fff; }
+  .btn:hover, .chip:hover{ filter:brightness(.95); }
+  .btn.primary:hover{ filter:brightness(.88); }
+  .btn:focus-visible, .chip:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; }
+  .row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  input[type=range]{ width:100%; height:36px; accent-color:var(--c); margin:0; }
+  .chk{ display:flex; align-items:center; gap:8px; font-size:.92rem; min-height:34px; }
+  .chk input{ width:22px; height:22px; accent-color:var(--c); margin:0; flex:none; }
+  .note{ margin:0; color:var(--sub); font-size:.84rem; }
+  table.rec{ width:100%; border-collapse:collapse; font-size:.85rem; background:#fff; }
+  table.rec th, table.rec td{ border:1px solid #C9DDD0; padding:2px 4px; text-align:center; }
+  table.rec th{ background:#E7F4EC; }
+
+  /* 考えよう */
+  .think{ margin-top:14px; display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; }
+  .think h3{ grid-column:1/-1; margin:0; font-size:1.05rem; }
+  .q{ background:#FFFDF5; border:1px solid #EADFC0; border-radius:10px; padding:8px 12px; }
+  .q p{ margin:0; font-weight:700; }
+  .q details{ margin-top:4px; }
+  .q summary{ color:var(--c); font-weight:700; font-size:.9rem; min-height:30px; }
+  .q details p{ font-weight:400; margin-top:2px; }
+
+  .big{ display:inline-flex; align-items:center; gap:6px; }
+
+  /* 大きく表示（テレビ・プロジェクター） */
+  .stage:fullscreen{ border-radius:0; border:0; padding:12px 18px; overflow:auto; background:#fff; }
+  .stage:fullscreen .sim-body{ grid-template-columns:minmax(0,1fr) 320px; }
+  .stage:fullscreen .view svg{ max-height:calc(100vh - 120px); }
+  .stage:fullscreen .think{ display:none; }
+
+  /* 先生へ */
+  .teacher{ margin-top:30px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .teacher h2{ margin:0 0 8px; font-size:1.3rem; }
+  .teacher h3{ margin:18px 0 6px; font-size:1.05rem; color:var(--c); }
+  .steps{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; counter-reset:st; }
+  .steps li{ position:relative; background:#F7FBF8; border:1px solid #D5E8DC; border-radius:10px; padding:10px 12px 10px 48px; counter-increment:st; }
+  .steps li::before{ content:counter(st); position:absolute; left:10px; top:10px; width:28px; height:28px; border-radius:50%; background:var(--c); color:#fff; display:grid; place-items:center; font-weight:700; }
+  .steps b{ display:block; }
+  table.units{ width:100%; border-collapse:collapse; font-size:.92rem; }
+  table.units th, table.units td{ border:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align:top; }
+  table.units th{ background:#E7F4EC; }
+  table.units button{ border:0; background:none; padding:0; color:var(--c); font:inherit; font-weight:700; text-decoration:underline; }
+  .share{ display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:start; }
+  .qrbox{ width:180px; height:180px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px; }
+  .qrbox svg{ width:100%; height:100%; display:block; }
+  .copyrow{ display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 10px; }
+  .copyrow input, .copyrow textarea{ flex:1; min-width:220px; font:inherit; font-size:.9rem; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:#FBFDFC; }
+  .copyrow textarea{ min-height:88px; resize:vertical; }
+  .copied{ color:var(--c); font-weight:700; font-size:.88rem; }
+  footer{ margin-top:36px; color:var(--sub); font-size:.85rem; text-align:center; }
+
+  @media (max-width:900px){
+    .sim-body{ grid-template-columns:1fr; }
+    .stage:fullscreen .sim-body{ grid-template-columns:1fr; }
+  }
+  @media (max-width:520px){
+    header h1{ font-size:1.5rem; }
+    .menu{ grid-template-columns:repeat(2,1fr); }
+    .share{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="mp-home mp-inline" href="../" title="メガネプリント教材庫（ほかの教材）へ" style="margin:0 auto 6px"><img src="../icon.png?v=2" alt="" onerror="this.remove()">メガネプリント教材庫にもどる</a>
+    <h1><span class="masu" aria-hidden="true"><span>動</span></span>理科シミュレーター</h1>
+    <p>月や星の動き、ふりこ、てこ、電池のつなぎ方を、画面で動かしてたしかめよう。</p>
+    <ul class="badges"><li>無料</li><li>登録なし</li><li>広告なし</li><li>タブレットOK</li></ul>
+  </header>
+
+  <ul class="menu" id="menu" aria-label="シミュレーターをえらぶ"></ul>
+
+  <section class="stage" id="stage" aria-labelledby="sim-name">
+    <div class="stage-head">
+      <h2 id="sim-name"></h2><span class="gr" id="sim-grade"></span><span class="sp"></span>
+      <button type="button" class="btn" id="btn-full" title="テレビやプロジェクターに大きくうつすとき">⛶ 大きく表示</button>
+    </div>
+    <p class="stage-lead" id="sim-lead"></p>
+    <div class="sim-body">
+      <div class="view" id="view"></div>
+      <div class="ctrl" id="ctrl"></div>
+    </div>
+    <div class="think" id="think"></div>
+  </section>
+
+  <section class="teacher" id="teacher" aria-labelledby="t-h">
+    <h2 id="t-h">先生へ</h2>
+    <p class="note" style="font-size:.92rem">ログインや登録はいりません。入力したことは保存も送信もしません。タブレット・パソコン・電子黒板のブラウザで動きます。</p>
+
+    <h3>じゅぎょうでの使い方</h3>
+    <ol class="steps">
+      <li><b>予想する</b>「名前・答えをかくす」にして、どうなるかを先に考えます。</li>
+      <li><b>動かす</b>スライダーや「▶ 動かす」で、じっさいに動かして見ます。</li>
+      <li><b>くらべる</b>記録（しるし）をのこして、教科書の図や自分の観察とくらべます。</li>
+      <li><b>せつめいする</b>下の「考えよう」で、わかったことを自分のことばで話します。</li>
+    </ol>
+
+    <h3>学年・単元と シミュレーター</h3>
+    <div style="overflow-x:auto">
+    <table class="units" id="units">
+      <thead><tr><th>学年</th><th>単元</th><th>シミュレーター</th><th>目安</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+
+    <h3>子どもの タブレットに おくる</h3>
+    <div class="share">
+      <div class="qrbox" id="qr" aria-label="いま開いているシミュレーターのQRコード"></div>
+      <div>
+        <p class="note" style="font-size:.92rem">QRコードとURLは、いま開いている「<b id="share-name"></b>」が すぐ出るものです。</p>
+        <div class="copyrow"><input id="share-url" readonly aria-label="URL"><button type="button" class="btn" data-copy="share-url">URLをコピー</button></div>
+        <div class="copyrow"><textarea id="share-text" readonly aria-label="しょうかい文"></textarea><button type="button" class="btn" data-copy="share-text">しょうかい文をコピー</button></div>
+        <span class="copied" id="copied" hidden>コピーしました</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>メガネプリント教材庫 ／ 理科シミュレーター</footer>
+</div>
+
+<script>/* QR Code Generator for JavaScript (c) 2009 Kazuhiko Arase, MIT license, https://github.com/kazuhikoarase/qrcode-generator */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
+<script>
+"use strict";
+const rad = Math.PI / 180;
+const NS = "http://www.w3.org/2000/svg";
+const SITE = "https://iamochiai-collab.github.io/megane-print/rika-sim/";
+
+/* ---------- 小さな道具 ---------- */
+function S(tag, at, parent) {
+  const e = document.createElementNS(NS, tag);
+  if (at) for (const k in at) e.setAttribute(k, at[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function T(parent, x, y, text, o) {
+  o = o || {};
+  const e = S("text", { x, y, fill: o.fill || "#3A231C", "font-size": o.size || 14, "text-anchor": o.anchor || "start", "font-weight": o.weight || 400 }, parent);
+  if (o.stroke) { e.setAttribute("stroke", o.stroke); e.setAttribute("stroke-width", o.sw || 4); e.setAttribute("paint-order", "stroke"); e.setAttribute("stroke-linejoin", "round"); }
+  e.textContent = text;
+  return e;
+}
+function svgRoot(w, h, label) {
+  const s = S("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": label || "" });
+  return s;
+}
+function svgPt(svg, ev) {
+  const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+function arrowHead(svg, id, color) {
+  let d = svg.querySelector("defs") || S("defs", {}, svg);
+  const m = S("marker", { id, viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, d);
+  S("path", { d: "M0,0 L10,5 L0,10 z", fill: color }, m);
+  return `url(#${id})`;
+}
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids) if (c != null) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+function group(title, ...kids) {
+  const t = h("div", { class: "cg-t" }, title);
+  const g = h("div", { class: "cg" }, t, ...kids);
+  g.head = t;
+  return g;
+}
+function chips(opts, val, on) {
+  const wrap = h("div", { class: "chips" });
+  opts.forEach(([v, l]) => {
+    const b = h("button", { type: "button", class: "chip", "aria-pressed": String(v === val) }, l);
+    b.addEventListener("click", () => { wrap.set(v); on(v); });
+    wrap.append(b);
+  });
+  wrap.set = v => wrap.querySelectorAll("button").forEach((x, i) => x.setAttribute("aria-pressed", String(opts[i][0] === v)));
+  return wrap;
+}
+function slider(min, max, step, val, on, label) {
+  const i = h("input", { type: "range", min, max, step, value: val, "aria-label": label || "" });
+  i.addEventListener("input", () => on(+i.value));
+  return i;
+}
+function btn(label, on, cls) {
+  const b = h("button", { type: "button", class: "btn" + (cls ? " " + cls : "") }, label);
+  b.addEventListener("click", on);
+  return b;
+}
+function check(label, val, on) {
+  const i = h("input", { type: "checkbox" }); i.checked = val;
+  i.addEventListener("change", () => on(i.checked));
+  const l = h("label", { class: "chk" }, i, h("span", {}, label));
+  l.input = i;
+  return l;
+}
+function fmtClock(t, withMin) {
+  t = ((t % 24) + 24) % 24;
+  let hh = Math.floor(t + 1e-6), mm = Math.round((t - hh) * 60);
+  if (mm === 60) { hh = (hh + 1) % 24; mm = 0; }
+  if (!withMin) { hh = Math.round(t) % 24; mm = 0; }
+  const ms = withMin && mm ? `${mm}分` : "";
+  if (hh === 0 && !ms) return "真夜中（午前0時）";
+  if (hh === 12 && !ms) return "正午（午後0時）";
+  return (hh < 12 ? "午前" : "午後") + (hh % 12) + "時" + ms;
+}
+
+/* ---------- アニメーション ---------- */
+let RAF = 0, tickFn = null, lastT = 0;
+function setTick(fn) { tickFn = fn; lastT = 0; if (!RAF) RAF = requestAnimationFrame(loop); }
+function loop(t) {
+  RAF = 0;
+  if (!tickFn) return;
+  const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0;
+  lastT = t;
+  if (tickFn(dt) === false) { tickFn = null; return; }
+  RAF = requestAnimationFrame(loop);
+}
+function stopTick() { tickFn = null; if (RAF) cancelAnimationFrame(RAF); RAF = 0; }
+function playBtn(onToggle) {
+  const b = btn("▶ 動かす", () => { b.on = !b.on; b.sync(); onToggle(b.on); }, "primary");
+  b.on = false;
+  b.sync = () => { b.textContent = b.on ? "■ とめる" : "▶ 動かす"; };
+  b.off = () => { b.on = false; b.sync(); };
+  return b;
+}
+
+/* ---------- 天体の計算（北緯35度・東経135度ごろ） ---------- */
+const LAT = 35 * rad;
+function eqVec(raH, decD, lstH) {
+  const H = (lstH - raH) * 15 * rad, d = decD * rad;
+  return [-Math.cos(d) * Math.sin(H),
+    Math.sin(d) * Math.cos(LAT) - Math.cos(d) * Math.cos(H) * Math.sin(LAT),
+    Math.sin(d) * Math.sin(LAT) + Math.cos(d) * Math.cos(H) * Math.cos(LAT)];
+}
+function azAltVec(azD, altD) {
+  const a = azD * rad, k = altD * rad;
+  return [Math.cos(k) * Math.sin(a), Math.cos(k) * Math.cos(a), Math.sin(k)];
+}
+function makeProj(o) {
+  const caz = o.caz * rad, ca = o.calt * rad;
+  const f = [Math.cos(ca) * Math.sin(caz), Math.cos(ca) * Math.cos(caz), Math.sin(ca)];
+  const r = [Math.cos(caz), -Math.sin(caz), 0];
+  const u = [-Math.sin(caz) * Math.sin(ca), -Math.cos(caz) * Math.sin(ca), Math.cos(ca)];
+  return v => {
+    const d = v[0] * f[0] + v[1] * f[1] + v[2] * f[2];
+    if (d < -0.3) return null;
+    const px = (v[0] * r[0] + v[1] * r[1] + v[2] * r[2]) / (1 + d);
+    const py = (v[0] * u[0] + v[1] * u[1] + v[2] * u[2]) / (1 + d);
+    return [o.cx + o.k * px, o.cy - o.k * py];
+  };
+}
+/* 地方恒星時（時）：月(1〜12)の15日、t は その日の 0時からの時間（翌朝は 24〜） */
+const lstOf = (month, t) => 12 + (((month - 1) * 30.44 + 15) - 80) * 0.06571 + t;
+const DIRS = ["北", "北東", "東", "南東", "南", "南西", "西", "北西"];
+
+const STAR = {
+  polaris: [2.53, 89.26, 2.0, "北極星"],
+  dubhe: [11.06, 61.75, 1.8], merak: [11.03, 56.38, 2.3], phecda: [11.90, 53.69, 2.4], megrez: [12.26, 57.03, 3.3],
+  alioth: [12.90, 55.96, 1.8], mizar: [13.40, 54.93, 2.2], alkaid: [13.79, 49.31, 1.9],
+  caph: [0.15, 59.15, 2.3], schedar: [0.68, 56.54, 2.2], navi: [0.95, 60.72, 2.2], ruchbah: [1.43, 60.24, 2.7], segin: [1.91, 63.67, 3.4],
+  betel: [5.92, 7.41, 0.5, "ベテルギウス"], bella: [5.42, 6.35, 1.6], alnitak: [5.68, -1.94, 1.8], alnilam: [5.60, -1.20, 1.7],
+  mintaka: [5.53, -0.30, 2.2], saiph: [5.80, -9.67, 2.1], rigel: [5.24, -8.20, 0.1, "リゲル"],
+  sirius: [6.75, -16.72, -1.4, "シリウス"], procyon: [7.66, 5.22, 0.4, "プロキオン"],
+  vega: [18.62, 38.78, 0.0, "ベガ（おりひめ星）"], deneb: [20.69, 45.28, 1.3, "デネブ"], altair: [19.85, 8.87, 0.8, "アルタイル（ひこ星）"],
+  antares: [16.49, -26.43, 1.0, "アンタレス"], acrab: [16.09, -19.81, 2.6], dschubba: [16.01, -22.62, 2.3], pisco: [15.98, -26.11, 2.9],
+  tausco: [16.60, -28.22, 2.8], epssco: [16.84, -34.29, 2.3], musco: [16.86, -38.05, 3.0], zetsco: [16.90, -42.36, 3.6],
+  etasco: [17.20, -43.24, 3.3], thesco: [17.62, -43.00, 1.9], iotsco: [17.79, -40.13, 3.0], kapsco: [17.71, -39.03, 2.4], shaula: [17.56, -37.10, 1.6],
+  regulus: [10.14, 11.97, 1.4, "レグルス"], etaleo: [10.12, 16.76, 3.5], algieba: [10.33, 19.84, 2.0], adhafera: [10.28, 23.42, 3.4],
+  rasalas: [9.88, 26.01, 3.9], epsleo: [9.76, 23.77, 3.0], zosma: [11.24, 20.52, 2.6], denebola: [11.82, 14.57, 2.1], chertan: [11.24, 15.43, 3.3],
+  markab: [23.08, 15.21, 2.5], scheat: [23.06, 28.08, 2.4], algenib: [0.22, 15.18, 2.8], alpheratz: [0.14, 29.09, 2.1],
+  arcturus: [14.26, 19.18, 0.0, "アークトゥルス"], spica: [13.42, -11.16, 1.0, "スピカ"],
+  capella: [5.28, 46.00, 0.1, "カペラ"], aldebaran: [4.60, 16.51, 0.9, "アルデバラン"]
+};
+const CONS = [
+  { name: "北斗七星", key: "dubhe", lines: [["dubhe", "merak"], ["merak", "phecda"], ["phecda", "megrez"], ["megrez", "dubhe"], ["megrez", "alioth"], ["alioth", "mizar"], ["mizar", "alkaid"]] },
+  { name: "カシオペヤ座", key: "schedar", lines: [["caph", "schedar"], ["schedar", "navi"], ["navi", "ruchbah"], ["ruchbah", "segin"]] },
+  { name: "オリオン座", key: "betel", lines: [["betel", "bella"], ["betel", "alnitak"], ["bella", "mintaka"], ["alnitak", "alnilam"], ["alnilam", "mintaka"], ["alnitak", "saiph"], ["mintaka", "rigel"]] },
+  { name: "冬の大三角", key: "sirius", tri: true, lines: [["betel", "sirius"], ["sirius", "procyon"], ["procyon", "betel"]] },
+  { name: "夏の大三角", key: "altair", tri: true, lines: [["vega", "deneb"], ["deneb", "altair"], ["altair", "vega"]] },
+  { name: "さそり座", key: "antares", lines: [["acrab", "dschubba"], ["dschubba", "pisco"], ["dschubba", "antares"], ["antares", "tausco"], ["tausco", "epssco"], ["epssco", "musco"], ["musco", "zetsco"], ["zetsco", "etasco"], ["etasco", "thesco"], ["thesco", "iotsco"], ["iotsco", "kapsco"], ["kapsco", "shaula"]] },
+  { name: "しし座", key: "regulus", lines: [["regulus", "etaleo"], ["etaleo", "algieba"], ["algieba", "adhafera"], ["adhafera", "rasalas"], ["rasalas", "epsleo"], ["algieba", "zosma"], ["zosma", "denebola"], ["denebola", "chertan"], ["chertan", "regulus"]] },
+  { name: "ペガスス座", key: "markab", lines: [["markab", "scheat"], ["scheat", "alpheratz"], ["alpheratz", "algenib"], ["algenib", "markab"]] }
+];
+/* うすい星（いつも同じならび） */
+const BG = (() => {
+  let s = 20261224; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const a = [];
+  for (let i = 0; i < 300; i++) a.push([rnd() * 24, Math.asin(rnd() * 2 - 1) / rad, 0.5 + rnd() * 0.7, 0.35 + rnd() * 0.45]);
+  return a;
+})();
+const starR = m => Math.max(1.1, 4.2 - 0.85 * m);
+
+/* 空をかく：o = {g, proj, lst, box:{x,y,w,h}, facing, trails:[{lst,label}], lines, names} */
+function drawSky(o) {
+  const g = o.g, b = o.box, P = o.proj;
+  g.innerHTML = "";
+  const inBox = p => p && p[0] > b.x - 20 && p[0] < b.x + b.w + 20 && p[1] > b.y - 20 && p[1] < b.y + b.h + 20;
+  S("rect", { x: b.x, y: b.y, width: b.w, height: b.h, fill: "#0d1633" }, g);
+  // 高さ 30° 60° の目安
+  [30, 60].forEach(alt => {
+    let d = "";
+    for (let az = o.facing - 110; az <= o.facing + 110; az += 3) {
+      const p = P(azAltVec(az, alt)); if (!p) continue;
+      d += (d ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1);
+    }
+    if (d) S("path", { d, fill: "none", stroke: "#2a3a6e", "stroke-dasharray": "2 6" }, g);
+  });
+  BG.forEach(s => {
+    const v = eqVec(s[0], s[1], o.lst); if (v[2] < 0) return;
+    const p = P(v); if (!inBox(p)) return;
+    S("circle", { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: s[2], fill: "#cfd8ff", opacity: s[3] }, g);
+  });
+  const pos = lst => {
+    const m = {};
+    for (const k in STAR) { const v = eqVec(STAR[k][0], STAR[k][1], lst); m[k] = v[2] > -0.02 ? P(v) : null; }
+    return m;
+  };
+  const conLines = (m, color, width, op) => {
+    CONS.forEach(c => c.lines.forEach(([a, z]) => {
+      if (!m[a] || !m[z]) return;
+      S("line", { x1: m[a][0], y1: m[a][1], x2: m[z][0], y2: m[z][1], stroke: c.tri ? "#e7b35a" : color, "stroke-width": width, opacity: op, "stroke-dasharray": c.tri ? "5 5" : "" }, g);
+    }));
+  };
+  // のこした位置（画面のまん中に近い星座 2つだけ）
+  const m = pos(o.lst);
+  if (o.trails && o.trails.length) {
+    const cxb = b.x + b.w / 2, cyb = b.y + b.h / 2;
+    const focus = CONS.filter(c => !c.tri && m[c.key] && inBox(m[c.key]))
+      .sort((a, z) => Math.hypot(m[a.key][0] - cxb, m[a.key][1] - cyb) - Math.hypot(m[z.key][0] - cxb, m[z.key][1] - cyb)).slice(0, 2);
+    o.trails.forEach(tr => {
+      const tm = pos(tr.lst);
+      focus.forEach(c => {
+        const ks = new Set();
+        c.lines.forEach(([a, z]) => {
+          ks.add(a); ks.add(z);
+          if (tm[a] && tm[z]) S("line", { x1: tm[a][0], y1: tm[a][1], x2: tm[z][0], y2: tm[z][1], stroke: "#7d93d9", "stroke-width": 1, opacity: 0.5 }, g);
+        });
+        ks.forEach(k => { if (tm[k] && inBox(tm[k])) S("circle", { cx: tm[k][0], cy: tm[k][1], r: Math.max(1, starR(STAR[k][2]) * 0.7), fill: "#8fa4e8", opacity: 0.75 }, g); });
+        const p = tm[c.key];
+        if (p && inBox(p)) T(g, p[0] + 8, p[1] + 16, tr.label, { fill: "#a9bbf5", size: 12, stroke: "#0d1633", sw: 3 });
+      });
+    });
+  }
+  if (o.lines) conLines(m, "#8fb0ff", 1.4, 0.9);
+  for (const k in m) {
+    const p = m[k]; if (!p || !inBox(p)) continue;
+    const r = starR(STAR[k][2]);
+    if (r > 3) S("circle", { cx: p[0], cy: p[1], r: r * 2.2, fill: "#fff6d8", opacity: 0.14 }, g);
+    S("circle", { cx: p[0], cy: p[1], r, fill: k === "antares" || k === "betel" ? "#ffc27a" : k === "rigel" || k === "sirius" || k === "vega" ? "#d8e6ff" : "#fffbea" }, g);
+    if (o.names && STAR[k][3]) T(g, p[0] + r + 4, p[1] - r - 2, STAR[k][3], { fill: "#ffe7a3", size: 13, stroke: "#0d1633", sw: 3 });
+  }
+  if (o.lines) CONS.forEach(c => {
+    const pts = []; c.lines.forEach(l => l.forEach(k => { if (m[k] && inBox(m[k])) pts.push(m[k]); }));
+    if (pts.length < 4) return;
+    let x = 0, y = 0; pts.forEach(p => { x += p[0]; y += p[1]; }); x /= pts.length; y /= pts.length;
+    T(g, x, c.tri ? y + 4 : y + 30, c.name, { fill: c.tri ? "#f2c675" : "#b9ccff", size: 14, anchor: "middle", weight: 700, stroke: "#0d1633", sw: 4 });
+  });
+  // 地面
+  let d = "", first = null, last = null;
+  for (let az = o.facing - 130; az <= o.facing + 130; az += 2) {
+    const p = P(azAltVec(az, 0)); if (!p) continue;
+    d += (d ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1);
+    if (!first) first = p; last = p;
+  }
+  if (d) {
+    S("path", { d: d + `L${last[0]},${b.y + b.h + 400}L${first[0]},${b.y + b.h + 400}Z`, fill: "#1d2f22" }, g);
+    S("path", { d, fill: "none", stroke: "#5f8a63", "stroke-width": 2 }, g);
+  }
+  for (let i = 0; i < 8; i++) {
+    let da = ((i * 45 - o.facing + 540) % 360) - 180;
+    if (Math.abs(da) > 95) continue;
+    const p = P(azAltVec(i * 45, -4)); if (!inBox(p)) continue;
+    T(g, p[0], p[1] + 12, DIRS[i], { fill: i % 2 ? "#b9d6bb" : "#fff", size: i % 2 ? 14 : 18, anchor: "middle", weight: 700 });
+  }
+}
+
+/* ================= シミュレーター ================= */
+const SIMS = {};
+
+/* ---------- 1. 月の満ち欠け ---------- */
+SIMS.moon = {
+  name: "月の満ち欠け", ji: "月", grade: "小4・小6・中3",
+  lead: "月を指で動かして（または ▶ 動かす）、地球から見た月の形と 見える時こく・方角をくらべよう。",
+  qs: [
+    ["夕方、南の空に見える月は どんな形？", "右がわが光る半月（上弦の月）です。"],
+    ["満月のとき、太陽・地球・月は どんなならび？", "太陽 ― 地球 ― 月 の順に、ほぼ一直線にならびます。月は太陽の反対がわにあります。"],
+    ["月の光っているがわには、何がある？", "太陽があります。月は自分では光らず、太陽の光をはね返して光っています。"],
+    ["新月が見えないのは なぜ？", "月が太陽と同じ方向にあり、光っている面が地球からほとんど見えないからです。"]
+  ],
+  build(view, ctrl) {
+    const W = 900, H = 460;
+    const svg = svgRoot(W, H, "月の満ち欠けのシミュレーター"); view.append(svg);
+    const ah = arrowHead(svg, "ah-moon", "#ffd34d"), ah2 = arrowHead(svg, "ah-moon2", "#9fb3ff");
+    S("rect", { x: 0, y: 0, width: 505, height: H, fill: "#0f1630", rx: 10 }, svg);
+    S("rect", { x: 515, y: 0, width: 385, height: H, fill: "#17214d", rx: 10 }, svg);
+    T(svg, 16, 28, "宇宙から見た図（北極の上から見る）", { fill: "#fff", size: 16, weight: 700 });
+    T(svg, 532, 28, "地球から見た月（南の空）", { fill: "#fff", size: 16, weight: 700 });
+    [80, 165, 335, 420].forEach(y => S("line", { x1: 500, y1: y, x2: 445, y2: y, stroke: "#ffd34d", "stroke-width": 3, "marker-end": ah }, svg));
+    T(svg, 497, 250, "太陽の光", { fill: "#ffd34d", size: 14, anchor: "end", weight: 700 });
+    const cx = 235, cy = 250, R = 150;
+    S("circle", { cx, cy, r: R, fill: "none", stroke: "#5d6ca8", "stroke-dasharray": "4 6" }, svg);
+    // 月の動く向き
+    const a1 = 128 * rad, a2 = 158 * rad, rr = R + 20;
+    S("path", { d: `M${cx + rr * Math.cos(a1)},${cy - rr * Math.sin(a1)} A${rr},${rr} 0 0 0 ${cx + rr * Math.cos(a2)},${cy - rr * Math.sin(a2)}`, fill: "none", stroke: "#9fb3ff", "stroke-width": 2.5, "marker-end": ah2 }, svg);
+    T(svg, 30, 74, "月の動く向き", { fill: "#9fb3ff", size: 13 });
+    // 地球
+    S("circle", { cx, cy, r: 34, fill: "#3b82c4" }, svg);
+    S("path", { d: `M${cx + 6},${cy - 20} q14,6 10,22 q-6,10 4,18 M${cx - 18},${cy - 10} q8,12 -2,22`, stroke: "#6cc070", "stroke-width": 7, fill: "none", "stroke-linecap": "round" }, svg);
+    S("path", { d: `M${cx},${cy - 34} A34,34 0 0 0 ${cx},${cy + 34} Z`, fill: "rgba(0,0,10,.6)" }, svg);
+    T(svg, cx, cy + 5, "地球", { fill: "#fff", size: 13, anchor: "middle", weight: 700, stroke: "#123", sw: 3 });
+    T(svg, cx + 42, cy + 5, "正午", { fill: "#cfe0ff", size: 12 });
+    T(svg, cx, cy - 42, "夕方", { fill: "#cfe0ff", size: 12, anchor: "middle" });
+    T(svg, cx - 42, cy + 5, "真夜中", { fill: "#cfe0ff", size: 12, anchor: "end" });
+    T(svg, cx, cy + 52, "明け方", { fill: "#cfe0ff", size: 12, anchor: "middle" });
+    const sight = S("line", { stroke: "#9fb3ff", "stroke-dasharray": "3 5", "stroke-width": 1.5 }, svg);
+    const mg = S("g", { style: "cursor:grab" }, svg);
+    S("circle", { r: 36, fill: "rgba(255,255,255,.001)" }, mg);
+    const hl = S("circle", { r: 24, fill: "none", stroke: "#fff", "stroke-opacity": .35, "stroke-width": 2 }, mg);
+    S("circle", { r: 17, fill: "#3a4160" }, mg);
+    S("path", { d: "M0,-17 A17,17 0 0 1 0,17 Z", fill: "#ffe27a" }, mg);
+    T(mg, 0, -28, "月", { fill: "#fff", size: 14, anchor: "middle", weight: 700, stroke: "#0f1630", sw: 3 });
+    const face = S("g", {}, svg);
+    const nameT = T(svg, 707, 355, "", { fill: "#fff", size: 24, anchor: "middle", weight: 700 });
+    const i1 = T(svg, 532, 388, "", { fill: "#dfe6ff", size: 15 });
+    const i2 = T(svg, 532, 413, "", { fill: "#dfe6ff", size: 15 });
+    const i3 = T(svg, 532, 438, "", { fill: "#dfe6ff", size: 15 });
+    let e = 90, hide = false, playing = false;
+
+    function moonFace(g, x, y, r, ed) {
+      S("circle", { cx: x, cy: y, r, fill: "#2b3150" }, g);
+      const ee0 = ((ed % 360) + 360) % 360, wax = ee0 <= 180, ee = wax ? ee0 : 360 - ee0;
+      if (ee > 1) {
+        const k = Math.cos(ee * rad), rx = Math.abs(k) * r;
+        S("path", { d: `M0,${-r} A${r},${r} 0 0 1 0,${r} A${rx},${r} 0 0 ${k > 0 ? 0 : 1} 0,${-r} Z`, fill: "#ffe27a", transform: `translate(${x},${y}) scale(${wax ? 1 : -1},1)` }, g);
+      }
+      S("circle", { cx: x, cy: y, r, fill: "none", stroke: "#4a5582", "stroke-width": 1.5 }, g);
+    }
+    function nameOf(x) {
+      if (x < 12 || x > 348) return "新月";
+      if (x < 70) return "三日月";
+      if (x < 110) return "上弦の月（半月）";
+      if (x < 168) return "満月に近い月";
+      if (x <= 192) return "満月";
+      if (x < 250) return "満月をすぎた月";
+      if (x < 290) return "下弦の月（半月）";
+      return "明け方の細い月";
+    }
+    function update() {
+      const a = e * rad, mx = cx + R * Math.cos(a), my = cy - R * Math.sin(a);
+      mg.setAttribute("transform", `translate(${mx.toFixed(1)},${my.toFixed(1)})`);
+      sight.setAttribute("x1", cx + 36 * Math.cos(a)); sight.setAttribute("y1", cy - 36 * Math.sin(a));
+      sight.setAttribute("x2", mx - 20 * Math.cos(a)); sight.setAttribute("y2", my + 20 * Math.sin(a));
+      face.innerHTML = ""; moonFace(face, 707, 185, 115, e);
+      if (hide) { nameT.textContent = "？"; i1.textContent = i2.textContent = i3.textContent = ""; }
+      else {
+        nameT.textContent = nameOf(e);
+        const days = Math.round(e / 360 * 29.5);
+        i1.textContent = `新月から 約${days}日`;
+        const transit = 12 + e / 15;
+        i2.textContent = e < 12 || e > 348 ? "太陽と同じ方向にあって 見えません" : `南の空で いちばん高い：${fmtClock(transit)}ごろ`;
+        let ha = ((18 - transit) % 24 + 36) % 24 - 12; // 夕方6時の時角（時）
+        let dir;
+        if (e < 12 || e > 348) dir = "見えない";
+        else if (Math.abs(ha) > 6.2) dir = "まだ出ていない";
+        else dir = Math.abs(ha) < 1.5 ? "南" : ha < -3.5 ? "東" : ha < 0 ? "南東" : ha > 3.5 ? "西" : "南西";
+        i3.textContent = `夕方（午後6時）に見える方角：${dir}`;
+      }
+      sl.value = Math.round(e);
+      val.textContent = Math.round(e) + "°";
+    }
+    let drag = false;
+    function fromPt(p) {
+      let x = (Math.atan2(-(p.y - cy), p.x - cx) / rad + 360) % 360;
+      const near = Math.round(x / 45) * 45;
+      if (Math.abs(x - near) < 3) x = near % 360;
+      e = x; update();
+    }
+    svg.addEventListener("pointerdown", ev => {
+      const p = svgPt(svg, ev);
+      if (p.x > 505 || Math.hypot(p.x - cx, p.y - cy) < 60) return;
+      drag = true; svg.setPointerCapture(ev.pointerId); stop(); fromPt(p);
+    });
+    svg.addEventListener("pointermove", ev => { if (drag) fromPt(svgPt(svg, ev)); });
+    svg.addEventListener("pointerup", () => { drag = false; });
+    svg.addEventListener("pointercancel", () => { drag = false; });
+
+    const val = h("span", { class: "cg-v" });
+    const sl = slider(0, 359, 1, e, v => { stop(); e = v; update(); }, "月の位置");
+    const play = playBtn(on => { playing = on; if (on) setTick(dt => { e = (e + dt * 24) % 360; update(); return playing; }); });
+    function stop() { playing = false; play.off(); }
+    const jump = h("div", { class: "row" },
+      ...[["新月", 0], ["上弦", 90], ["満月", 180], ["下弦", 270]].map(([l, v]) => btn(l, () => { stop(); e = v; update(); })));
+    const gpos = group("月の位置", sl, jump); gpos.head.append(val);
+    ctrl.append(gpos, group("動かす", h("div", { class: "row" }, play)),
+      group("予想するとき", check("月の名前・時こくを かくす", false, v => { hide = v; update(); })),
+      h("p", { class: "note" }, "左の図の 月を 指でつかんで、地球のまわりを 回せます。地球の まわりの「正午・夕方・真夜中・明け方」は、そこに立つ人の 時こくです。"));
+    update();
+  }
+};
+
+/* ---------- 2. 太陽とかげ ---------- */
+SIMS.sun = {
+  name: "太陽とかげの動き", ji: "陽", grade: "小3・中3",
+  lead: "時こくを動かして、太陽の位置と ぼうのかげの 向き・長さを くらべよう。",
+  qs: [
+    ["かげは どちらがわにできる？", "太陽の反対がわにできます。"],
+    ["朝から夕方まで、かげの向きは どう変わる？", "西 → 北 → 東 と動きます。太陽は 東 → 南 → 西 と動くからです。"],
+    ["かげが いちばん短くなるのは いつ？", "正午ごろ、太陽が南にあって いちばん高いときです。"],
+    ["夏と冬で、正午のかげの長さは どうちがう？", "夏は太陽が高いので かげは短く、冬は太陽が低いので かげは長くなります。"]
+  ],
+  build(view, ctrl) {
+    const W = 900, H = 460;
+    const svg = svgRoot(W, H, "太陽とかげのシミュレーター"); view.append(svg);
+    S("rect", { x: 0, y: 0, width: 455, height: H, fill: "#f3efe2", rx: 10 }, svg);
+    T(svg, 14, 26, "上から見た図", { size: 16, weight: 700 });
+    const cx = 228, cy = 250, R = 175, SC = 44;
+    S("circle", { cx, cy, r: R, fill: "#e1ecd3", stroke: "#b5c7a0" }, svg);
+    for (let i = 0; i < 8; i++) { const a = i * 45 * rad; S("line", { x1: cx + 20 * Math.sin(a), y1: cy - 20 * Math.cos(a), x2: cx + R * Math.sin(a), y2: cy - R * Math.cos(a), stroke: "#c8d6b6", "stroke-dasharray": i % 2 ? "2 6" : "" }, svg); }
+    [["北", 0], ["東", 90], ["南", 180], ["西", 270]].forEach(([l, a]) => T(svg, cx + (R + 14) * Math.sin(a * rad), cy - (R + 14) * Math.cos(a * rad) + 7, l, { size: 20, anchor: "middle", weight: 700, fill: l === "北" ? "#C23B33" : "#3A231C" }));
+    const marksG = S("g", {}, svg), autoG = S("g", {}, svg);
+    const shadow = S("line", { x1: cx, y1: cy, stroke: "#55524c", "stroke-width": 9, "stroke-linecap": "round", opacity: .75 }, svg);
+    S("circle", { cx, cy, r: 7, fill: "#8a5a2b", stroke: "#5b3a1a", "stroke-width": 2 }, svg);
+    const sunTop = S("g", {}, svg);
+    S("circle", { r: 15, fill: "#ffb703", stroke: "#e07b00", "stroke-width": 2 }, sunTop);
+    T(sunTop, 0, 5, "太陽", { size: 10, anchor: "middle", weight: 700, fill: "#6b3c00" });
+    const topMsg = T(svg, 441, 26, "", { size: 15, anchor: "end", weight: 700, fill: "#5b5242" });
+    // 空
+    const X0 = 465, Wp = 435, hy = 380, hx = X0 + Wp / 2;
+    S("rect", { x: X0, y: 0, width: Wp, height: H, fill: "#cfe8ff", rx: 10 }, svg);
+    S("rect", { x: X0, y: hy, width: Wp, height: H - hy, fill: "#b7d39a" }, svg);
+    S("line", { x1: X0, y1: hy, x2: X0 + Wp, y2: hy, stroke: "#6f8f55", "stroke-width": 2 }, svg);
+    T(svg, X0 + 14, 26, "南を向いて見た空", { size: 16, weight: 700 });
+    const ax = az => hx + (az - 180) / 125 * (Wp / 2 - 14), ay = alt => hy - alt / 90 * 330;
+    [["東", 90], ["南東", 135], ["南", 180], ["南西", 225], ["西", 270]].forEach(([l, a]) => T(svg, ax(a), hy + 26, l, { size: l.length > 1 ? 13 : 18, anchor: "middle", weight: 700 }));
+    const pathG = S("g", {}, svg);
+    const sunSky = S("circle", { r: 16, fill: "#ffb703", stroke: "#e07b00", "stroke-width": 2 }, svg);
+    const altT = T(svg, X0 + 14, 52, "", { size: 14, fill: "#2b4a6b" });
+    let t = 9, season = 0, marks = [], auto = false, nums = false, playing = false;
+    const DEC = { 0: 0, 1: 23.4, 2: -23.4 };
+    function sunPos(tt) {
+      const v = eqVec(12, DEC[season], 24 + tt); // 正午に南中（RA=12h と 恒星時=t+12 の関係）
+      const alt = Math.asin(v[2]) / rad, az = (Math.atan2(v[0], v[1]) / rad + 360) % 360;
+      return { v, alt, az };
+    }
+    function tip(sp) { const L = Math.min(Math.hypot(sp.v[0], sp.v[1]) / sp.v[2], (R - 8) / SC); const k = L / Math.hypot(sp.v[0], sp.v[1]); return [cx - sp.v[0] * k * SC, cy + sp.v[1] * k * SC, Math.hypot(sp.v[0], sp.v[1]) / sp.v[2]]; }
+    function drawPath() {
+      pathG.innerHTML = "";
+      let d = "";
+      for (let x = 3; x <= 21; x += 0.1) { const s = sunPos(x); if (s.alt < 0) continue; d += (d ? "L" : "M") + ax(s.az).toFixed(1) + "," + ay(s.alt).toFixed(1); }
+      S("path", { d, fill: "none", stroke: "#e39b1b", "stroke-width": 2, "stroke-dasharray": "5 5" }, pathG);
+      [6, 9, 12, 15, 18].forEach(x => { const s = sunPos(x); if (s.alt < 1) return; S("circle", { cx: ax(s.az), cy: ay(s.alt), r: 3, fill: "#e39b1b" }, pathG); T(pathG, ax(s.az), ay(s.alt) - 10, x + "時", { size: 12, anchor: "middle", fill: "#8a5a00" }); });
+      autoG.innerHTML = "";
+      if (auto) for (let x = 5; x <= 19; x++) { const s = sunPos(x); if (s.alt < 4) continue; const p = tip(s); S("circle", { cx: p[0], cy: p[1], r: 4, fill: "#7a6f5c" }, autoG); T(autoG, p[0] + 6, p[1] - 6, x + "時", { size: 12, fill: "#5b5242" }); }
+    }
+    function update() {
+      const s = sunPos(t);
+      tv.textContent = fmtClock(t, true);
+      sl.value = t;
+      if (s.alt <= 0) {
+        shadow.setAttribute("opacity", 0); sunTop.setAttribute("opacity", 0); sunSky.setAttribute("opacity", 0);
+        topMsg.textContent = "太陽が出ていないので、かげはできません"; altT.textContent = "";
+        return;
+      }
+      shadow.setAttribute("opacity", .75); sunTop.setAttribute("opacity", 1); sunSky.setAttribute("opacity", 1);
+      const p = tip(s);
+      shadow.setAttribute("x2", p[0]); shadow.setAttribute("y2", p[1]);
+      sunTop.setAttribute("transform", `translate(${cx + (R - 4) * Math.sin(s.az * rad)},${cy - (R - 4) * Math.cos(s.az * rad)})`);
+      sunSky.setAttribute("cx", ax(s.az)); sunSky.setAttribute("cy", ay(s.alt));
+      const dir = DIRS[Math.round(((s.az + 180) % 360) / 45) % 8];
+      topMsg.textContent = `かげの向き：${dir}`;
+      altT.textContent = nums ? `太陽の高さ ${Math.round(s.alt)}°　ぼう1mのかげ ${p[2] > 20 ? "とても長い" : p[2].toFixed(1) + "m"}` : "";
+    }
+    function addMark() {
+      const s = sunPos(t); if (s.alt <= 0) return;
+      const p = tip(s);
+      S("circle", { cx: p[0], cy: p[1], r: 5, fill: "#C23B33" }, marksG);
+      T(marksG, p[0] + 7, p[1] + 14, fmtClock(t, true), { size: 12, fill: "#C23B33", weight: 700, stroke: "#e1ecd3", sw: 3 });
+    }
+    const tv = h("span", { class: "cg-v" });
+    const sl = slider(5, 19, 0.25, t, v => { stop(); t = v; update(); }, "時こく");
+    const play = playBtn(on => { playing = on; if (on) { if (t >= 18.9) t = 5; setTick(dt => { t += dt * 1.2; if (t >= 19) { t = 19; update(); stop(); return false; } update(); return playing; }); } });
+    function stop() { playing = false; play.off(); }
+    const gt = group("時こく", sl, h("div", { class: "row" }, play)); gt.head.append(tv);
+    ctrl.append(gt,
+      group("きせつ", chips([[0, "春・秋"], [1, "夏"], [2, "冬"]], 0, v => { season = v; drawPath(); update(); })),
+      group("記録する", h("div", { class: "row" }, btn("かげの先に しるし", addMark), btn("しるしを けす", () => { marksG.innerHTML = ""; }))),
+      group("見せる", check("1時間ごとの かげの先", false, v => { auto = v; drawPath(); }), check("太陽の高さ・かげの長さ", false, v => { nums = v; update(); })),
+      h("p", { class: "note" }, "北緯35度（近畿地方くらい）の計算です。上から見た図は、北が上です。"));
+    drawPath(); update();
+  }
+};
+
+/* ---------- 3. 星の1日の動き ---------- */
+SIMS.star = {
+  name: "星の1日の動き", ji: "星", grade: "小4・中3",
+  lead: "見る方角と時こくをかえて、星や星座が どう動くか たしかめよう。",
+  qs: [
+    ["東の空の星は、時間がたつと どう動く？", "右ななめ上（南の高いほう）へ のぼっていきます。"],
+    ["南の空の星は？", "東から西へ、左から右へ 動きます。"],
+    ["北の空の星は？", "北極星を中心に、時計のはりと反対まわりに 回ります。1時間に約15°です。"],
+    ["時間がたつと、星のならび方は かわる？", "かわりません。ならび方はそのままで、位置だけが かわります。"]
+  ],
+  build(view, ctrl) {
+    const W = 900, H = 480;
+    const svg = svgRoot(W, H, "星の1日の動きのシミュレーター"); view.append(svg);
+    const cp = S("clipPath", { id: "clip-star" }, S("defs", {}, svg)); S("rect", { x: 0, y: 0, width: W, height: H, rx: 10 }, cp);
+    const g = S("g", { "clip-path": "url(#clip-star)" }, svg);
+    const top = S("g", {}, svg);
+    let facing = 90, t = 19, month = 1, trail = false, lines = true, names = true, playing = false;
+    function update() {
+      const calt = facing === 0 ? 35 : 30;
+      const proj = makeProj({ caz: facing, calt, cx: W / 2, cy: 432 - 520 * Math.tan(calt / 2 * rad), k: 520 });
+      const trails = [];
+      if (trail) for (let x = 18; x < t - 0.01; x++) trails.push({ lst: lstOf(month, x), label: fmtClock(x).replace("真夜中（午前0時）", "午前0時") });
+      drawSky({ g, proj, lst: lstOf(month, t), box: { x: 0, y: 0, w: W, h: H }, facing, trails, lines, names });
+      top.innerHTML = "";
+      T(top, 16, 30, `${month}月15日　${fmtClock(t, true)}`, { fill: "#fff", size: 18, weight: 700, stroke: "#0d1633", sw: 4 });
+      T(top, W - 16, 30, `${DIRS[facing / 45]}の空`, { fill: "#fff", size: 18, weight: 700, anchor: "end", stroke: "#0d1633", sw: 4 });
+      tv.textContent = fmtClock(t, true); sl.value = t;
+    }
+    const tv = h("span", { class: "cg-v" });
+    const sl = slider(18, 30, 1 / 12, t, v => { stop(); t = v; update(); }, "時こく");
+    const play = playBtn(on => { playing = on; if (on) { if (t >= 29.95) t = 18; setTick(dt => { t += dt * 0.6; if (t >= 30) { t = 30; update(); stop(); return false; } update(); return playing; }); } });
+    function stop() { playing = false; play.off(); }
+    const gt = group("時こく（夕方6時 〜 朝6時）", sl, h("div", { class: "row" }, play)); gt.head.append(tv);
+    ctrl.append(
+      group("見る方角", chips([[90, "東"], [180, "南"], [270, "西"], [0, "北"]], facing, v => { facing = v; update(); })),
+      gt,
+      group("月（きせつ）", chips([[1, "1月"], [4, "4月"], [8, "8月"], [10, "10月"]], month, v => { month = v; update(); })),
+      group("見せる", check("1時間ごとの位置を のこす", trail, v => { trail = v; update(); }), check("星座の線と名前", lines, v => { lines = v; update(); }), check("星の名前", names, v => { names = v; update(); })),
+      h("p", { class: "note" }, "近畿地方（北緯35度）で見た空です。点線は 高さ30°・60° の目安です。"));
+    update();
+  }
+};
+
+/* ---------- 4. 星の1年の動き（季節と星座） ---------- */
+SIMS.year = {
+  name: "季節と星座（1年の動き）", ji: "季", grade: "中3",
+  lead: "月をかえて、同じ時こくに見える星座の位置と、地球の公転の関係を たしかめよう。",
+  qs: [
+    ["同じ時こくに見ると、星は 1か月で どれくらい動く？", "東から西へ 約30° 動きます（1年で1回り）。"],
+    ["冬の真夜中に、南の空に見える星座は？", "オリオン座です。夏の真夜中は さそり座が見えます。"],
+    ["季節によって見える星座が かわるのは なぜ？", "地球が太陽のまわりを1年で1回 公転していて、夜に向く方向が かわるからです。"]
+  ],
+  build(view, ctrl) {
+    const W = 900, H = 480;
+    const svg = svgRoot(W, H, "季節と星座のシミュレーター"); view.append(svg);
+    const defs = S("defs", {}, svg);
+    const cp = S("clipPath", { id: "clip-year" }, defs); S("rect", { x: 390, y: 0, width: 510, height: H, rx: 10 }, cp);
+    const ah = arrowHead(svg, "ah-year", "#ffd34d");
+    S("rect", { x: 0, y: 0, width: 380, height: H, fill: "#0f1630", rx: 10 }, svg);
+    T(svg, 14, 28, "宇宙から見た図（公転）", { fill: "#fff", size: 16, weight: 700 });
+    const orb = S("g", {}, svg);
+    const sky = S("g", { "clip-path": "url(#clip-year)" }, svg);
+    const top = S("g", {}, svg);
+    let month = 1, time = 20, facing = 180, recs = [], playing = false;
+    const ocx = 190, ocy = 262, OR = 112;
+    const CL = [["オリオン座（冬）", 85], ["しし座（春）", 150], ["さそり座（夏）", 248], ["ペガスス座（秋）", 352]];
+    function drawOrbit() {
+      orb.innerHTML = "";
+      S("circle", { cx: ocx, cy: ocy, r: OR, fill: "none", stroke: "#5d6ca8", "stroke-dasharray": "4 6" }, orb);
+      S("circle", { cx: ocx, cy: ocy, r: 22, fill: "#ffb703" }, orb);
+      T(orb, ocx, ocy + 5, "太陽", { size: 13, anchor: "middle", weight: 700, fill: "#6b3c00" });
+      for (let m = 1; m <= 12; m++) {
+        const a = earthAng(m) * rad;
+        T(orb, ocx + (OR - 20) * Math.cos(a), ocy - (OR - 20) * Math.sin(a) + 4, m + "月", { size: 11, anchor: "middle", fill: "#8f9bd0" });
+      }
+      const ea = earthAng(month), a = ea * rad, ex = ocx + OR * Math.cos(a), ey = ocy - OR * Math.sin(a);
+      // 午後8時 / 真夜中 に 南を向く方向
+      const look = (ea - (24 - (time % 24 === 0 ? 24 : time)) * 15);
+      const la = look * rad;
+      S("line", { x1: ex, y1: ey, x2: ex + 62 * Math.cos(la), y2: ey - 62 * Math.sin(la), stroke: "#ffd34d", "stroke-width": 2.5, "marker-end": ah }, orb);
+      CL.forEach(([n, ang]) => {
+        const b = ang * rad, x = ocx + 165 * Math.cos(b), y = ocy - 165 * Math.sin(b);
+        let diff = Math.abs(((ang - look) % 360 + 540) % 360 - 180);
+        const on = diff < 35;
+        T(orb, Math.max(60, Math.min(320, x)), Math.max(50, Math.min(470, y)), "★ " + n, { size: 14, anchor: "middle", weight: on ? 700 : 400, fill: on ? "#ffe27a" : "#9fb3ff", stroke: "#0f1630", sw: 3 });
+      });
+      S("circle", { cx: ex, cy: ey, r: 13, fill: "#3b82c4" }, orb);
+      S("path", { d: `M0,-13 A13,13 0 0 1 0,13 Z`, fill: "rgba(0,0,10,.65)", transform: `translate(${ex},${ey}) rotate(${-ea})` }, orb);
+      T(orb, ocx + (OR - 48) * Math.cos(a), ocy - (OR - 48) * Math.sin(a) + 5, "地球", { size: 13, anchor: "middle", weight: 700, fill: "#fff", stroke: "#0f1630", sw: 3 });
+      T(orb, 14, 465, `黄色の矢印：${time === 20 ? "午後8時" : "真夜中"}に 南を向く方向`, { size: 12, fill: "#ffd34d" });
+    }
+    function earthAng(m) { return ((((m - 1) * 30.44 + 15) - 80) / 365.25 * 360 + 180 + 360) % 360; }
+    function update() {
+      drawOrbit();
+      const calt = facing === 0 ? 35 : 30;
+      const proj = makeProj({ caz: facing, calt, cx: 645, cy: 440 - 330 * Math.tan(calt / 2 * rad), k: 330 });
+      drawSky({ g: sky, proj, lst: lstOf(month, time), box: { x: 390, y: 0, w: 510, h: H }, facing, trails: recs.map(r => ({ lst: lstOf(r, time), label: r + "月" })), lines: true, names: false });
+      top.innerHTML = "";
+      T(top, 404, 30, `${month}月15日　${time === 20 ? "午後8時" : "真夜中（午前0時）"}`, { fill: "#fff", size: 17, weight: 700, stroke: "#0d1633", sw: 4 });
+      T(top, 886, 30, `${DIRS[facing / 45]}の空`, { fill: "#fff", size: 17, weight: 700, anchor: "end", stroke: "#0d1633", sw: 4 });
+      mv.textContent = month + "月"; sl.value = month;
+    }
+    const mv = h("span", { class: "cg-v" });
+    const sl = slider(1, 12, 1, month, v => { stop(); month = v; update(); }, "月");
+    let acc = 0;
+    const play = playBtn(on => { playing = on; if (on) { acc = 0; setTick(dt => { acc += dt; if (acc > 1.1) { acc = 0; month = month % 12 + 1; update(); } return playing; }); } });
+    function stop() { playing = false; play.off(); }
+    const gm = group("月", sl, h("div", { class: "row" }, play)); gm.head.append(mv);
+    ctrl.append(gm,
+      group("時こく", chips([[20, "午後8時"], [24, "真夜中"]], time, v => { time = v; update(); })),
+      group("見る方角", chips([[180, "南"], [0, "北"], [90, "東"], [270, "西"]], facing, v => { facing = v; update(); })),
+      group("記録する", h("div", { class: "row" }, btn("この月の位置を のこす", () => { if (!recs.includes(month)) recs.push(month); update(); }), btn("けす", () => { recs = []; update(); }))),
+      h("p", { class: "note" }, "まず「のこす」をおしてから 月を1つずつ進めると、星座が 西へ 動いていくのが 見えます。"));
+    update();
+  }
+};
+
+/* ---------- 5. ふりこ ---------- */
+SIMS.furiko = {
+  name: "ふりこのきまり", ji: "振", grade: "小5",
+  lead: "長さ・おもりの重さ・ふれはばを1つずつかえて、10往復する時間をはかろう。",
+  qs: [
+    ["おもりを重くすると、1往復する時間は？", "かわりません。"],
+    ["ふれはばを大きくすると？", "ほとんどかわりません。"],
+    ["ふりこを長くすると？", "1往復する時間が 長くなります（ゆっくりふれる）。"],
+    ["10往復をはかって 10でわるのは なぜ？", "1往復は短くて はかりにくいので、10往復をはかると ずれが小さくなるからです。"]
+  ],
+  build(view, ctrl) {
+    const W = 900, H = 480;
+    const svg = svgRoot(W, H, "ふりこのシミュレーター"); view.append(svg);
+    S("rect", { x: 0, y: 0, width: W, height: H, fill: "#f6f3ea", rx: 10 }, svg);
+    const px = 300, py = 46, PX = 4.0;
+    S("rect", { x: 150, y: 26, width: 300, height: 16, fill: "#8a6a45" }, svg);
+    for (let x = 156; x < 450; x += 14) S("line", { x1: x, y1: 26, x2: x + 8, y2: 18, stroke: "#8a6a45", "stroke-width": 2 }, svg);
+    const guide = S("g", {}, svg);
+    const str = S("line", { x1: px, y1: py, stroke: "#333", "stroke-width": 2 }, svg);
+    const bob = S("g", {}, svg);
+    S("circle", { cx: px, cy: py, r: 5, fill: "#333" }, svg);
+    // ストップウォッチ
+    S("rect", { x: 600, y: 60, width: 270, height: 190, rx: 18, fill: "#263238" }, svg);
+    S("rect", { x: 620, y: 80, width: 230, height: 100, rx: 8, fill: "#c9e7c0" }, svg);
+    const clock = T(svg, 835, 150, "0.00", { size: 46, anchor: "end", weight: 700, fill: "#1b3a1b" });
+    T(svg, 840, 172, "秒", { size: 14, anchor: "end", fill: "#1b3a1b" });
+    const cnt = T(svg, 735, 222, "", { size: 22, anchor: "middle", weight: 700, fill: "#fff" });
+    const msg = T(svg, 735, 300, "", { size: 17, anchor: "middle", weight: 700, fill: "#2E8A57" });
+    let L = 50, g10 = 1, A = 20, t = 0, state = "idle", speed = 1, recs = [];
+    const per = () => 2 * Math.PI * Math.sqrt(L / 100 / 9.8);
+    function drawGuide() {
+      guide.innerHTML = "";
+      const r = L * PX;
+      S("line", { x1: px, y1: py, x2: px, y2: py + r + 30, stroke: "#999", "stroke-dasharray": "4 5" }, guide);
+      const a = A * rad;
+      S("path", { d: `M${px - r * Math.sin(a)},${py + r * Math.cos(a)} A${r},${r} 0 0 0 ${px + r * Math.sin(a)},${py + r * Math.cos(a)}`, fill: "none", stroke: "#c9a227", "stroke-dasharray": "3 5", "stroke-width": 2 }, guide);
+      [-1, 1].forEach(s => S("line", { x1: px, y1: py, x2: px + s * (r + 20) * Math.sin(a), y2: py + (r + 20) * Math.cos(a), stroke: "#d8c58a", "stroke-dasharray": "2 5" }, guide));
+      T(guide, px + 12, py + 46, `ふれはば ${A}°`, { size: 13, fill: "#8a6a00" });
+      T(guide, px - 12, py + r / 2, `長さ ${L}cm`, { size: 13, anchor: "end", fill: "#555", stroke: "#f6f3ea", sw: 3 });
+    }
+    function draw(theta) {
+      const r = L * PX, bx = px + r * Math.sin(theta), by = py + r * Math.cos(theta);
+      str.setAttribute("x2", bx); str.setAttribute("y2", by);
+      bob.innerHTML = "";
+      const br = 11 + 4 * g10;
+      S("circle", { cx: bx, cy: by + br - 4, r: br, fill: "#c9a227", stroke: "#8a6a00", "stroke-width": 2 }, bob);
+      T(bob, bx, by + br + 1, g10 * 10 + "g", { size: 12, anchor: "middle", weight: 700, fill: "#4a3500" });
+    }
+    function show() {
+      const T0 = per();
+      clock.textContent = t.toFixed(2);
+      const n = Math.floor(t / T0 + 1e-9);
+      cnt.textContent = state === "idle" ? "" : `${n} 往復`;
+      draw(state === "idle" ? A * rad : A * rad * Math.cos(2 * Math.PI * t / T0));
+    }
+    function run(measure) {
+      stopTick(); t = 0; state = measure ? "measure" : "swing"; msg.textContent = measure ? "はかっています…" : "";
+      setTick(dt => {
+        t += dt * speed;
+        const T0 = per();
+        if (state === "measure" && t >= 10 * T0) {
+          t = 10 * T0; show(); state = "done";
+          msg.textContent = `10往復：${t.toFixed(2)}秒`;
+          recs.push([L, g10 * 10, A, t]); table();
+          return false;
+        }
+        show(); return true;
+      });
+    }
+    function halt() { stopTick(); state = "idle"; t = 0; msg.textContent = ""; show(); }
+    function setCond(fn) { fn(); halt(); drawGuide(); show(); }
+    const tb = h("tbody");
+    function table() {
+      tb.innerHTML = "";
+      recs.forEach(r => tb.append(h("tr", {}, h("td", {}, r[0] + "cm"), h("td", {}, r[1] + "g"), h("td", {}, r[2] + "°"), h("td", {}, r[3].toFixed(2) + "秒"), h("td", {}, (r[3] / 10).toFixed(2) + "秒"))));
+    }
+    const lv = h("span", { class: "cg-v" }, L + "cm");
+    const gl = group("ふりこの長さ", slider(10, 100, 5, L, v => setCond(() => { L = v; lv.textContent = v + "cm"; }), "ふりこの長さ")); gl.head.append(lv);
+    ctrl.append(gl,
+      group("おもりの重さ", chips([[1, "10g"], [2, "20g"], [3, "30g"]], g10, v => setCond(() => { g10 = v; }))),
+      group("ふれはば", chips([[10, "10°"], [20, "20°"], [30, "30°"]], A, v => setCond(() => { A = v; }))),
+      group("はかる", h("div", { class: "row" }, btn("10往復をはかる", () => run(true), "primary"), btn("ふらせる", () => run(false)), btn("とめる", halt)),
+        chips([[1, "ふつうの速さ"], [0.4, "ゆっくり"]], 1, v => { speed = v; })),
+      group("記録", h("table", { class: "rec" }, h("thead", {}, h("tr", {}, h("th", {}, "長さ"), h("th", {}, "重さ"), h("th", {}, "ふれはば"), h("th", {}, "10往復"), h("th", {}, "1往復"))), tb),
+        h("div", { class: "row", style: "margin-top:6px" }, btn("記録を けす", () => { recs = []; table(); }))),
+      h("p", { class: "note" }, "「ゆっくり」にしても、時計は ふつうの速さで はかった時間を表示します。"));
+    drawGuide(); show();
+  }
+};
+
+/* ---------- 6. てこ ---------- */
+SIMS.teko = {
+  name: "てこのきまり", ji: "支", grade: "小6",
+  lead: "うでの数字のところを タップして おもり(10g)をつけ、てこを つりあわせよう。",
+  qs: [
+    ["左のうでの2に 30g。右のうでの3に 何gつけると つりあう？", "20g（2こ）です。30×2＝60、20×3＝60 で同じになります。"],
+    ["支点からのきょりが 長いほど、かたむけるはたらきは？", "大きくなります。"],
+    ["てこが つりあう きまりは？", "左の（重さ×支点からのきょり）＝ 右の（重さ×支点からのきょり）のとき つりあいます。"]
+  ],
+  build(view, ctrl) {
+    const W = 900, H = 440, P = { x: 450, y: 170 }, SP = 60;
+    const svg = svgRoot(W, H, "てこのシミュレーター"); view.append(svg);
+    S("rect", { x: 0, y: 0, width: W, height: H, fill: "#f6f3ea", rx: 10 }, svg);
+    S("path", { d: `M${P.x},${P.y + 6} L${P.x - 44},${P.y + 150} L${P.x + 44},${P.y + 150} Z`, fill: "#9c7b52", stroke: "#6d5232", "stroke-width": 2 }, svg);
+    S("rect", { x: P.x - 90, y: P.y + 150, width: 180, height: 16, fill: "#6d5232", rx: 3 }, svg);
+    T(svg, P.x, P.y + 110, "支点", { size: 15, anchor: "middle", weight: 700, fill: "#fff" });
+    const beam = S("g", {}, svg), hangs = S("g", {}, svg), hud = S("g", {}, svg);
+    S("rect", { x: -395, y: -8, width: 790, height: 16, rx: 4, fill: "#d9a441", stroke: "#a77a22", "stroke-width": 2 }, beam);
+    for (let k = -6; k <= 6; k++) {
+      if (!k) continue;
+      S("circle", { cx: k * SP, cy: 0, r: 4, fill: "#7a5512" }, beam);
+      T(beam, k * SP, -15, String(Math.abs(k)), { size: 15, anchor: "middle", weight: 700 });
+    }
+    S("circle", { cx: 0, cy: 0, r: 7, fill: "#6d5232" }, beam);
+    const hit = S("g", {}, svg);
+    let wt = {}, ang = 0, mode = "add", calc = true, quiz = null;
+    for (let k = -6; k <= 6; k++) {
+      if (!k) continue;
+      const r = S("rect", { x: P.x + k * SP - 29, y: 40, width: 58, height: 390, fill: "rgba(0,0,0,0)" }, hit);
+      r.addEventListener("pointerdown", ev => { ev.preventDefault(); tapAt(k); });
+    }
+    function tapAt(k) {
+      if (quiz && k < 0) { flash("問題のときは 左は そのままです"); return; }
+      const n = wt[k] || 0;
+      if (mode === "add") { if (n >= 6) { flash("1か所に 6こまでです"); return; } wt[k] = n + 1; }
+      else if (n > 0) wt[k] = n - 1;
+      kick();
+    }
+    let flashT = 0, flashMsg = "";
+    function flash(m) { flashMsg = m; flashT = 1.6; kick(); }
+    const mom = side => { let s = 0; for (const k in wt) if (Math.sign(k) === side) s += wt[k] * 10 * Math.abs(k); return s; };
+    const expr = side => { const a = []; for (let d = 1; d <= 6; d++) { const n = wt[side * d] || 0; if (n) a.push(`${n * 10}g×${d}`); } return a; };
+    function target() { const Lm = mom(-1), Rm = mom(1); return Lm === Rm ? 0 : (Rm > Lm ? 1 : -1) * 13; }
+    function draw() {
+      beam.setAttribute("transform", `translate(${P.x},${P.y}) rotate(${ang})`);
+      hangs.innerHTML = "";
+      const c = Math.cos(ang * rad), s = Math.sin(ang * rad);
+      for (const k in wt) {
+        const n = wt[k]; if (!n) continue;
+        const hx = P.x + k * SP * c - 8 * s, hy = P.y + k * SP * s + 8 * c;
+        S("line", { x1: hx, y1: hy, x2: hx, y2: hy + 14, stroke: "#555", "stroke-width": 2 }, hangs);
+        for (let i = 0; i < n; i++) {
+          const y = hy + 14 + i * 24;
+          S("rect", { x: hx - 16, y, width: 32, height: 22, rx: 4, fill: k < 0 ? "#5b8fd1" : "#e07a5f", stroke: "#333", "stroke-width": 1.2 }, hangs);
+          T(hangs, hx, y + 15, "10g", { size: 11, anchor: "middle", weight: 700, fill: "#fff" });
+        }
+      }
+      hud.innerHTML = "";
+      const Lm = mom(-1), Rm = mom(1);
+      if (calc) {
+        const le = expr(-1), re = expr(1);
+        T(hud, 20, 30, "左のうで", { size: 15, weight: 700, fill: "#2b5ea8" });
+        T(hud, 20, 54, le.length ? `${le.join(" ＋ ")} ＝ ${Lm}` : "0", { size: 15, fill: "#2b5ea8" });
+        T(hud, W - 20, 30, "右のうで", { size: 15, weight: 700, fill: "#b4492f", anchor: "end" });
+        T(hud, W - 20, 54, re.length ? `${re.join(" ＋ ")} ＝ ${Rm}` : "0", { size: 15, fill: "#b4492f", anchor: "end" });
+      }
+      let m;
+      if (flashT > 0) m = [flashMsg, "#6A5A52"];
+      else if (!Lm && !Rm) m = ["うでの 数字のところを タップしよう", "#6A5A52"];
+      else if (Lm === Rm) m = [quiz ? "せいかい！ つりあいました" : "つりあいました！", "#2E8A57"];
+      else m = [Rm > Lm ? "右に かたむきます" : "左に かたむきます", "#C23B33"];
+      T(hud, P.x, 30, m[0], { size: 20, anchor: "middle", weight: 700, fill: m[1] });
+      if (quiz) T(hud, P.x, 58, "問題：右のうでに おもりをつけて つりあわせよう", { size: 14, anchor: "middle", fill: "#6A5A52" });
+    }
+    function kick() {
+      setTick(dt => {
+        const tg = target(); ang += (tg - ang) * Math.min(1, dt * 8);
+        if (flashT > 0) flashT -= dt;
+        draw();
+        return Math.abs(tg - ang) > 0.05 || flashT > 0;
+      });
+    }
+    function newQuiz() {
+      for (let i = 0; i < 200; i++) {
+        const dL = 1 + Math.floor(Math.random() * 6), nL = 1 + Math.floor(Math.random() * 6);
+        const ok = []; for (let d = 1; d <= 6; d++) { const n = nL * dL / d; if (Number.isInteger(n) && n <= 6 && d !== dL) ok.push(d); }
+        if (ok.length) { wt = { [-dL]: nL }; quiz = true; kick(); return; }
+      }
+    }
+    const modeC = chips([["add", "おもりを つける"], ["del", "おもりを とる"]], mode, v => { mode = v; });
+    ctrl.append(group("タップしたとき", modeC),
+      group("やり直す", h("div", { class: "row" }, btn("ぜんぶ とる", () => { wt = {}; quiz = null; kick(); }), btn("問題を出す", newQuiz, "primary"))),
+      group("見せる", check("重さ×きょり の計算", calc, v => { calc = v; draw(); })),
+      h("p", { class: "note" }, "おもりは1こ10gです。数字は 支点からのきょりです。予想するときは 計算を見せないようにしましょう。"));
+    wt = { [-2]: 3 }; ang = target(); draw();
+  }
+};
+
+/* ---------- 7. 電池のつなぎ方 ---------- */
+SIMS.denchi = {
+  name: "電池のつなぎ方と電流", ji: "電", grade: "小4",
+  lead: "つなぎ方・電池の向きをかえて、モーターの回り方や 豆電球の明るさ、検流計のはりを くらべよう。",
+  qs: [
+    ["電池の向きを はんたいにすると？", "電流の向きが はんたいになり、モーターは はんたいに回ります。"],
+    ["電池2こを 直列つなぎにすると？", "電流が大きくなり、モーターは速く回ります（豆電球は明るくなります）。"],
+    ["電池2こを へい列つなぎにすると？", "電流の大きさは 電池1このときと ほぼ同じです。そのかわり 長もちします。"],
+    ["検流計で わかることは？", "電流の 向き と 大きさ です。"]
+  ],
+  build(view, ctrl) {
+    const W = 900, H = 470;
+    const svg = svgRoot(W, H, "電池のつなぎ方のシミュレーター"); view.append(svg);
+    S("rect", { x: 0, y: 0, width: W, height: H, fill: "#f5f7f2", rx: 10 }, svg);
+    const wires = S("g", {}, svg), parts = S("g", {}, svg), dots = S("g", {}, svg), dev = S("g", {}, svg), meter = S("g", {}, svg), hud = S("g", {}, svg);
+    const Lx = 140, Rx = 760, Ty = 100, By = 340;
+    let lay = "one", what = "motor", rev = false, sw = true, nums = false, phase = 0, rot = 0, needle = 0;
+    let path = null, plen = 1;
+    const cur = () => (!sw ? 0 : (lay === "series" ? 2 : 1) * (rev ? -1 : 1));
+    function battery(g, x, y, dir) {
+      S("rect", { x: x - 44, y: y - 18, width: 88, height: 36, rx: 6, fill: "#2f6fb5", stroke: "#1d4a7c", "stroke-width": 2 }, g);
+      S("rect", { x: dir > 0 ? x + 14 : x - 44, y: y - 18, width: 30, height: 36, fill: "#e0b43c" }, g);
+      S("rect", { x: dir > 0 ? x + 44 : x - 52, y: y - 7, width: 8, height: 14, rx: 2, fill: "#aaa", stroke: "#777" }, g);
+      T(g, x + dir * 30, y + 6, "＋", { size: 17, anchor: "middle", weight: 700, fill: "#5a3d00" });
+      T(g, x - dir * 26, y + 6, "－", { size: 17, anchor: "middle", weight: 700, fill: "#fff" });
+    }
+    const wire = (d, g) => S("path", { d, fill: "none", stroke: "#444", "stroke-width": 5, "stroke-linejoin": "round", "stroke-linecap": "round" }, g || wires);
+    function build() {
+      wires.innerHTML = parts.innerHTML = "";
+      const dir = rev ? -1 : 1;
+      let bl, br; // 電池部分の左右のはし
+      if (lay === "one") { bl = 400; br = 500; battery(parts, 450, By, dir); }
+      else if (lay === "series") { bl = 340; br = 560; battery(parts, 395, By, dir); battery(parts, 505, By, dir); wire(`M439,${By} H461`); }
+      else {
+        bl = 330; br = 570;
+        [By - 40, By + 40].forEach(y => { wire(`M330,${By} V${y} H398 M502,${y} H570 V${By}`); battery(parts, 450, y, dir); });
+        [330, 570].forEach(x => S("circle", { cx: x, cy: By, r: 6, fill: "#444" }, parts));
+      }
+      const swX = Lx, swY = 220;
+      const d = `M${br},${By} H${Rx} V${Ty} H${Lx} V${By} H${bl}`;
+      wire(`M${br},${By} H${Rx} V${Ty} H${Lx} V${swY - 30}`);
+      wire(`M${Lx},${swY + 30} V${By} H${bl}`);
+      // スイッチ
+      S("circle", { cx: swX, cy: swY + 30, r: 6, fill: "#444" }, parts); S("circle", { cx: swX, cy: swY - 30, r: 6, fill: "#444" }, parts);
+      S("line", { x1: swX, y1: swY + 30, x2: sw ? swX : swX - 40, y2: sw ? swY - 30 : swY - 18, stroke: "#C23B33", "stroke-width": 6, "stroke-linecap": "round" }, parts);
+      T(parts, swX - 22, swY + 4, "スイッチ", { size: 14, anchor: "end", weight: 700 });
+      path = S("path", { d, fill: "none", stroke: "none" }, wires); plen = path.getTotalLength();
+      if (lay === "parallel") T(parts, 450, By + 76, "へい列つなぎ", { size: 15, anchor: "middle", weight: 700, fill: "#2E8A57" });
+      else T(parts, 450, By + 50, lay === "series" ? "直列つなぎ" : "電池1こ", { size: 15, anchor: "middle", weight: 700, fill: "#2E8A57" });
+    }
+    function drawDev(I) {
+      dev.innerHTML = "";
+      const cx = 450;
+      const cw = what === "motor" ? 80 : 36; S("rect", { x: cx - cw / 2, y: Ty - 8, width: cw, height: 16, fill: "#f5f7f2" }, dev);
+      if (what === "motor") {
+        S("rect", { x: cx - 40, y: Ty - 24, width: 80, height: 48, rx: 10, fill: "#9aa3ad", stroke: "#5f6770", "stroke-width": 2 }, dev);
+        S("line", { x1: cx, y1: Ty - 24, x2: cx, y2: Ty - 54, stroke: "#5f6770", "stroke-width": 4 }, dev);
+        const pr = S("g", { transform: `translate(${cx},${Ty - 58}) scale(1,0.45) rotate(${rot})` }, dev);
+        S("ellipse", { cx: 0, cy: -34, rx: 10, ry: 32, fill: "#e76f51", opacity: .9 }, pr);
+        S("ellipse", { cx: 0, cy: 34, rx: 10, ry: 32, fill: "#f4a261", opacity: .9 }, pr);
+        S("circle", { cx: cx, cy: Ty - 58, r: 5, fill: "#333" }, dev);
+        T(dev, cx, Ty + 6, "モーター", { size: 13, anchor: "middle", weight: 700, fill: "#fff" });
+      } else {
+        const b = Math.abs(I);
+        if (b) S("circle", { cx, cy: Ty - 44, r: 34 + 18 * b, fill: "#ffe066", opacity: 0.18 + 0.16 * b }, dev);
+        S("rect", { x: cx - 18, y: Ty - 22, width: 36, height: 30, rx: 4, fill: "#b0b0b0", stroke: "#777" }, dev);
+        S("circle", { cx, cy: Ty - 46, r: 26, fill: b ? (b > 1 ? "#fff6a8" : "#fff2c2") : "#eef3f7", stroke: "#8aa", "stroke-width": 2 }, dev);
+        S("path", { d: `M${cx - 8},${Ty - 24} L${cx - 8},${Ty - 46} q4,-8 8,0 q4,-8 8,0 L${cx + 8},${Ty - 24}`, fill: "none", stroke: b ? "#e07b00" : "#777", "stroke-width": 2 }, dev);
+        T(dev, cx, Ty + 30, "豆電球", { size: 13, anchor: "middle", weight: 700 });
+      }
+    }
+    function drawMeter() {
+      meter.innerHTML = "";
+      const x = Rx, y = 220;
+      S("rect", { x: x - 62, y: y - 46, width: 124, height: 92, rx: 10, fill: "#fff", stroke: "#555", "stroke-width": 2 }, meter);
+      for (let i = -3; i <= 3; i++) { const a = (i * 22) * rad; S("line", { x1: x + 46 * Math.sin(a), y1: y + 26 - 46 * Math.cos(a), x2: x + 54 * Math.sin(a), y2: y + 26 - 54 * Math.cos(a), stroke: "#555", "stroke-width": i ? 1.5 : 2.5 }, meter); }
+      const a = needle * rad;
+      S("line", { x1: x, y1: y + 26, x2: x + 50 * Math.sin(a), y2: y + 26 - 50 * Math.cos(a), stroke: "#C23B33", "stroke-width": 3, "stroke-linecap": "round" }, meter);
+      S("circle", { cx: x, cy: y + 26, r: 5, fill: "#333" }, meter);
+      T(meter, x + 72, y + 6, "検流計", { size: 14, weight: 700 });
+    }
+    function drawDots(I) {
+      dots.innerHTML = "";
+      if (!I) return;
+      const N = 26;
+      for (let i = 0; i < N; i++) {
+        let s = ((i / N + phase) % 1 + 1) % 1;
+        const p = path.getPointAtLength(s * plen);
+        S("circle", { cx: p.x, cy: p.y, r: 3.2, fill: "#ffd166", stroke: "#b07d00", "stroke-width": 1 }, dots);
+      }
+    }
+    function drawHud(I) {
+      hud.innerHTML = "";
+      let m;
+      if (!I) m = "スイッチが 切れていて、電流は 流れません";
+      else if (what === "motor") m = `モーターが ${Math.abs(I) > 1 ? "速く" : "ふつうの速さで"} ${I > 0 ? "" : "はんたい向きに "}回ります`;
+      else m = `豆電球が ${Math.abs(I) > 1 ? "明るく" : "ふつうの明るさで"} つきます`;
+      T(hud, 450, 455, m, { size: 18, anchor: "middle", weight: 700, fill: I ? "#2E8A57" : "#6A5A52" });
+      if (I) {
+        const ay = Ty - 18, x1 = I > 0 ? 330 : 230, x2 = I > 0 ? 230 : 330;
+        S("line", { x1, y1: ay, x2, y2: ay, stroke: "#C23B33", "stroke-width": 3, "marker-end": "url(#ah-den)" }, hud);
+        T(hud, 280, ay - 10, "電流の向き", { size: 13, anchor: "middle", fill: "#C23B33", weight: 700 });
+      }
+      if (nums) T(hud, Rx, 292, `電流：電池1こ分の ${Math.abs(I)}倍`, { size: 14, weight: 700, anchor: "middle", stroke: "#f5f7f2", sw: 5 });
+    }
+    arrowHead(svg, "ah-den", "#C23B33");
+    function frame(dt) {
+      const I = cur();
+      phase += dt * I * 0.08;
+      rot += dt * I * 420;
+      needle += ((I * 24) - needle) * Math.min(1, dt * 6);
+      drawDev(I); drawMeter(); drawDots(I); drawHud(I);
+      return true;
+    }
+    const re = () => { build(); frame(0); };
+    ctrl.append(
+      group("つなぎ方", chips([["one", "電池1こ"], ["series", "直列つなぎ"], ["parallel", "へい列つなぎ"]], lay, v => { lay = v; re(); })),
+      group("電池の向き", chips([[false, "ふつう"], [true, "はんたい"]], rev, v => { rev = v; re(); })),
+      group("つなぐもの", chips([["motor", "モーター"], ["bulb", "豆電球"]], what, v => { what = v; re(); })),
+      group("スイッチ", chips([[true, "入れる"], [false, "切る"]], sw, v => { sw = v; re(); })),
+      group("見せる", check("電流の大きさ（数字）", nums, v => { nums = v; })),
+      h("p", { class: "note" }, "黄色の つぶは 電流の流れを わかりやすく したものです。電流は 電池の＋から出て －にもどります。"));
+    re();
+    setTick(frame);
+  }
+};
+
+/* ================= 画面 ================= */
+const ORDER = ["sun", "denchi", "moon", "star", "furiko", "teko", "year"];
+const UNITS = [
+  ["小3", "太陽とかげ（かげのでき方と太陽の光）", "sun", "15分"],
+  ["小4", "電流のはたらき（電気のはたらき）", "denchi", "15分"],
+  ["小4", "月と星（月の形と位置の変化・星の動き）", "moon", "15分"],
+  ["小4", "月と星（星の動き・星のならび）", "star", "15分"],
+  ["小5", "ふりこのきまり（ふりこの運動）", "furiko", "20分"],
+  ["小6", "てこのはたらき（てこの規則性）", "teko", "20分"],
+  ["小6", "月と太陽（月の形の見え方）", "moon", "15分"],
+  ["中3", "天体の動きと地球の自転・公転（日周運動）", "star", "20分"],
+  ["中3", "天体の動きと地球の自転・公転（年周運動・季節と星座）", "year", "20分"],
+  ["中3", "太陽の1日の動き・季節による太陽の高さ", "sun", "15分"],
+  ["中3", "月や金星の動きと見え方（月の満ち欠け）", "moon", "15分"]
+];
+const $ = id => document.getElementById(id);
+let current = null;
+function open(id, push) {
+  if (!SIMS[id]) id = ORDER[0];
+  stopTick();
+  current = id;
+  const s = SIMS[id];
+  document.querySelectorAll("#menu button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+  $("sim-name").textContent = s.name;
+  $("sim-grade").textContent = s.grade;
+  $("sim-lead").textContent = s.lead;
+  $("view").innerHTML = ""; $("ctrl").innerHTML = "";
+  s.build($("view"), $("ctrl"));
+  const th = $("think"); th.innerHTML = "";
+  th.append(h("h3", {}, "考えよう"));
+  s.qs.forEach(([q, a]) => th.append(h("div", { class: "q" }, h("p", {}, q), h("details", {}, h("summary", {}, "答えを見る"), h("p", {}, a)))));
+  shareUpdate();
+  if (push) { try { history.replaceState(null, "", "?sim=" + id); } catch (e) {} }
+  document.title = s.name + "｜理科シミュレーター｜メガネプリント";
+}
+function shareUpdate() {
+  const s = SIMS[current], url = SITE + "?sim=" + current;
+  $("share-name").textContent = s.name;
+  $("share-url").value = url;
+  $("share-text").value = `理科シミュレーター「${s.name}」\nタブレットやパソコンで、動かしてたしかめられます（無料・登録なし）。\n${url}`;
+  try {
+    const q = qrcode(0, "M"); q.addData(url); q.make();
+    $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  } catch (e) { $("qr").textContent = ""; }
+}
+(function init() {
+  const menu = $("menu");
+  ORDER.forEach(id => {
+    const s = SIMS[id];
+    const b = h("button", { type: "button", "data-id": id, "aria-pressed": "false" }, h("span", { class: "masu", "aria-hidden": "true" }, h("span", {}, s.ji)), h("span", {}, s.name, h("small", {}, s.grade)));
+    b.addEventListener("click", () => { open(id, true); });
+    menu.append(h("li", {}, b));
+  });
+  const tb = document.querySelector("#units tbody");
+  UNITS.forEach(([g, u, id, tm]) => {
+    const b = h("button", { type: "button" }, SIMS[id].name);
+    b.addEventListener("click", () => { open(id, true); $("stage").scrollIntoView({ behavior: "smooth" }); });
+    tb.append(h("tr", {}, h("td", {}, g), h("td", {}, u), h("td", {}, b), h("td", {}, tm)));
+  });
+  document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+    const el = $(b.dataset.copy);
+    try { await navigator.clipboard.writeText(el.value); } catch (e) { el.select(); document.execCommand("copy"); }
+    const c = $("copied"); c.hidden = false; setTimeout(() => { c.hidden = true; }, 1800);
+  }));
+  const fb = $("btn-full");
+  if (!document.documentElement.requestFullscreen) fb.remove();
+  else fb.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else $("stage").requestFullscreen().catch(() => {});
+  });
+  document.addEventListener("fullscreenchange", () => { fb.textContent = document.fullscreenElement ? "✕ もとにもどす" : "⛶ 大きく表示"; });
+  // ダブルタップで 拡大しないように
+  let lastTap = 0;
+  document.addEventListener("touchend", e => { const n = Date.now(); if (n - lastTap < 320 && !e.target.closest("input,textarea")) e.preventDefault(); lastTap = n; }, { passive: false });
+  const p = new URLSearchParams(location.search).get("sim");
+  open(p && SIMS[p] ? p : ORDER[0], false);
+})();
+</script>
+<!-- ===== メガネプリント教材庫 共通 ===== -->
+<style>
+.mp-home { position: fixed; left: 8px; bottom: 8px; z-index: 40; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border: 1.5px solid #3A231C; border-radius: 999px; background: rgba(255,255,255,.95); color: #3A231C; font: 700 13px/1.2 "BIZ UDPGothic", system-ui, sans-serif; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.mp-home:hover { background: #FFF3E6; }
+.mp-home:focus-visible, .mv-tab:focus-visible { outline: 3px solid #2B66AE; outline-offset: 2px; }
+.mp-home img { width: 20px; height: 20px; }
+.mp-home.mp-inline { position: static; box-shadow: none; }
+.mv-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; align-items: center; padding: 12px 7px 12px 9px; border: 2px solid #B35F12; border-right: 0; border-radius: 12px 0 0 12px; background: #fff; color: #B35F12; font: 700 15px/1.25 "BIZ UDPGothic", system-ui, sans-serif; cursor: pointer; box-shadow: -2px 3px 12px rgba(0,0,0,0.12); }
+.mv-tab:hover { background: #FFF3E6; }
+.mv-tab span { writing-mode: vertical-rl; letter-spacing: 0.12em; }
+@media (max-width: 760px) { .mv-tab { padding: 7px 3px 7px 4px; font-size: 12px; border-width: 1.5px; border-radius: 9px 0 0 9px; } .mp-home { font-size: 12px; padding: 5px 10px 5px 6px; } }
+.mv-link { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.mv-dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 2px solid #3A231C; border-radius: 16px; background: #fff; color: #3A231C; font-family: "BIZ UDPGothic", system-ui, sans-serif; font-size: 15px; line-height: 1.5; text-align: left; box-shadow: 0 18px 48px rgba(0,0,0,.25); user-select: text; -webkit-user-select: text; }
+.mv-dlg::backdrop { background: rgba(30,20,15,.45); }
+.mv-dlg * { box-sizing: border-box; }
+.mv-in { padding: 20px 22px 22px; }
+.mv-head { display: flex; align-items: flex-start; gap: 12px; }
+.mv-head h2 { margin: 0; font-size: 19px; flex: 1; }
+.mv-x { border: 0; background: transparent; font-size: 24px; line-height: 1; cursor: pointer; color: #6A5A52; padding: 2px 6px; border-radius: 8px; }
+.mv-lead { margin: 4px 0 0; color: #6A5A52; font-size: 13.5px; }
+.mv-q { margin: 16px 0 0; padding: 0; border: 0; min-width: 0; }
+.mv-q legend, .mv-q > label, .mv-q > .mv-lab { display: block; padding: 0; margin: 0 0 7px; font-weight: 700; font-size: 14.5px; }
+.mv-q small { font-weight: 400; color: #6A5A52; font-size: 12.5px; margin-left: .3em; }
+.mv-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.mv-chips button { padding: 6px 14px; border: 2px solid #C8D5DE; border-radius: 999px; background: #fff; color: #3A231C; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.mv-chips button:hover { border-color: #3A231C; }
+.mv-chips button[aria-pressed="true"] { background: #3A231C; border-color: #3A231C; color: #fff; }
+.mv-dlg input[type=text], .mv-dlg textarea { width: 100%; padding: 8px 10px; border: 2px solid #C8D5DE; border-radius: 10px; background: #fff; color: #3A231C; font: inherit; font-size: 15px; }
+.mv-dlg textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+.mv-dlg button:focus-visible, .mv-dlg input:focus-visible, .mv-dlg textarea:focus-visible, .mv-file:focus-within { outline: 3px solid #2B66AE; outline-offset: 2px; }
+.mv-file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mv-file label { padding: 6px 14px; border: 2px dashed #8A7A72; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13.5px; }
+.mv-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mv-file img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #C8D5DE; }
+.mv-file .mv-del { border: 0; background: transparent; color: #A33; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.mv-foot { margin: 18px 0 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mv-send { padding: 10px 26px; border: 0; border-radius: 999px; background: #3A231C; color: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.mv-send:disabled { opacity: .4; cursor: not-allowed; }
+.mv-note { margin: 0; flex: 1; min-width: 180px; color: #6A5A52; font-size: 12.5px; }
+.mv-done { padding: 26px 22px; text-align: center; font-weight: 700; color: #1F5E37; }
+.mv-done button { margin-top: 14px; padding: 8px 20px; border: 2px solid currentColor; border-radius: 999px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.mv-hide { display: none !important; }
+@media print { .mp-home, .mv-tab, .mv-dlg { display: none !important; } }
+</style>
+<button type="button" class="mv-tab" id="mv-tab" aria-label="ご要望(先生の声を おくる)" aria-haspopup="dialog" title="こまったこと・ほしいものを 制作者に 送れます"><span>ご要望</span></button>
+<dialog class="mv-dlg" id="mv-dlg" aria-labelledby="mv-h">
+  <div class="mv-in" id="mv-form-wrap">
+    <div class="mv-head">
+      <h2 id="mv-h">先生の声をおしえてください</h2>
+      <button type="button" class="mv-x" id="mv-x" aria-label="とじる">×</button>
+    </div>
+    <p class="mv-lead">こまったこと・ほしいものなど、制作者にとどきます。</p>
+    <form id="mv-form" novalidate>
+      <fieldset class="mv-q">
+        <legend>どんな声？</legend>
+        <div class="mv-chips" data-name="kind">
+          <button type="button" aria-pressed="false">ここを直してほしい</button>
+          <button type="button" aria-pressed="false">こんな機能がほしい</button>
+          <button type="button" aria-pressed="false">うまく動かない</button>
+          <button type="button" aria-pressed="false">よかった！</button>
+          <button type="button" aria-pressed="false">その他</button>
+        </div>
+      </fieldset>
+      <fieldset class="mv-q">
+        <legend>どんな場面で？<small>えらばなくてもOK</small></legend>
+        <div class="mv-chips" data-name="scene">
+          <button type="button" aria-pressed="false">授業中</button>
+          <button type="button" aria-pressed="false">家庭学習</button>
+          <button type="button" aria-pressed="false">先生の準備</button>
+          <button type="button" aria-pressed="false">まだ使っていない</button>
+        </div>
+      </fieldset>
+      <div class="mv-q">
+        <label for="mv-msg">ひとこと<small>なくてもOK</small></label>
+        <textarea id="mv-msg" maxlength="2000" placeholder="例）こんな問題もほしい／ここがうまく動かない"></textarea>
+      </div>
+      <div class="mv-q">
+        <span class="mv-lab">写真<small>なくてもOK・1まい</small></span>
+        <div class="mv-file">
+          <label for="mv-photo">写真をえらぶ</label>
+          <input type="file" id="mv-photo" accept="image/*">
+          <img id="mv-thumb" class="mv-hide" alt="えらんだ写真">
+          <button type="button" class="mv-del mv-hide" id="mv-del">とりけす</button>
+        </div>
+      </div>
+      <div class="mv-q">
+        <label for="mv-name">お名前<small>ニックネームOK・なくてもOK</small></label>
+        <input type="text" id="mv-name" maxlength="60" autocomplete="off" style="max-width:260px">
+      </div>
+      <div class="mv-foot">
+        <button type="submit" class="mv-send" id="mv-send" disabled>送る</button>
+        <p class="mv-note" id="mv-note">「どんな声？」をえらぶと送れます。児童・生徒の名前や顔は入れないでください。</p>
+      </div>
+    </form>
+  </div>
+  <div class="mv-done mv-hide" id="mv-done" role="status">
+    とどきました。ありがとうございます！<br>
+    <button type="button" id="mv-close">とじる</button>
+  </div>
+</dialog>
+<script>
+(function () {
+  /* 送り先（Googleフォーム「メガネプリント教材庫 先生の声」。ほかの教材サイトと同じ） */
+  const MV = {
+    site: "理科シミュレーター",
+    form: "https://docs.google.com/forms/d/e/1FAIpQLSflt80HD9R5AZDkp1j8vkbLERT4SYyDN1Ook-0SGQc_PZK7SQ/formResponse",
+    photoUrl: "https://script.google.com/macros/s/AKfycbwe6zDOdmWSpfmCZHMXVj5OlbxnXDQPWs_wf87RHIU-QL5w2yS08Sg2ub0sZNRwRv7c/exec",
+    e: { kind: "entry.1186640689", scene: "entry.779837097", msg: "entry.617000005", name: "entry.1561473104",
+         site: "entry.1534297251", photo: "entry.1202070517" }
+  };
+  const dlg = document.getElementById("mv-dlg");
+  const tab = document.getElementById("mv-tab");
+  if (!dlg || typeof dlg.showModal !== "function") { if (tab) tab.remove(); document.querySelectorAll("[data-mv-open]").forEach(b => b.remove()); return; }
+  const $ = id => document.getElementById(id);
+  const form = $("mv-form"), send = $("mv-send"), note = $("mv-note"), NOTE = note.textContent;
+  const pick = { kind: "", scene: "" };
+  let photo = null;
+  function reset() {
+    form.reset();
+    form.querySelectorAll(".mv-chips button").forEach(b => b.setAttribute("aria-pressed", "false"));
+    pick.kind = pick.scene = ""; photo = null;
+    $("mv-thumb").classList.add("mv-hide"); $("mv-del").classList.add("mv-hide");
+    send.disabled = true; send.textContent = "送る"; note.textContent = NOTE;
+    $("mv-form-wrap").classList.remove("mv-hide"); $("mv-done").classList.add("mv-hide");
+  }
+  function open() {
+    if (!$("mv-done").classList.contains("mv-hide")) reset();
+    if (dlg.open) return;
+    dlg.showModal();
+  }
+  window.meganeVoiceOpen = open;
+  if (tab) tab.addEventListener("click", open);
+  document.querySelectorAll("[data-mv-open]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); open(); }));
+  $("mv-x").addEventListener("click", () => dlg.close());
+  $("mv-close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  /* アプリの キー操作や ドラッグに まきこまれないように */
+  ["keydown", "keyup", "pointerdown", "touchstart", "mousedown"].forEach(t => dlg.addEventListener(t, e => e.stopPropagation()));
+  form.querySelectorAll(".mv-chips").forEach(g => g.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", String(on));
+    pick[g.dataset.name] = on ? b.textContent.trim() : "";
+    send.disabled = !pick.kind;
+  }));
+  /* 写真：大きいものは 長い辺 1600px に ちぢめて JPEG に */
+  $("mv-photo").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      const g = cv.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+      g.drawImage(img, 0, 0, cv.width, cv.height);
+      const d = cv.toDataURL("image/jpeg", 0.85);
+      photo = { type: "image/jpeg", data: d.split(",")[1] };
+      $("mv-thumb").src = d; $("mv-thumb").classList.remove("mv-hide"); $("mv-del").classList.remove("mv-hide");
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => { note.textContent = "この写真は読みこめませんでした。べつの写真をえらんでください。"; URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+  $("mv-del").addEventListener("click", () => {
+    photo = null; $("mv-photo").value = "";
+    $("mv-thumb").classList.add("mv-hide"); $("mv-del").classList.add("mv-hide");
+  });
+  async function upload() {
+    if (!photo) return "";
+    try {
+      const r = await fetch(MV.photoUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ type: photo.type, data: photo.data, site: MV.site }) });
+      const j = await r.json();
+      return j.ok ? j.url : "（写真は送れませんでした）";
+    } catch (e) { return "（写真は送れませんでした）"; }
+  }
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!pick.kind || send.disabled) return;
+    send.disabled = true;
+    send.textContent = photo ? "写真を送っています…" : "送っています…";
+    const photoLink = await upload();
+    const body = new URLSearchParams();
+    body.append(MV.e.kind, pick.kind);
+    body.append(MV.e.scene, pick.scene);
+    body.append(MV.e.msg, $("mv-msg").value.trim());
+    body.append(MV.e.name, $("mv-name").value.trim());
+    body.append(MV.e.site, MV.site);
+    body.append(MV.e.photo, photoLink);
+    try {
+      await fetch(MV.form, { method: "POST", mode: "no-cors", body });
+      $("mv-form-wrap").classList.add("mv-hide"); $("mv-done").classList.remove("mv-hide");
+    } catch (err) {
+      note.textContent = "うまく送れませんでした。インターネットにつながっているか たしかめて、もう一度おしてください。";
+      send.disabled = false; send.textContent = "送る";
+    }
+  });
+})();
+</script>
+<!-- 開かれた回数を数える(GoatCounter・クッキーなし。メガネプリント教材庫と同じ) -->
+<script data-goatcounter="https://megane-print.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- ===== /メガネプリント教材庫 共通 ===== -->
+</body>
+</html>
