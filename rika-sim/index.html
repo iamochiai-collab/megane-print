@@ -43,14 +43,16 @@
   .badges li{ padding:.1rem .7rem; border:1.5px solid var(--c); border-radius:999px; background:#fff; color:var(--c); font-weight:700; font-size:.85rem; }
 
   /* えらぶボタン */
-  .menu{ list-style:none; margin:20px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+  .menu{ list-style:none; margin:20px 0 0; padding:0; display:grid; grid-template-columns:repeat(7,1fr); gap:10px; }
+  .menu li{ display:flex; }
   .menu button{
-    width:100%; display:flex; align-items:center; gap:10px; text-align:left; padding:8px 10px;
-    background:var(--card); color:var(--ink); border:1px solid var(--line); border-left:6px solid var(--c); border-radius:10px;
-    font:inherit; font-weight:700; font-size:1rem; line-height:1.3;
+    width:100%; display:flex; flex-direction:column; text-align:left; padding:0; overflow:hidden;
+    background:var(--card); color:var(--ink); border:2px solid var(--line); border-radius:12px;
+    font:inherit; font-weight:700; font-size:.95rem; line-height:1.35;
     transition:transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, background-color .2s;
   }
-  .menu .masu{ width:42px; height:42px; font-size:1.4rem; border-width:1.5px; }
+  .menu img{ display:block; width:100%; height:auto; }
+  .menu button > span{ padding:7px 10px 9px; }
   .menu small{ display:block; font-weight:400; color:var(--sub); font-size:.8rem; }
   .menu button:hover, .menu button:focus-visible{ transform:translateY(-2px); box-shadow:0 8px 18px rgba(58,35,28,.13); background:var(--hover); }
   .menu button[aria-pressed=true]{ background:var(--c); color:#fff; border-color:var(--c); }
@@ -67,6 +69,10 @@
   .sim-body{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start; }
   .view{ min-width:0; }
   .view svg{ display:block; width:100%; height:auto; border-radius:10px; touch-action:none; user-select:none; -webkit-user-select:none; font-family:"BIZ UDPGothic", system-ui, sans-serif; }
+  .cv{ position:relative; border-radius:12px; overflow:hidden; background:#0b1026; box-shadow:0 6px 18px rgba(20,30,50,.18); }
+  .cv canvas{ position:absolute; left:0; top:0; width:100%; height:100%; object-fit:contain; }
+  .cv svg{ position:relative; border-radius:0; }
+  .stage:fullscreen .cv{ background:#fff; box-shadow:none; }
   .ctrl{ display:flex; flex-direction:column; gap:12px; }
   .cg{ background:#F7FBF8; border:1px solid #D5E8DC; border-radius:10px; padding:8px 10px 10px; }
   .cg-t{ font-weight:700; font-size:.92rem; margin-bottom:6px; }
@@ -127,6 +133,7 @@
   .copied{ color:var(--c); font-weight:700; font-size:.88rem; }
   footer{ margin-top:36px; color:var(--sub); font-size:.85rem; text-align:center; }
 
+  @media (max-width:1000px){ .menu{ grid-template-columns:repeat(4,1fr); } }
   @media (max-width:900px){
     .sim-body{ grid-template-columns:1fr; }
     .stage:fullscreen .sim-body{ grid-template-columns:1fr; }
@@ -194,11 +201,12 @@
     </div>
   </section>
 
-  <footer>メガネプリント教材庫 ／ 理科シミュレーター</footer>
+  <footer>メガネプリント教材庫 ／ 理科シミュレーター<br><small>月の表面：Ruslan Kabatsayev・LROC WAC・Stellarium（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>、形と明るさを加工）　地球：NASA Blue Marble　星と天の川：d3-celestial（© 2015 Olaf Frohn、BSD）</small></footer>
 </div>
 
 <script>/* QR Code Generator for JavaScript (c) 2009 Kazuhiko Arase, MIT license, https://github.com/kazuhikoarase/qrcode-generator */
 var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
+<script src="stars.js"></script>
 <script>
 "use strict";
 const rad = Math.PI / 180;
@@ -287,6 +295,92 @@ function fmtClock(t, withMin) {
   return (hh < 12 ? "午前" : "午後") + (hh % 12) + "時" + ms;
 }
 
+/* ---------- 絵の道具 ---------- */
+function layer(view, svg, W, H, k) {
+  k = k || 2;
+  const c = document.createElement("canvas"); c.width = W * k; c.height = H * k; c.setAttribute("aria-hidden", "true");
+  view.append(h("div", { class: "cv" }, c, svg));
+  const x = c.getContext("2d"); x.setTransform(k, 0, 0, k, 0, 0);
+  return x;
+}
+function still(W, H, draw) { // 動かない絵を 1回だけ かいておく
+  const c = document.createElement("canvas"); c.width = W * 2; c.height = H * 2;
+  const x = c.getContext("2d"); x.scale(2, 2); draw(x); return c;
+}
+function grad(svg, id, type, stops, at) {
+  const d = svg.querySelector("defs") || S("defs", {}, svg);
+  const g = S(type === "r" ? "radialGradient" : "linearGradient", Object.assign({ id }, at || {}), d);
+  stops.forEach(([o, c, a]) => S("stop", { offset: o, "stop-color": c, "stop-opacity": a == null ? 1 : a }, g));
+  return `url(#${id})`;
+}
+function blurF(svg, id, sd) {
+  const d = svg.querySelector("defs") || S("defs", {}, svg);
+  S("feGaussianBlur", { stdDeviation: sd }, S("filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }, d));
+  return `url(#${id})`;
+}
+const V3 = { x1: 0, y1: 0, x2: 0, y2: 1 };
+function cg(x, type, a, stops) {
+  const g = type === "r" ? x.createRadialGradient(...a) : x.createLinearGradient(...a);
+  stops.forEach(s => g.addColorStop(s[0], s[1])); return g;
+}
+function rng(s) { return () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648; }
+const IMG = {};
+function img(name, cb) {
+  let o = IMG[name];
+  if (!o) { o = IMG[name] = { el: new Image(), ok: false, cbs: [] }; o.el.onload = () => { o.ok = true; o.cbs.splice(0).forEach(f => f()); }; o.el.src = "img/" + name + ".webp"; }
+  if (o.ok) cb(o.el); else o.cbs.push(() => cb(o.el));
+}
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const css = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a == null ? 1 : a})`;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/* 宇宙の背景 */
+function space(x, X, Y, W, H, seed) {
+  const r = rng(seed);
+  x.fillStyle = cg(x, "r", [X + W / 2, Y + H / 2, 20, X + W / 2, Y + H / 2, Math.max(W, H) * .75], [[0, "#16204a"], [.6, "#0b1130"], [1, "#050818"]]);
+  x.fillRect(X, Y, W, H);
+  for (let i = 0; i < 6; i++) { const a = X + r() * W, b = Y + r() * H, q = 60 + r() * 110; x.fillStyle = cg(x, "r", [a, b, 0, a, b, q], [[0, i % 2 ? "rgba(90,80,190,.13)" : "rgba(40,120,190,.12)"], [1, "rgba(0,0,0,0)"]]); x.fillRect(X, Y, W, H); }
+  for (let i = 0; i < W * H / 900; i++) {
+    const a = X + r() * W, b = Y + r() * H, q = Math.pow(r(), 5) * 1.3 + .35;
+    x.fillStyle = ["#fff", "#cfe0ff", "#ffe9c9"][Math.floor(r() * 3)]; x.globalAlpha = .25 + r() * .6;
+    x.beginPath(); x.arc(a, b, q, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+}
+/* 地平線の 山・木・家（方位で きまるので、どの向きを見ても つながる） */
+const hillA = az => 3.6 + 1.7 * Math.sin(az * .052 + 1) + 1.3 * Math.sin(az * .121 + .4) + .5 * Math.sin(az * .31) + .18 * Math.sin(az * .9);
+const hillB = az => 1.7 + .8 * Math.sin(az * .083 + 2.2) + .5 * Math.sin(az * .19) + .16 * Math.abs(Math.sin(az * 1.9)) + .12 * Math.abs(Math.sin(az * 3.3 + 1));
+const HOUSES = (() => { const r = rng(77), a = []; for (let z = 4; z < 360; z += 7 + r() * 17) a.push({ az: z, w: 1.5 + r() * 1.5, h: .9 + r() * .9, roof: .7 + r() * .4, lit: [r() > .3, r() > .45], c: Math.floor(r() * 3) }); return a; })();
+function land(x, at, f0, f1, box, C) {
+  const poly = (fn, col) => {
+    x.beginPath(); let st = false;
+    for (let a = f0; a <= f1; a += .5) { const q = at(a, fn(a)); if (!q) continue; st ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); st = true; }
+    x.lineTo(box.x + box.w + 900, box.y + box.h + 500); x.lineTo(box.x - 900, box.y + box.h + 500); x.closePath(); x.fillStyle = col; x.fill();
+  };
+  poly(hillA, C.far); poly(hillB, C.mid);
+  const hw = C.hw || 1; HOUSES.forEach((o, i) => hw > 1 && i % 2 ? 0 : [-360, 0, 360].forEach(s => {
+    const a = o.az + s; if (a < f0 || a > f1) return;
+    const P = [[-1, -.6], [-1, o.h], [0, o.h + o.roof], [1, o.h], [1, -.6]].map(q => at(a + q[0] * o.w * hw / 2, q[1])); if (P.some(q => !q)) return;
+    x.beginPath(); P.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fillStyle = C.house[o.c]; x.fill();
+    const rf = [[-1.2, o.h - .05], [0, o.h + o.roof], [1.2, o.h - .05]].map(q => at(a + q[0] * o.w * hw / 2, q[1]));
+    x.beginPath(); rf.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fillStyle = C.roof[o.c]; x.fill();
+    o.lit.forEach((on, i) => { const q = at(a + (i ? .24 : -.24) * o.w * hw, o.h * .5); if (!q) return; const s2 = Math.abs(P[4][0] - P[0][0]) * .1; x.fillStyle = on ? C.win : C.winOff; x.fillRect(q[0] - s2, q[1] - s2, s2 * 2, s2 * 2); });
+  }));
+  poly(a => -.25 + .1 * Math.sin(a * .7), C.near);
+}
+const NIGHT = { far: "#141d3a", mid: "#0f1a26", near: cgFlat("#0d1812"), house: ["#1a2233", "#1d2230", "#17202c"], roof: ["#10151f", "#141826", "#0e141c"], win: "#ffd98a", winOff: "#2a3346" };
+const DAY = { hw: 4.2, far: "#8fb0c4", mid: "#6f9c72", near: "#86b45f", house: ["#f6ecd8", "#eadfd6", "#fff8ea"], roof: ["#b5604a", "#5f7d99", "#8a6b52"], win: "#9fc3da", winOff: "#8fb2c8" };
+function cgFlat(c) { return c; }
+/* 木目 */
+function wood(x, X, Y, W, H, base, dark, seed) {
+  const r = rng(seed || 5); x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip();
+  x.fillStyle = base; x.fillRect(X, Y, W, H); x.strokeStyle = dark;
+  for (let y = Y - 10; y < Y + H + 10; y += 2.6 + r() * 4) { x.globalAlpha = .08 + r() * .16; x.lineWidth = .5 + r() * 1.5; x.beginPath(); const p1 = r() * 6, am = 1 + r() * 3; for (let a = X; a <= X + W + 24; a += 24) { const b = y + am * Math.sin(a * .008 + p1); a === X ? x.moveTo(a, b) : x.lineTo(a, b); } x.stroke(); }
+  x.restore(); x.globalAlpha = 1;
+}
+function wall(x, W, H) { // 理科室の かべ
+  x.fillStyle = cg(x, "r", [W * .4, H * .3, 40, W * .5, H * .5, W * .75], [[0, "#fffdf6"], [.6, "#f1ebdd"], [1, "#d8cfbc"]]); x.fillRect(0, 0, W, H);
+}
+
 /* ---------- アニメーション ---------- */
 let RAF = 0, tickFn = null, lastT = 0;
 function setTick(fn) { tickFn = fn; lastT = 0; if (!RAF) RAF = requestAnimationFrame(loop); }
@@ -324,13 +418,18 @@ function makeProj(o) {
   const f = [Math.cos(ca) * Math.sin(caz), Math.cos(ca) * Math.cos(caz), Math.sin(ca)];
   const r = [Math.cos(caz), -Math.sin(caz), 0];
   const u = [-Math.sin(caz) * Math.sin(ca), -Math.cos(caz) * Math.sin(ca), Math.cos(ca)];
-  return v => {
+  const P = v => {
     const d = v[0] * f[0] + v[1] * f[1] + v[2] * f[2];
     if (d < -0.3) return null;
     const px = (v[0] * r[0] + v[1] * r[1] + v[2] * r[2]) / (1 + d);
     const py = (v[0] * u[0] + v[1] * u[1] + v[2] * u[2]) / (1 + d);
     return [o.cx + o.k * px, o.cy - o.k * py];
   };
+  P.inv = (X, Y) => {
+    const a = (X - o.cx) / o.k, b = (o.cy - Y) / o.k, q = 1 + a * a + b * b, d = 2 / q - 1;
+    return [0, 1, 2].map(i => d * f[i] + 2 * a / q * r[i] + 2 * b / q * u[i]);
+  };
+  return P;
 }
 /* 地方恒星時（時）：月(1〜12)の15日、t は その日の 0時からの時間（翌朝は 24〜） */
 const lstOf = (month, t) => 12 + (((month - 1) * 30.44 + 15) - 80) * 0.06571 + t;
@@ -364,21 +463,63 @@ const CONS = [
   { name: "しし座", key: "regulus", lines: [["regulus", "etaleo"], ["etaleo", "algieba"], ["algieba", "adhafera"], ["adhafera", "rasalas"], ["rasalas", "epsleo"], ["algieba", "zosma"], ["zosma", "denebola"], ["denebola", "chertan"], ["chertan", "regulus"]] },
   { name: "ペガスス座", key: "markab", lines: [["markab", "scheat"], ["scheat", "alpheratz"], ["alpheratz", "algenib"], ["algenib", "markab"]] }
 ];
-/* うすい星（いつも同じならび） */
-const BG = (() => {
-  let s = 20261224; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
-  const a = [];
-  for (let i = 0; i < 300; i++) a.push([rnd() * 24, Math.asin(rnd() * 2 - 1) / rad, 0.5 + rnd() * 0.7, 0.35 + rnd() * 0.45]);
-  return a;
-})();
 const starR = m => Math.max(1.1, 4.2 - 0.85 * m);
 
-/* 空をかく：o = {g, proj, lst, box:{x,y,w,h}, facing, trails:[{lst,label}], lines, names} */
+/* 夜空の絵（本物の星 約2900こ・天の川・夕やけ・地平線） */
+let MILKY = null;
+function milky(cb) {
+  if (MILKY) return cb && cb();
+  img("milky", el => { const c = document.createElement("canvas"); c.width = 720; c.height = 360; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(el, 0, 0); try { MILKY = x.getImageData(0, 0, 720, 360).data; } catch (e) { return; } cb && cb(); });
+}
+const bvCol = b => b < 0 ? [176, 200, 255] : b < .3 ? [214, 226, 255] : b < .7 ? [255, 250, 238] : b < 1.2 ? [255, 226, 178] : [255, 190, 130];
+const mwC = document.createElement("canvas");
+function paintSky(x, o) {
+  const b = o.box, P = o.proj;
+  x.save(); x.beginPath(); x.rect(b.x, b.y, b.w, b.h); x.clip();
+  // 太陽の位置から 夕やけ・朝やけの 明るさ
+  const lam = (((o.month - 1) * 30.44 + 15) - 80) * .9856, sv = eqVec(lam / 15, 23.4 * Math.sin(lam * rad), o.lst);
+  const tw = clamp((Math.asin(sv[2]) / rad + 15) / 17, 0, .75);
+  const hz = P(azAltVec(o.facing, 0))[1];
+  x.fillStyle = cg(x, "l", [0, b.y, 0, hz], [[0, css(mix([4, 8, 28], [28, 48, 104], tw))], [.55, css(mix([10, 18, 52], [62, 88, 150], tw))], [1, css(mix([30, 46, 92], [150, 140, 170], tw))]]);
+  x.fillRect(b.x, b.y, b.w, b.h);
+  if (tw > 0) {
+    const q = P(azAltVec(Math.atan2(sv[0], sv[1]) / rad, 0));
+    if (q) { const R = o.k * 1.15; x.fillStyle = cg(x, "r", [q[0], q[1], 0, q[0], q[1], R], [[0, `rgba(255,170,90,${tw})`], [.35, `rgba(240,120,90,${tw * .5})`], [1, "rgba(240,110,110,0)"]]); x.fillRect(b.x, b.y, b.w, b.h); }
+  }
+  // 天の川
+  if (MILKY) {
+    const st = 6, w = Math.ceil(b.w / st), hh = Math.ceil(b.h / st); mwC.width = w; mwC.height = hh;
+    const mx = mwC.getContext("2d"), id = mx.createImageData(w, hh), D = id.data, sl = Math.sin(LAT), cl = Math.cos(LAT);
+    for (let j = 0, n = 0; j < hh; j++) for (let i = 0; i < w; i++, n += 4) {
+      const v = P.inv(b.x + (i + .5) * st, b.y + (j + .5) * st); if (v[2] < -.02) continue;
+      const de = Math.asin(clamp(v[1] * cl + v[2] * sl, -1, 1)) / rad, ha = Math.atan2(-v[0], v[2] * cl - v[1] * sl) / rad / 15;
+      const ra = (((o.lst - ha) % 24) + 24) % 24;
+      const m = MILKY[(Math.min(359, Math.floor((90 - de) * 2)) * 720 + Math.floor(ra * 30) % 720) * 4] / 255;
+      D[n] = 190 + 40 * m; D[n + 1] = 198; D[n + 2] = 235 - 25 * m; D[n + 3] = m * 118 * (1 - tw) * clamp(v[2] * 5 + .25, 0, 1);
+    }
+    mx.putImageData(id, 0, 0); x.imageSmoothingQuality = "high"; x.drawImage(mwC, b.x, b.y, w * st, hh * st);
+  }
+  // 星
+  const C = window.STARCAT || [], zoom = clamp(o.k / 520, .75, 1);
+  for (let i = 0; i < C.length; i += 4) {
+    const v = eqVec(C[i] / 150, C[i + 1] / 10, o.lst); if (v[2] < 0) continue;
+    const q = P(v); if (!q || q[0] < b.x - 9 || q[0] > b.x + b.w + 9 || q[1] < b.y - 9 || q[1] > b.y + b.h) continue;
+    const m = C[i + 2] / 10, c = bvCol(C[i + 3] / 10), ext = clamp(v[2] * 4 + .3, 0, 1) * (1 - tw * (m > 2.5 ? .85 : .25));
+    const r = Math.max(.55, 3.3 - .62 * m) * zoom;
+    if (m < 2.7) { x.fillStyle = cg(x, "r", [q[0], q[1], 0, q[0], q[1], r * 4.6], [[0, css(c, .55 * ext)], [.3, css(c, .16 * ext)], [1, css(c, 0)]]); x.fillRect(q[0] - r * 5, q[1] - r * 5, r * 10, r * 10); }
+    x.globalAlpha = ext * clamp(1.25 - m * .15, .3, 1); x.fillStyle = m < 2.7 ? css(mix(c, [255, 255, 255], .55)) : css(c);
+    x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.fill(); x.globalAlpha = 1;
+  }
+  const NC = tw > .25 ? Object.assign({}, NIGHT, { far: "#2b3157" }) : NIGHT;
+  land(x, (a, al) => P(azAltVec(a, al)), o.facing - 130, o.facing + 130, b, NC);
+  x.restore();
+}
+/* 星座の線や 名前：o = {g, proj, lst, box:{x,y,w,h}, facing, trails:[{lst,label}], lines, names} */
 function drawSky(o) {
   const g = o.g, b = o.box, P = o.proj;
   g.innerHTML = "";
   const inBox = p => p && p[0] > b.x - 20 && p[0] < b.x + b.w + 20 && p[1] > b.y - 20 && p[1] < b.y + b.h + 20;
-  S("rect", { x: b.x, y: b.y, width: b.w, height: b.h, fill: "#0d1633" }, g);
+  paintSky(o.ctx, o);
   // 高さ 30° 60° の目安
   [30, 60].forEach(alt => {
     let d = "";
@@ -386,12 +527,7 @@ function drawSky(o) {
       const p = P(azAltVec(az, alt)); if (!p) continue;
       d += (d ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1);
     }
-    if (d) S("path", { d, fill: "none", stroke: "#2a3a6e", "stroke-dasharray": "2 6" }, g);
-  });
-  BG.forEach(s => {
-    const v = eqVec(s[0], s[1], o.lst); if (v[2] < 0) return;
-    const p = P(v); if (!inBox(p)) return;
-    S("circle", { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: s[2], fill: "#cfd8ff", opacity: s[3] }, g);
+    if (d) S("path", { d, fill: "none", stroke: "#8ea4e6", "stroke-opacity": .28, "stroke-dasharray": "2 6" }, g);
   });
   const pos = lst => {
     const m = {};
@@ -428,32 +564,19 @@ function drawSky(o) {
   for (const k in m) {
     const p = m[k]; if (!p || !inBox(p)) continue;
     const r = starR(STAR[k][2]);
-    if (r > 3) S("circle", { cx: p[0], cy: p[1], r: r * 2.2, fill: "#fff6d8", opacity: 0.14 }, g);
-    S("circle", { cx: p[0], cy: p[1], r, fill: k === "antares" || k === "betel" ? "#ffc27a" : k === "rigel" || k === "sirius" || k === "vega" ? "#d8e6ff" : "#fffbea" }, g);
     if (o.names && STAR[k][3]) T(g, p[0] + r + 4, p[1] - r - 2, STAR[k][3], { fill: "#ffe7a3", size: 13, stroke: "#0d1633", sw: 3 });
   }
   if (o.lines) CONS.forEach(c => {
     const pts = []; c.lines.forEach(l => l.forEach(k => { if (m[k] && inBox(m[k])) pts.push(m[k]); }));
     if (pts.length < 4) return;
     let x = 0, y = 0; pts.forEach(p => { x += p[0]; y += p[1]; }); x /= pts.length; y /= pts.length;
-    T(g, x, c.tri ? y + 4 : y + 30, c.name, { fill: c.tri ? "#f2c675" : "#b9ccff", size: 14, anchor: "middle", weight: 700, stroke: "#0d1633", sw: 4 });
+    T(g, x, c.tri ? y + 4 : Math.min(b.y + b.h - 48, Math.max(...pts.map(q => q[1])) + 22), c.name, { fill: c.tri ? "#f2c675" : "#b9ccff", size: 14, anchor: "middle", weight: 700, stroke: "#0d1633", sw: 4 });
   });
-  // 地面
-  let d = "", first = null, last = null;
-  for (let az = o.facing - 130; az <= o.facing + 130; az += 2) {
-    const p = P(azAltVec(az, 0)); if (!p) continue;
-    d += (d ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1);
-    if (!first) first = p; last = p;
-  }
-  if (d) {
-    S("path", { d: d + `L${last[0]},${b.y + b.h + 400}L${first[0]},${b.y + b.h + 400}Z`, fill: "#1d2f22" }, g);
-    S("path", { d, fill: "none", stroke: "#5f8a63", "stroke-width": 2 }, g);
-  }
   for (let i = 0; i < 8; i++) {
     let da = ((i * 45 - o.facing + 540) % 360) - 180;
     if (Math.abs(da) > 95) continue;
     const p = P(azAltVec(i * 45, -4)); if (!inBox(p)) continue;
-    T(g, p[0], p[1] + 12, DIRS[i], { fill: i % 2 ? "#b9d6bb" : "#fff", size: i % 2 ? 14 : 18, anchor: "middle", weight: 700 });
+    T(g, p[0], p[1] + 12, DIRS[i], { stroke: "#0d1812", sw: 4, fill: i % 2 ? "#c4d6ea" : "#fff", size: i % 2 ? 14 : 18, anchor: "middle", weight: 700 });
   }
 }
 
@@ -472,52 +595,76 @@ SIMS.moon = {
   ],
   build(view, ctrl) {
     const W = 900, H = 460;
-    const svg = svgRoot(W, H, "月の満ち欠けのシミュレーター"); view.append(svg);
+    const svg = svgRoot(W, H, "月の満ち欠けのシミュレーター"); const ctx = layer(view, svg, W, H);
+    const cx = 235, cy = 250, R = 150;
+    const bg = still(W, H, x => {
+      x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+      x.save(); x.beginPath(); x.rect(0, 0, 505, H); x.clip(); space(x, 0, 0, 505, H, 11);
+      x.fillStyle = cg(x, "r", [600, 250, 60, 600, 250, 330], [[0, "rgba(255,236,170,1)"], [.3, "rgba(255,196,80,.55)"], [.6, "rgba(255,160,60,.16)"], [1, "rgba(255,150,50,0)"]]); x.fillRect(0, 0, 505, H); x.restore();
+      x.save(); x.beginPath(); x.rect(515, 0, 385, H); x.clip(); space(x, 515, 0, 385, H, 23);
+      x.fillStyle = cg(x, "l", [0, 200, 0, H], [[0, "rgba(50,70,140,0)"], [1, "rgba(70,95,165,.55)"]]); x.fillRect(515, 0, 385, H);
+      land(x, (a, al) => [707 + (a - 180) * 6, 352 - al * 6], 140, 220, { x: 515, y: 0, w: 385, h: H }, Object.assign({}, NIGHT, { near: "#0b1420" })); x.restore();
+    });
+    let earthEl = null, tex = null; // tex: 月の表面（明るさ と でこぼこ）
+    const MN = 480, mc = document.createElement("canvas"); mc.width = mc.height = MN; const mctx = mc.getContext("2d");
+    img("earth", el => { earthEl = el; if (svg.isConnected) update(); });
+    img("moon", el => {
+      const c = document.createElement("canvas"); c.width = c.height = MN; const x = c.getContext("2d"); x.drawImage(el, 0, 0, MN, MN);
+      let d; try { d = x.getImageData(0, 0, MN, MN).data; } catch (er) { return; }
+      const L = new Float32Array(MN * MN), A = new Uint8Array(MN * MN); for (let i = 0; i < MN * MN; i++) { L[i] = d[i * 4 + 1] / 255; A[i] = d[i * 4 + 3]; }
+      tex = { d, A, gx: new Float32Array(MN * MN), gy: new Float32Array(MN * MN) };
+      for (let j = 1; j < MN - 1; j++) for (let i = 1; i < MN - 1; i++) { const n = j * MN + i; tex.gx[n] = (L[n + 1] - L[n - 1]) * .9; tex.gy[n] = (L[n - MN] - L[n + MN]) * .9; }
+      if (svg.isConnected) update();
+    });
+    function paintMoon() {
+      const fx = 707, fy = 180, fr = 120, lit = (1 - Math.cos(e * rad)) / 2;
+      ctx.drawImage(bg, 0, 0, W, H);
+      if (earthEl) {
+        ctx.fillStyle = cg(ctx, "r", [cx, cy, 34, cx, cy, 54], [[0, "rgba(120,190,255,.6)"], [1, "rgba(120,190,255,0)"]]); ctx.beginPath(); ctx.arc(cx, cy, 54, 0, 7); ctx.fill();
+        ctx.drawImage(earthEl, cx - 38, cy - 38, 76, 76);
+        ctx.fillStyle = cg(ctx, "l", [cx - 38, 0, cx + 38, 0], [[0, "rgba(2,4,18,.9)"], [.42, "rgba(2,4,18,.8)"], [.56, "rgba(2,4,18,.12)"], [.7, "rgba(2,4,18,0)"]]); ctx.beginPath(); ctx.arc(cx, cy, 38.4, 0, 7); ctx.fill();
+      }
+      ctx.save(); ctx.beginPath(); ctx.rect(515, 0, 385, H); ctx.clip();
+      ctx.fillStyle = cg(ctx, "r", [fx, fy, fr * .8, fx, fy, fr * 1.75], [[0, `rgba(255,244,205,${.05 + lit * .42})`], [1, "rgba(255,240,200,0)"]]); ctx.beginPath(); ctx.arc(fx, fy, fr * 1.75, 0, 7); ctx.fill(); ctx.restore();
+      if (!tex) return;
+      const id = mctx.createImageData(MN, MN), D = id.data, sx = Math.sin(e * rad), sz = -Math.cos(e * rad), es = .05 + .06 * (1 - lit), hN = MN / 2;
+      for (let j = 0, n = 0; j < MN; j++) for (let i = 0; i < MN; i++, n++) {
+        if (!tex.A[n]) continue;
+        const X = (i + .5) / hN - 1, Y = 1 - (j + .5) / hN, Z = Math.sqrt(Math.max(0, 1 - X * X - Y * Y));
+        const flat = X * sx + Z * sz, mu = flat + (tex.gx[n] * -sx) * clamp(1 - flat, 0, 1);
+        let I = mu <= 0 ? 0 : Math.pow(mu, .3); I *= clamp((flat + .06) * 12, 0, 1);
+        const a = n * 4; D[a] = 12 + tex.d[a] * (I * 1.55 + es); D[a + 1] = 16 + tex.d[a + 1] * (I * 1.45 + es * 1.1); D[a + 2] = 34 + tex.d[a + 2] * (I * 1.12 + es * 1.5); D[a + 3] = tex.A[n];
+      }
+      mctx.putImageData(id, 0, 0); ctx.imageSmoothingQuality = "high"; ctx.drawImage(mc, fx - fr, fy - fr, fr * 2, fr * 2);
+    }
     const ah = arrowHead(svg, "ah-moon", "#ffd34d"), ah2 = arrowHead(svg, "ah-moon2", "#9fb3ff");
-    S("rect", { x: 0, y: 0, width: 505, height: H, fill: "#0f1630", rx: 10 }, svg);
-    S("rect", { x: 515, y: 0, width: 385, height: H, fill: "#17214d", rx: 10 }, svg);
     T(svg, 16, 28, "宇宙から見た図（北極の上から見る）", { fill: "#fff", size: 16, weight: 700 });
     T(svg, 532, 28, "地球から見た月（南の空）", { fill: "#fff", size: 16, weight: 700 });
     [80, 165, 335, 420].forEach(y => S("line", { x1: 500, y1: y, x2: 445, y2: y, stroke: "#ffd34d", "stroke-width": 3, "marker-end": ah }, svg));
-    T(svg, 497, 250, "太陽の光", { fill: "#ffd34d", size: 14, anchor: "end", weight: 700 });
-    const cx = 235, cy = 250, R = 150;
-    S("circle", { cx, cy, r: R, fill: "none", stroke: "#5d6ca8", "stroke-dasharray": "4 6" }, svg);
+    T(svg, 494, 256, "太陽の光", { stroke: "#5a3200", sw: 4, fill: "#fff3c4", size: 14, anchor: "end", weight: 700 });
+    S("circle", { cx, cy, r: R, fill: "none", stroke: "#9fb3ff", "stroke-opacity": .6, "stroke-dasharray": "4 6" }, svg);
     // 月の動く向き
     const a1 = 128 * rad, a2 = 158 * rad, rr = R + 20;
     S("path", { d: `M${cx + rr * Math.cos(a1)},${cy - rr * Math.sin(a1)} A${rr},${rr} 0 0 0 ${cx + rr * Math.cos(a2)},${cy - rr * Math.sin(a2)}`, fill: "none", stroke: "#9fb3ff", "stroke-width": 2.5, "marker-end": ah2 }, svg);
     T(svg, 30, 74, "月の動く向き", { fill: "#9fb3ff", size: 13 });
     // 地球
-    S("circle", { cx, cy, r: 34, fill: "#3b82c4" }, svg);
-    S("path", { d: `M${cx + 6},${cy - 20} q14,6 10,22 q-6,10 4,18 M${cx - 18},${cy - 10} q8,12 -2,22`, stroke: "#6cc070", "stroke-width": 7, fill: "none", "stroke-linecap": "round" }, svg);
-    S("path", { d: `M${cx},${cy - 34} A34,34 0 0 0 ${cx},${cy + 34} Z`, fill: "rgba(0,0,10,.6)" }, svg);
-    T(svg, cx, cy + 5, "地球", { fill: "#fff", size: 13, anchor: "middle", weight: 700, stroke: "#123", sw: 3 });
-    T(svg, cx + 42, cy + 5, "正午", { fill: "#cfe0ff", size: 12 });
-    T(svg, cx, cy - 42, "夕方", { fill: "#cfe0ff", size: 12, anchor: "middle" });
-    T(svg, cx - 42, cy + 5, "真夜中", { fill: "#cfe0ff", size: 12, anchor: "end" });
-    T(svg, cx, cy + 52, "明け方", { fill: "#cfe0ff", size: 12, anchor: "middle" });
+    const tm = (x, y, s, a) => T(svg, x, y, s, { fill: "#eaf1ff", size: 13, anchor: a, stroke: "#070c22", sw: 4 });
+    T(svg, cx, cy + 5, "地球", { fill: "#fff", size: 14, anchor: "middle", weight: 700, stroke: "#0a1430", sw: 4 });
+    tm(cx + 45, cy + 5, "正午", "start"); tm(cx, cy - 47, "夕方", "middle"); tm(cx - 45, cy + 5, "真夜中", "end"); tm(cx, cy + 58, "明け方", "middle");
+    const shM = grad(svg, "g-msh", "l", [[0, "#02040f", .9], [.44, "#02040f", .82], [.56, "#02040f", .1], [.7, "#02040f", 0]], { x1: 0, x2: 1, y1: 0, y2: 0 });
     const sight = S("line", { stroke: "#9fb3ff", "stroke-dasharray": "3 5", "stroke-width": 1.5 }, svg);
     const mg = S("g", { style: "cursor:grab" }, svg);
     S("circle", { r: 36, fill: "rgba(255,255,255,.001)" }, mg);
-    const hl = S("circle", { r: 24, fill: "none", stroke: "#fff", "stroke-opacity": .35, "stroke-width": 2 }, mg);
-    S("circle", { r: 17, fill: "#3a4160" }, mg);
-    S("path", { d: "M0,-17 A17,17 0 0 1 0,17 Z", fill: "#ffe27a" }, mg);
-    T(mg, 0, -28, "月", { fill: "#fff", size: 14, anchor: "middle", weight: 700, stroke: "#0f1630", sw: 3 });
-    const face = S("g", {}, svg);
-    const nameT = T(svg, 707, 355, "", { fill: "#fff", size: 24, anchor: "middle", weight: 700 });
-    const i1 = T(svg, 532, 388, "", { fill: "#dfe6ff", size: 15 });
-    const i2 = T(svg, 532, 413, "", { fill: "#dfe6ff", size: 15 });
-    const i3 = T(svg, 532, 438, "", { fill: "#dfe6ff", size: 15 });
+    S("circle", { r: 28, fill: "none", stroke: "#fff", "stroke-opacity": .4, "stroke-width": 2 }, mg);
+    S("image", { href: "img/moon.webp", x: -21, y: -21, width: 42, height: 42, style: "filter:brightness(1.5) sepia(.25)" }, mg);
+    S("circle", { r: 21.3, fill: shM }, mg);
+    T(mg, 0, -33, "月", { fill: "#fff", size: 14, anchor: "middle", weight: 700, stroke: "#0f1630", sw: 3 });
+    const nameT = T(svg, 707, 345, "", { stroke: "#0b1420", sw: 5, fill: "#fff", size: 25, anchor: "middle", weight: 700 });
+    const i1 = T(svg, 532, 388, "", { stroke: "#0b1420", sw: 4, fill: "#eef3ff", size: 16 });
+    const i2 = T(svg, 532, 413, "", { stroke: "#0b1420", sw: 4, fill: "#eef3ff", size: 16 });
+    const i3 = T(svg, 532, 438, "", { stroke: "#0b1420", sw: 4, fill: "#eef3ff", size: 16 });
     let e = 90, hide = false, playing = false;
 
-    function moonFace(g, x, y, r, ed) {
-      S("circle", { cx: x, cy: y, r, fill: "#2b3150" }, g);
-      const ee0 = ((ed % 360) + 360) % 360, wax = ee0 <= 180, ee = wax ? ee0 : 360 - ee0;
-      if (ee > 1) {
-        const k = Math.cos(ee * rad), rx = Math.abs(k) * r;
-        S("path", { d: `M0,${-r} A${r},${r} 0 0 1 0,${r} A${rx},${r} 0 0 ${k > 0 ? 0 : 1} 0,${-r} Z`, fill: "#ffe27a", transform: `translate(${x},${y}) scale(${wax ? 1 : -1},1)` }, g);
-      }
-      S("circle", { cx: x, cy: y, r, fill: "none", stroke: "#4a5582", "stroke-width": 1.5 }, g);
-    }
     function nameOf(x) {
       if (x < 12 || x > 348) return "新月";
       if (x < 70) return "三日月";
@@ -531,9 +678,9 @@ SIMS.moon = {
     function update() {
       const a = e * rad, mx = cx + R * Math.cos(a), my = cy - R * Math.sin(a);
       mg.setAttribute("transform", `translate(${mx.toFixed(1)},${my.toFixed(1)})`);
-      sight.setAttribute("x1", cx + 36 * Math.cos(a)); sight.setAttribute("y1", cy - 36 * Math.sin(a));
-      sight.setAttribute("x2", mx - 20 * Math.cos(a)); sight.setAttribute("y2", my + 20 * Math.sin(a));
-      face.innerHTML = ""; moonFace(face, 707, 185, 115, e);
+      sight.setAttribute("x1", cx + 41 * Math.cos(a)); sight.setAttribute("y1", cy - 41 * Math.sin(a));
+      sight.setAttribute("x2", mx - 28 * Math.cos(a)); sight.setAttribute("y2", my + 28 * Math.sin(a));
+      paintMoon();
       if (hide) { nameT.textContent = "？"; i1.textContent = i2.textContent = i3.textContent = ""; }
       else {
         nameT.textContent = nameOf(e);
@@ -593,31 +740,59 @@ SIMS.sun = {
   ],
   build(view, ctrl) {
     const W = 900, H = 460;
-    const svg = svgRoot(W, H, "太陽とかげのシミュレーター"); view.append(svg);
-    S("rect", { x: 0, y: 0, width: 455, height: H, fill: "#f3efe2", rx: 10 }, svg);
-    T(svg, 14, 26, "上から見た図", { size: 16, weight: 700 });
+    const svg = svgRoot(W, H, "太陽とかげのシミュレーター"); const ctx = layer(view, svg, W, H);
+    const cloud = still(W, 300, x => { const r = rng(9); [[560, 80, 1], [800, 60, .8], [690, 130, .7], [880, 150, 1]].forEach(([a, b, s]) => { for (let i = 0; i < 16; i++) { const u = a + (r() - .5) * 110 * s, v = b + (r() - .5) * 18 * s, q = (12 + r() * 20) * s; x.fillStyle = cg(x, "r", [u, v, 0, u, v, q], [[0, "rgba(255,255,255,.55)"], [1, "rgba(255,255,255,0)"]]); x.beginPath(); x.arc(u, v, q, 0, 7); x.fill(); } }); });
+    const topBg = still(455, H, x => {
+      const r = rng(4); x.fillStyle = cg(x, "r", [200, 180, 30, 228, 250, 330], [[0, "#e9d9b4"], [1, "#cdb684"]]); x.fillRect(0, 0, 455, H);
+      for (let i = 0; i < 9000; i++) { x.fillStyle = r() > .5 ? "rgba(120,90,40,.14)" : "rgba(255,250,230,.2)"; x.fillRect(r() * 455, r() * H, 1 + r(), 1 + r()); }
+      x.strokeStyle = "rgba(255,255,255,.85)"; x.lineWidth = 5; x.beginPath(); x.arc(228, 250, 175, 0, 7); x.stroke();
+      x.lineWidth = 3; for (let i = 0; i < 4; i++) { const a = i * 45 * rad; x.globalAlpha = i % 2 ? .35 : .8; x.beginPath(); x.moveTo(228 - 172 * Math.sin(a), 250 + 172 * Math.cos(a)); x.lineTo(228 + 172 * Math.sin(a), 250 - 172 * Math.cos(a)); x.stroke(); } x.globalAlpha = 1;
+    });
+    const shBlur = blurF(svg, "f-sh", 1.6); Object.entries({ filterUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H }).forEach(([k, v]) => svg.querySelector("#f-sh").setAttribute(k, v)); const poleG = grad(svg, "g-pole", "r", [[0, "#f3cf93"], [.6, "#b97a3c"], [1, "#6d421b"]], { cx: .38, cy: .35 });
+    const sunG = grad(svg, "g-sun", "r", [[0, "#fffef0"], [.5, "#ffe27a"], [1, "#ffab1f"]]), haloG = grad(svg, "g-halo", "r", [[0, "#fff3b8", .95], [.3, "#ffd970", .45], [1, "#ffc040", 0]]);
+    T(svg, 14, 26, "上から見た図", { size: 16, weight: 700, stroke: "#fff8e6", sw: 4 });
     const cx = 228, cy = 250, R = 175, SC = 44;
-    S("circle", { cx, cy, r: R, fill: "#e1ecd3", stroke: "#b5c7a0" }, svg);
-    for (let i = 0; i < 8; i++) { const a = i * 45 * rad; S("line", { x1: cx + 20 * Math.sin(a), y1: cy - 20 * Math.cos(a), x2: cx + R * Math.sin(a), y2: cy - R * Math.cos(a), stroke: "#c8d6b6", "stroke-dasharray": i % 2 ? "2 6" : "" }, svg); }
-    [["北", 0], ["東", 90], ["南", 180], ["西", 270]].forEach(([l, a]) => T(svg, cx + (R + 14) * Math.sin(a * rad), cy - (R + 14) * Math.cos(a * rad) + 7, l, { size: 20, anchor: "middle", weight: 700, fill: l === "北" ? "#C23B33" : "#3A231C" }));
+    [["北", 0], ["東", 90], ["南", 180], ["西", 270]].forEach(([l, a]) => T(svg, cx + (R + 14) * Math.sin(a * rad), cy - (R + 14) * Math.cos(a * rad) + 7, l, { size: 20, anchor: "middle", weight: 700, stroke: "#fff8e6", sw: 5, fill: l === "北" ? "#C23B33" : "#3A231C" }));
     const marksG = S("g", {}, svg), autoG = S("g", {}, svg);
-    const shadow = S("line", { x1: cx, y1: cy, stroke: "#55524c", "stroke-width": 9, "stroke-linecap": "round", opacity: .75 }, svg);
-    S("circle", { cx, cy, r: 7, fill: "#8a5a2b", stroke: "#5b3a1a", "stroke-width": 2 }, svg);
+    const shadow = S("line", { x1: cx, y1: cy, stroke: "#3b2f20", "stroke-width": 10, "stroke-linecap": "round", opacity: .6, filter: shBlur }, svg);
+    S("circle", { cx, cy, r: 9, fill: poleG, stroke: "#5b3a1a", "stroke-width": 1 }, svg);
     const sunTop = S("g", {}, svg);
-    S("circle", { r: 15, fill: "#ffb703", stroke: "#e07b00", "stroke-width": 2 }, sunTop);
-    T(sunTop, 0, 5, "太陽", { size: 10, anchor: "middle", weight: 700, fill: "#6b3c00" });
-    const topMsg = T(svg, 441, 26, "", { size: 15, anchor: "end", weight: 700, fill: "#5b5242" });
+    S("circle", { r: 40, fill: haloG }, sunTop); S("circle", { r: 15, fill: sunG }, sunTop);
+    T(sunTop, 0, 32, "太陽", { size: 13, anchor: "middle", weight: 700, fill: "#6b3c00", stroke: "#fff3c4", sw: 4 });
+    const topMsg = T(svg, 441, 26, "", { size: 16, anchor: "end", weight: 700, fill: "#5b3a1a", stroke: "#fff8e6", sw: 4 });
     // 空
-    const X0 = 465, Wp = 435, hy = 380, hx = X0 + Wp / 2;
-    S("rect", { x: X0, y: 0, width: Wp, height: H, fill: "#cfe8ff", rx: 10 }, svg);
-    S("rect", { x: X0, y: hy, width: Wp, height: H - hy, fill: "#b7d39a" }, svg);
-    S("line", { x1: X0, y1: hy, x2: X0 + Wp, y2: hy, stroke: "#6f8f55", "stroke-width": 2 }, svg);
-    T(svg, X0 + 14, 26, "南を向いて見た空", { size: 16, weight: 700 });
-    const ax = az => hx + (az - 180) / 125 * (Wp / 2 - 14), ay = alt => hy - alt / 90 * 330;
-    [["東", 90], ["南東", 135], ["南", 180], ["南西", 225], ["西", 270]].forEach(([l, a]) => T(svg, ax(a), hy + 26, l, { size: l.length > 1 ? 13 : 18, anchor: "middle", weight: 700 }));
+    const X0 = 465, Wp = 435, hy = 300, hx = X0 + Wp / 2;
+    T(svg, X0 + 14, 26, "南を向いて見た けしき", { size: 16, weight: 700, stroke: "#fff", sw: 4 });
+    const ax = az => hx + (az - 180) / 125 * (Wp / 2 - 14), ay = alt => hy - alt / 90 * 285;
+    [["東", 90], ["南東", 135], ["南", 180], ["南西", 225], ["西", 270]].forEach(([l, a]) => T(svg, ax(a), hy + 22, l, { size: l.length > 1 ? 13 : 19, anchor: "middle", weight: 700, stroke: "#fff", sw: 4 }));
     const pathG = S("g", {}, svg);
-    const sunSky = S("circle", { r: 16, fill: "#ffb703", stroke: "#e07b00", "stroke-width": 2 }, svg);
-    const altT = T(svg, X0 + 14, 52, "", { size: 14, fill: "#2b4a6b" });
+    const sunSky = S("g", {}, svg); S("circle", { r: 58, fill: haloG }, sunSky); S("circle", { r: 16, fill: sunG }, sunSky);
+    const clipR = S("clipPath", { id: "clip-sun" }, svg.querySelector("defs")); S("rect", { x: X0, y: hy, width: Wp, height: H - hy }, clipR);
+    const gsh = S("polygon", { fill: "#3b2f20", opacity: .55, filter: shBlur }, S("g", { "clip-path": "url(#clip-sun)" }, svg));
+    // 手前に立てた ぼう(1m)。北に立って 南を見ている(手前が北)
+    const pf = 265, pd = 5, gp = (east, north) => { const z = Math.max(.6, pd - north); return [hx - pf * east / z, hy + pf * 1.75 / z]; };
+    const [bx, by] = gp(0, 0), stick = S("g", {}, svg), pg = grad(svg, "g-stk", "l", [[0, "#8a5426"], [.4, "#eec184"], [1, "#7a4719"]], { x1: 0, x2: 1, y1: 0, y2: 0 });
+    S("ellipse", { cx: bx, cy: by, rx: 13, ry: 4.5, fill: "#7b5a35" }, stick); S("rect", { x: bx - 4, y: by - 54, width: 8, height: 55, rx: 2, fill: pg }, stick); S("ellipse", { cx: bx, cy: by - 54, rx: 4, ry: 1.6, fill: "#f7dcae" }, stick);
+    T(svg, bx + 14, by - 34, "ぼう(1m)", { size: 13, weight: 700, stroke: "#fff", sw: 4 }); T(svg, X0 + Wp - 10, H - 10, "手前が 北", { size: 12, anchor: "end", stroke: "#fff", sw: 3 });
+    const lines = still(W, H, x => { // 運動場
+      x.save(); x.beginPath(); x.rect(X0, hy, Wp, H - hy); x.clip(); x.fillStyle = cg(x, "l", [0, hy, 0, H], [[0, "#cdb98a"], [.3, "#d9c496"], [1, "#e6d3a8"]]); x.fillRect(X0, hy + 6, Wp, H);
+      const r = rng(6); for (let i = 0; i < 3500; i++) { const v = r(); x.fillStyle = r() > .5 ? "rgba(120,90,40,.16)" : "rgba(255,250,230,.25)"; x.fillRect(X0 + r() * Wp, hy + 7 + v * v * 155, .6 + v * 1.6, .5 + v); }
+      x.strokeStyle = "rgba(255,255,255,.8)"; [[[-9, -9], [9, -9]], [[-2.2, -9], [-2.2, 4]], [[2.2, -9], [2.2, 4]]].forEach(l => { const a = gp(...l[0]), b = gp(...l[1]); x.lineWidth = 2.2; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); }); x.restore();
+    });
+    function paint(s) {
+      const d = clamp((s.alt + 4) / 26, 0, 1), dusk = clamp(1 - Math.abs(s.alt - 2) / 16, 0, 1);
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.drawImage(topBg, 0, 0, 455, H);
+      if (s.alt < 8) { ctx.fillStyle = css([18, 24, 60], .5 * (1 - clamp(s.alt / 8, 0, 1))); ctx.fillRect(0, 0, 455, H); }
+      ctx.save(); ctx.beginPath(); ctx.rect(X0, 0, Wp, H); ctx.clip();
+      ctx.fillStyle = cg(ctx, "l", [0, 0, 0, hy], [[0, css(mix([30, 44, 96], [58, 142, 222], d))], [.6, css(mix([92, 98, 150], [140, 200, 243], d))], [1, css(mix([214, 150, 130], [226, 243, 253], d))]]); ctx.fillRect(X0, 0, Wp, hy + 10);
+      if (dusk) { const a = ax(clamp(s.az, 60, 300)); ctx.fillStyle = cg(ctx, "r", [a, hy, 0, a, hy, 300], [[0, `rgba(255,150,60,${.8 * dusk})`], [.5, `rgba(255,130,90,${.3 * dusk})`], [1, "rgba(255,130,90,0)"]]); ctx.fillRect(X0, 0, Wp, hy + 10); }
+      ctx.globalAlpha = .35 + .65 * d; ctx.drawImage(cloud, 0, 0, W, 300); ctx.globalAlpha = 1;
+      land(ctx, (a, al) => [ax(a), hy + 4 - al * 5.5], 40, 320, { x: X0, y: 0, w: Wp, h: H }, DAY);
+      ctx.drawImage(lines, 0, 0, W, H);
+      if (d < 1) { ctx.globalCompositeOperation = "multiply"; const dm = css(mix([110, 100, 140], [255, 255, 255], d)); ctx.fillStyle = cg(ctx, "l", [0, hy - 48, 0, hy], [[0, "#fff"], [1, dm]]); ctx.fillRect(X0, hy - 48, Wp, H); ctx.globalCompositeOperation = "source-over"; }
+      ctx.restore();
+    }
+    const altT = T(svg, X0 + 12, H - 12, "", { size: 15, weight: 700, fill: "#1f3d5e", stroke: "#fff", sw: 4 });
     let t = 9, season = 0, marks = [], auto = false, nums = false, playing = false;
     const DEC = { 0: 0, 1: 23.4, 2: -23.4 };
     function sunPos(tt) {
@@ -630,25 +805,27 @@ SIMS.sun = {
       pathG.innerHTML = "";
       let d = "";
       for (let x = 3; x <= 21; x += 0.1) { const s = sunPos(x); if (s.alt < 0) continue; d += (d ? "L" : "M") + ax(s.az).toFixed(1) + "," + ay(s.alt).toFixed(1); }
-      S("path", { d, fill: "none", stroke: "#e39b1b", "stroke-width": 2, "stroke-dasharray": "5 5" }, pathG);
-      [6, 9, 12, 15, 18].forEach(x => { const s = sunPos(x); if (s.alt < 1) return; S("circle", { cx: ax(s.az), cy: ay(s.alt), r: 3, fill: "#e39b1b" }, pathG); T(pathG, ax(s.az), ay(s.alt) - 10, x + "時", { size: 12, anchor: "middle", fill: "#8a5a00" }); });
+      S("path", { d, fill: "none", stroke: "#fff", "stroke-width": 2.5, "stroke-dasharray": "5 5" }, pathG);
+      [6, 9, 12, 15, 18].forEach(x => { const s = sunPos(x); if (s.alt < 1) return; S("circle", { cx: ax(s.az), cy: ay(s.alt), r: 4, fill: "#fff", stroke: "#e08a00", "stroke-width": 1.5 }, pathG); T(pathG, ax(s.az), ay(s.alt) - 10, x + "時", { size: 13, weight: 700, anchor: "middle", fill: "#8a4a00", stroke: "#fff", sw: 4 }); });
       autoG.innerHTML = "";
-      if (auto) for (let x = 5; x <= 19; x++) { const s = sunPos(x); if (s.alt < 4) continue; const p = tip(s); S("circle", { cx: p[0], cy: p[1], r: 4, fill: "#7a6f5c" }, autoG); T(autoG, p[0] + 6, p[1] - 6, x + "時", { size: 12, fill: "#5b5242" }); }
+      if (auto) for (let x = 5; x <= 19; x++) { const s = sunPos(x); if (s.alt < 4) continue; const p = tip(s); S("circle", { cx: p[0], cy: p[1], r: 4, fill: "#7a6f5c" }, autoG); T(autoG, p[0] + 6, p[1] - 6, x + "時", { size: 12, weight: 700, fill: "#4b3a22", stroke: "#f3e6c6", sw: 3 }); }
     }
     function update() {
-      const s = sunPos(t);
-      tv.textContent = fmtClock(t, true);
+      const s = sunPos(t); paint(s);
+      tv.textContent = fmtClock(t, true); gsh.setAttribute("opacity", s.alt > 0 ? .55 : 0);
       sl.value = t;
       if (s.alt <= 0) {
         shadow.setAttribute("opacity", 0); sunTop.setAttribute("opacity", 0); sunSky.setAttribute("opacity", 0);
         topMsg.textContent = "太陽が出ていないので、かげはできません"; altT.textContent = "";
         return;
       }
-      shadow.setAttribute("opacity", .75); sunTop.setAttribute("opacity", 1); sunSky.setAttribute("opacity", 1);
+      shadow.setAttribute("opacity", .6); sunTop.setAttribute("opacity", 1); sunSky.setAttribute("opacity", 1);
       const p = tip(s);
       shadow.setAttribute("x2", p[0]); shadow.setAttribute("y2", p[1]);
-      sunTop.setAttribute("transform", `translate(${cx + (R - 4) * Math.sin(s.az * rad)},${cy - (R - 4) * Math.cos(s.az * rad)})`);
-      sunSky.setAttribute("cx", ax(s.az)); sunSky.setAttribute("cy", ay(s.alt));
+      sunTop.setAttribute("transform", `translate(${cx + (R - 32) * Math.sin(s.az * rad)},${cy - (R - 32) * Math.cos(s.az * rad)})`);
+      sunSky.setAttribute("transform", `translate(${ax(s.az)},${ay(s.alt)})`);
+      const hr = Math.hypot(s.v[0], s.v[1]), LL = Math.min(p[2], 12), ue = -s.v[0] / hr, un = -s.v[1] / hr, ln = un > 0 ? Math.min(LL, 4.2 / un) : LL, wd = .07;
+      gsh.setAttribute("points", [gp(-un * wd, ue * wd), gp(ue * ln - un * wd, un * ln + ue * wd), gp(ue * ln + un * wd, un * ln - ue * wd), gp(un * wd, -ue * wd)].map(q => q.map(v => v.toFixed(1)).join()).join(" "));
       const dir = DIRS[Math.round(((s.az + 180) % 360) / 45) % 8];
       topMsg.textContent = `かげの向き：${dir}`;
       altT.textContent = nums ? `太陽の高さ ${Math.round(s.alt)}°　ぼう1mのかげ ${p[2] > 20 ? "とても長い" : p[2].toFixed(1) + "m"}` : "";
@@ -657,7 +834,7 @@ SIMS.sun = {
       const s = sunPos(t); if (s.alt <= 0) return;
       const p = tip(s);
       S("circle", { cx: p[0], cy: p[1], r: 5, fill: "#C23B33" }, marksG);
-      T(marksG, p[0] + 7, p[1] + 14, fmtClock(t, true), { size: 12, fill: "#C23B33", weight: 700, stroke: "#e1ecd3", sw: 3 });
+      T(marksG, p[0] + 7, p[1] + 14, fmtClock(t, true), { size: 12, fill: "#C23B33", weight: 700, stroke: "#fff8e6", sw: 4 });
     }
     const tv = h("span", { class: "cg-v" });
     const sl = slider(5, 19, 0.25, t, v => { stop(); t = v; update(); }, "時こく");
@@ -685,7 +862,7 @@ SIMS.star = {
   ],
   build(view, ctrl) {
     const W = 900, H = 480;
-    const svg = svgRoot(W, H, "星の1日の動きのシミュレーター"); view.append(svg);
+    const svg = svgRoot(W, H, "星の1日の動きのシミュレーター"); const ctx = layer(view, svg, W, H);
     const cp = S("clipPath", { id: "clip-star" }, S("defs", {}, svg)); S("rect", { x: 0, y: 0, width: W, height: H, rx: 10 }, cp);
     const g = S("g", { "clip-path": "url(#clip-star)" }, svg);
     const top = S("g", {}, svg);
@@ -695,7 +872,7 @@ SIMS.star = {
       const proj = makeProj({ caz: facing, calt, cx: W / 2, cy: 432 - 520 * Math.tan(calt / 2 * rad), k: 520 });
       const trails = [];
       if (trail) for (let x = 18; x < t - 0.01; x++) trails.push({ lst: lstOf(month, x), label: fmtClock(x).replace("真夜中（午前0時）", "午前0時") });
-      drawSky({ g, proj, lst: lstOf(month, t), box: { x: 0, y: 0, w: W, h: H }, facing, trails, lines, names });
+      drawSky({ g, ctx, k: 520, month, proj, lst: lstOf(month, t), box: { x: 0, y: 0, w: W, h: H }, facing, trails, lines, names });
       top.innerHTML = "";
       T(top, 16, 30, `${month}月15日　${fmtClock(t, true)}`, { fill: "#fff", size: 18, weight: 700, stroke: "#0d1633", sw: 4 });
       T(top, W - 16, 30, `${DIRS[facing / 45]}の空`, { fill: "#fff", size: 18, weight: 700, anchor: "end", stroke: "#0d1633", sw: 4 });
@@ -711,8 +888,8 @@ SIMS.star = {
       gt,
       group("月（きせつ）", chips([[1, "1月"], [4, "4月"], [8, "8月"], [10, "10月"]], month, v => { month = v; update(); })),
       group("見せる", check("1時間ごとの位置を のこす", trail, v => { trail = v; update(); }), check("星座の線と名前", lines, v => { lines = v; update(); }), check("星の名前", names, v => { names = v; update(); })),
-      h("p", { class: "note" }, "近畿地方（北緯35度）で見た空です。点線は 高さ30°・60° の目安です。"));
-    update();
+      h("p", { class: "note" }, "近畿地方（北緯35度）で見た空です。点線は 高さ30°・60° の目安です。星は 本物の位置と明るさ・色で かいています。月や惑星は 出てきません。夕方や朝の空は、星が見えるように 本当より暗くしています。"));
+    update(); milky(() => { if (svg.isConnected) update(); });
   }
 };
 
@@ -727,22 +904,23 @@ SIMS.year = {
   ],
   build(view, ctrl) {
     const W = 900, H = 480;
-    const svg = svgRoot(W, H, "季節と星座のシミュレーター"); view.append(svg);
+    const svg = svgRoot(W, H, "季節と星座のシミュレーター"); const ctx = layer(view, svg, W, H);
+    const bg = still(380, H, x => { space(x, 0, 0, 380, H, 31); x.fillStyle = cg(x, "r", [162, 258, 10, 162, 258, 125], [[0, "rgba(255,214,120,.95)"], [.16, "rgba(255,180,70,.5)"], [.45, "rgba(255,150,60,.13)"], [1, "rgba(255,150,60,0)"]]); x.fillRect(0, 0, 380, H); });
+    const sunG = grad(svg, "g-ysun", "r", [[0, "#fffbe0"], [.55, "#ffd85a"], [1, "#ff9d1e"]]), shE = grad(svg, "g-ysh", "l", [[0, "#02040f", 0], [.45, "#02040f", .15], [.6, "#02040f", .82], [1, "#02040f", .9]], { x1: 0, x2: 1, y1: 0, y2: 0 });
     const defs = S("defs", {}, svg);
     const cp = S("clipPath", { id: "clip-year" }, defs); S("rect", { x: 390, y: 0, width: 510, height: H, rx: 10 }, cp);
     const ah = arrowHead(svg, "ah-year", "#ffd34d");
-    S("rect", { x: 0, y: 0, width: 380, height: H, fill: "#0f1630", rx: 10 }, svg);
     T(svg, 14, 28, "宇宙から見た図（公転）", { fill: "#fff", size: 16, weight: 700 });
     const orb = S("g", {}, svg);
     const sky = S("g", { "clip-path": "url(#clip-year)" }, svg);
     const top = S("g", {}, svg);
     let month = 1, time = 20, facing = 180, recs = [], playing = false;
-    const ocx = 190, ocy = 262, OR = 112;
+    const ocx = 162, ocy = 258, OR = 100;
     const CL = [["オリオン座（冬）", 85], ["しし座（春）", 150], ["さそり座（夏）", 248], ["ペガスス座（秋）", 352]];
     function drawOrbit() {
       orb.innerHTML = "";
       S("circle", { cx: ocx, cy: ocy, r: OR, fill: "none", stroke: "#5d6ca8", "stroke-dasharray": "4 6" }, orb);
-      S("circle", { cx: ocx, cy: ocy, r: 22, fill: "#ffb703" }, orb);
+      S("circle", { cx: ocx, cy: ocy, r: 24, fill: sunG }, orb);
       T(orb, ocx, ocy + 5, "太陽", { size: 13, anchor: "middle", weight: 700, fill: "#6b3c00" });
       for (let m = 1; m <= 12; m++) {
         const a = earthAng(m) * rad;
@@ -757,19 +935,27 @@ SIMS.year = {
         const b = ang * rad, x = ocx + 165 * Math.cos(b), y = ocy - 165 * Math.sin(b);
         let diff = Math.abs(((ang - look) % 360 + 540) % 360 - 180);
         const on = diff < 35;
-        T(orb, Math.max(60, Math.min(320, x)), Math.max(50, Math.min(470, y)), "★ " + n, { size: 14, anchor: "middle", weight: on ? 700 : 400, fill: on ? "#ffe27a" : "#9fb3ff", stroke: "#0f1630", sw: 3 });
+        const tx = ang > 340 ? 320 : clamp(x, 60, 314), ty = ang > 180 && ang < 300 ? 402 : clamp(y, 100, 470);
+        T(orb, tx, ty, n, { size: 14, anchor: "middle", weight: on ? 700 : 400, fill: on ? "#ffe27a" : "#b5c3ff", stroke: "#0b1130", sw: 3 });
+        const con = CONS.find(c => n.startsWith(c.name)), ks = [...new Set(con.lines.flat())], pt = {};
+        const ra0 = STAR[ks[0]][0], X = k => { let q = STAR[k][0] - ra0; q = q > 12 ? q - 24 : q < -12 ? q + 24 : q; return -q * 15 * Math.cos(STAR[k][1] * rad); }, Y = k => -STAR[k][1];
+        const xs = ks.map(X), ys = ks.map(Y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), s = Math.min(72 / (x1 - x0), 38 / (y1 - y0)), oy = ty === 402 ? ty + 28 : ty - 36;
+        ks.forEach(k => { pt[k] = [tx + (X(k) - (x0 + x1) / 2) * s, oy + (Y(k) - (y0 + y1) / 2) * s]; });
+        con.lines.forEach(([a1, b1]) => S("line", { x1: pt[a1][0], y1: pt[a1][1], x2: pt[b1][0], y2: pt[b1][1], stroke: on ? "#ffe27a" : "#8fb0ff", "stroke-opacity": .75 }, orb));
+        ks.forEach(k => S("circle", { cx: pt[k][0], cy: pt[k][1], r: clamp(3 - .6 * STAR[k][2], 1, 2.8), fill: on ? "#fff6cf" : "#fff" }, orb));
       });
-      S("circle", { cx: ex, cy: ey, r: 13, fill: "#3b82c4" }, orb);
-      S("path", { d: `M0,-13 A13,13 0 0 1 0,13 Z`, fill: "rgba(0,0,10,.65)", transform: `translate(${ex},${ey}) rotate(${-ea})` }, orb);
+      S("circle", { cx: ex, cy: ey, r: 19, fill: "#6db7ff", opacity: .25 }, orb);
+      S("image", { href: "img/earth.webp", x: ex - 16, y: ey - 16, width: 32, height: 32 }, orb);
+      S("circle", { r: 16.3, fill: shE, transform: `translate(${ex},${ey}) rotate(${-ea})` }, orb);
       T(orb, ocx + (OR - 48) * Math.cos(a), ocy - (OR - 48) * Math.sin(a) + 5, "地球", { size: 13, anchor: "middle", weight: 700, fill: "#fff", stroke: "#0f1630", sw: 3 });
       T(orb, 14, 465, `黄色の矢印：${time === 20 ? "午後8時" : "真夜中"}に 南を向く方向`, { size: 12, fill: "#ffd34d" });
     }
     function earthAng(m) { return ((((m - 1) * 30.44 + 15) - 80) / 365.25 * 360 + 180 + 360) % 360; }
     function update() {
-      drawOrbit();
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.drawImage(bg, 0, 0, 380, H); drawOrbit();
       const calt = facing === 0 ? 35 : 30;
       const proj = makeProj({ caz: facing, calt, cx: 645, cy: 440 - 330 * Math.tan(calt / 2 * rad), k: 330 });
-      drawSky({ g: sky, proj, lst: lstOf(month, time), box: { x: 390, y: 0, w: 510, h: H }, facing, trails: recs.map(r => ({ lst: lstOf(r, time), label: r + "月" })), lines: true, names: false });
+      drawSky({ g: sky, ctx, k: 330, month, proj, lst: lstOf(month, time), box: { x: 390, y: 0, w: 510, h: H }, facing, trails: recs.map(r => ({ lst: lstOf(r, time), label: r + "月" })), lines: true, names: false });
       top.innerHTML = "";
       T(top, 404, 30, `${month}月15日　${time === 20 ? "午後8時" : "真夜中（午前0時）"}`, { fill: "#fff", size: 17, weight: 700, stroke: "#0d1633", sw: 4 });
       T(top, 886, 30, `${DIRS[facing / 45]}の空`, { fill: "#fff", size: 17, weight: 700, anchor: "end", stroke: "#0d1633", sw: 4 });
@@ -786,7 +972,7 @@ SIMS.year = {
       group("見る方角", chips([[180, "南"], [0, "北"], [90, "東"], [270, "西"]], facing, v => { facing = v; update(); })),
       group("記録する", h("div", { class: "row" }, btn("この月の位置を のこす", () => { if (!recs.includes(month)) recs.push(month); update(); }), btn("けす", () => { recs = []; update(); }))),
       h("p", { class: "note" }, "まず「のこす」をおしてから 月を1つずつ進めると、星座が 西へ 動いていくのが 見えます。"));
-    update();
+    update(); milky(() => { if (svg.isConnected) update(); });
   }
 };
 
@@ -802,23 +988,35 @@ SIMS.furiko = {
   ],
   build(view, ctrl) {
     const W = 900, H = 480;
-    const svg = svgRoot(W, H, "ふりこのシミュレーター"); view.append(svg);
-    S("rect", { x: 0, y: 0, width: W, height: H, fill: "#f6f3ea", rx: 10 }, svg);
+    const svg = svgRoot(W, H, "ふりこのシミュレーター"); const ctx = layer(view, svg, W, H);
+    ctx.drawImage(still(W, H, x => {
+      wall(x, W, H); wood(x, 60, 0, 480, 34, "#c08a52", "#5b3413", 3); x.fillStyle = cg(x, "l", [0, 0, 0, 34], [[0, "rgba(255,240,210,.35)"], [1, "rgba(60,30,0,.35)"]]); x.fillRect(60, 0, 480, 34);
+      x.fillStyle = cg(x, "l", [0, 34, 0, 52], [[0, "rgba(60,40,10,.3)"], [1, "rgba(60,40,10,0)"]]); x.fillRect(60, 34, 480, 18);
+      x.fillStyle = cg(x, "l", [286, 0, 314, 0], [[0, "#6c7680"], [.35, "#eef2f5"], [1, "#5d666f"]]); x.fillRect(287, 22, 26, 18); x.fillRect(296, 38, 8, 9);
+      // 分度器
+      x.save(); x.beginPath(); x.arc(300, 46, 118, 0, Math.PI); x.closePath(); x.fillStyle = "rgba(150,200,235,.28)"; x.fill(); x.strokeStyle = "rgba(50,100,150,.55)"; x.lineWidth = 1.2; x.stroke();
+      for (let a = -80; a <= 80; a += 5) { const s = Math.sin(a * rad), c = Math.cos(a * rad), l = a % 10 ? 6 : 11; x.beginPath(); x.moveTo(300 + 118 * s, 46 + 118 * c); x.lineTo(300 + (118 - l) * s, 46 + (118 - l) * c); x.stroke(); if (a % 10 === 0) { x.fillStyle = "#2d5f8c"; x.font = "9px sans-serif"; x.textAlign = "center"; x.fillText(Math.abs(a), 300 + 98 * s, 49 + 98 * c); } } x.restore();
+      // ストップウォッチ
+      x.shadowColor = "rgba(40,30,10,.4)"; x.shadowBlur = 40; x.shadowOffsetY = 20; x.fillStyle = "#222"; x.beginPath(); x.roundRect(600, 66, 270, 200, 34); x.fill(); x.shadowColor = "transparent";
+      [[655, "#d9534a"], [735, "#cfd5da"], [815, "#4a8fd9"]].forEach(([a, c]) => { x.fillStyle = c; x.beginPath(); x.roundRect(a - 22, 50, 44, 22, 6); x.fill(); x.fillStyle = "rgba(0,0,0,.25)"; x.fillRect(a - 22, 63, 44, 4); });
+      x.fillStyle = cg(x, "l", [0, 62, 0, 266], [[0, "#59666f"], [.12, "#333d44"], [1, "#171d21"]]); x.beginPath(); x.roundRect(600, 62, 270, 200, 34); x.fill(); x.strokeStyle = "rgba(255,255,255,.25)"; x.lineWidth = 1.5; x.beginPath(); x.roundRect(604, 66, 262, 192, 30); x.stroke();
+      x.fillStyle = cg(x, "l", [0, 84, 0, 186], [[0, "#a9bf9d"], [.12, "#cfe3c2"], [1, "#bcd4ae"]]); x.beginPath(); x.roundRect(622, 84, 226, 100, 10); x.fill(); x.strokeStyle = "#0b0f12"; x.lineWidth = 3; x.stroke();
+      x.fillStyle = "rgba(20,50,20,.08)"; x.font = "bold 46px 'BIZ UDPGothic',sans-serif"; x.textAlign = "right"; x.fillText("88.88", 835, 150);
+    }), 0, 0, W, H);
+    const brass = grad(svg, "g-br", "r", [[0, "#fffbe0"], [.25, "#f3cf5c"], [.7, "#b9851c"], [1, "#6d4a08"]], { cx: .35, cy: .3 }), shB = blurF(svg, "f-fs", 5);
+    const shadowG = S("g", { filter: shB, opacity: .28 }, svg), ghosts = S("g", {}, svg);
     const px = 300, py = 46, PX = 4.0;
-    S("rect", { x: 150, y: 26, width: 300, height: 16, fill: "#8a6a45" }, svg);
-    for (let x = 156; x < 450; x += 14) S("line", { x1: x, y1: 26, x2: x + 8, y2: 18, stroke: "#8a6a45", "stroke-width": 2 }, svg);
     const guide = S("g", {}, svg);
     const str = S("line", { x1: px, y1: py, stroke: "#333", "stroke-width": 2 }, svg);
     const bob = S("g", {}, svg);
     S("circle", { cx: px, cy: py, r: 5, fill: "#333" }, svg);
     // ストップウォッチ
-    S("rect", { x: 600, y: 60, width: 270, height: 190, rx: 18, fill: "#263238" }, svg);
-    S("rect", { x: 620, y: 80, width: 230, height: 100, rx: 8, fill: "#c9e7c0" }, svg);
     const clock = T(svg, 835, 150, "0.00", { size: 46, anchor: "end", weight: 700, fill: "#1b3a1b" });
-    T(svg, 840, 172, "秒", { size: 14, anchor: "end", fill: "#1b3a1b" });
-    const cnt = T(svg, 735, 222, "", { size: 22, anchor: "middle", weight: 700, fill: "#fff" });
-    const msg = T(svg, 735, 300, "", { size: 17, anchor: "middle", weight: 700, fill: "#2E8A57" });
+    T(svg, 838, 174, "秒", { size: 14, anchor: "end", fill: "#1b3a1b" });
+    const cnt = T(svg, 735, 232, "", { size: 26, anchor: "middle", weight: 700, fill: "#fff" });
+    const msg = T(svg, 735, 312, "", { stroke: "#fffdf6", sw: 5, size: 20, anchor: "middle", weight: 700, fill: "#2E8A57" });
     let L = 50, g10 = 1, A = 20, t = 0, state = "idle", speed = 1, recs = [];
+    const trail = [];
     const per = () => 2 * Math.PI * Math.sqrt(L / 100 / 9.8);
     function drawGuide() {
       guide.innerHTML = "";
@@ -827,16 +1025,22 @@ SIMS.furiko = {
       const a = A * rad;
       S("path", { d: `M${px - r * Math.sin(a)},${py + r * Math.cos(a)} A${r},${r} 0 0 0 ${px + r * Math.sin(a)},${py + r * Math.cos(a)}`, fill: "none", stroke: "#c9a227", "stroke-dasharray": "3 5", "stroke-width": 2 }, guide);
       [-1, 1].forEach(s => S("line", { x1: px, y1: py, x2: px + s * (r + 20) * Math.sin(a), y2: py + (r + 20) * Math.cos(a), stroke: "#d8c58a", "stroke-dasharray": "2 5" }, guide));
-      T(guide, px + 12, py + 46, `ふれはば ${A}°`, { size: 13, fill: "#8a6a00" });
-      T(guide, px - 12, py + r / 2, `長さ ${L}cm`, { size: 13, anchor: "end", fill: "#555", stroke: "#f6f3ea", sw: 3 });
+      T(guide, px + 128, py + 24, `ふれはば ${A}°`, { size: 14, weight: 700, fill: "#7a5500", stroke: "#fffdf6", sw: 4 });
+      T(guide, px - 12, py + r / 2, `長さ ${L}cm`, { size: 14, weight: 700, anchor: "end", fill: "#444", stroke: "#fffdf6", sw: 4 });
     }
     function draw(theta) {
       const r = L * PX, bx = px + r * Math.sin(theta), by = py + r * Math.cos(theta);
       str.setAttribute("x2", bx); str.setAttribute("y2", by);
-      bob.innerHTML = "";
-      const br = 11 + 4 * g10;
-      S("circle", { cx: bx, cy: by + br - 4, r: br, fill: "#c9a227", stroke: "#8a6a00", "stroke-width": 2 }, bob);
-      T(bob, bx, by + br + 1, g10 * 10 + "g", { size: 12, anchor: "middle", weight: 700, fill: "#4a3500" });
+      bob.innerHTML = ""; shadowG.innerHTML = "";
+      const br = 12 + 4 * g10, kx = Math.sin(theta), ky = Math.cos(theta), mx = bx + kx * br, my = by + ky * br;
+      S("line", { x1: px + 14, y1: py + 8, x2: bx + 22, y2: by + 14, stroke: "#3a2c10", "stroke-width": 3 }, shadowG); S("circle", { cx: mx + 22, cy: my + 16, r: br, fill: "#3a2c10" }, shadowG);
+      S("circle", { cx: bx + kx, cy: by + ky, r: 4, fill: "none", stroke: "#8a6a2a", "stroke-width": 2 }, bob);
+      S("circle", { cx: mx, cy: my, r: br, fill: brass }, bob);
+      S("ellipse", { cx: mx - br * .35, cy: my - br * .45, rx: br * .28, ry: br * .17, fill: "#fff", opacity: .75, transform: `rotate(-35 ${mx - br * .35} ${my - br * .45})` }, bob);
+      T(bob, mx, my + 5, g10 * 10 + "g", { size: 13, anchor: "middle", weight: 700, fill: "#3b2800", stroke: "#f5dc8a", sw: 3 });
+      if (state === "swing" || state === "measure") trail.push([mx, my]); else trail.length = 0;
+      while (trail.length > 12) trail.shift();
+      ghosts.innerHTML = ""; trail.forEach((q, i) => { if (i % 3 === 0 && i < trail.length - 2) S("circle", { cx: q[0], cy: q[1], r: br, fill: "#d9a93a", opacity: .05 + i * .014 }, ghosts); });
     }
     function show() {
       const T0 = per();
@@ -891,19 +1095,25 @@ SIMS.teko = {
   ],
   build(view, ctrl) {
     const W = 900, H = 440, P = { x: 450, y: 170 }, SP = 60;
-    const svg = svgRoot(W, H, "てこのシミュレーター"); view.append(svg);
-    S("rect", { x: 0, y: 0, width: W, height: H, fill: "#f6f3ea", rx: 10 }, svg);
-    S("path", { d: `M${P.x},${P.y + 6} L${P.x - 44},${P.y + 150} L${P.x + 44},${P.y + 150} Z`, fill: "#9c7b52", stroke: "#6d5232", "stroke-width": 2 }, svg);
-    S("rect", { x: P.x - 90, y: P.y + 150, width: 180, height: 16, fill: "#6d5232", rx: 3 }, svg);
-    T(svg, P.x, P.y + 110, "支点", { size: 15, anchor: "middle", weight: 700, fill: "#fff" });
+    const svg = svgRoot(W, H, "てこのシミュレーター"); const ctx = layer(view, svg, W, H);
+    ctx.drawImage(still(W, H, x => {
+      wall(x, W, H); wood(x, 0, 316, W, 124, "#c99a63", "#5b3413", 8); x.fillStyle = cg(x, "l", [0, 316, 0, 440], [[0, "rgba(255,240,210,.45)"], [.1, "rgba(255,240,210,.05)"], [1, "rgba(60,30,0,.35)"]]); x.fillRect(0, 316, W, 124);
+      x.fillStyle = cg(x, "r", [0, 0, 5, 0, 0, 150], [[0, "rgba(50,25,0,.5)"], [1, "rgba(50,25,0,0)"]]); x.save(); x.translate(P.x + 12, 342); x.scale(1, .13); x.beginPath(); x.arc(0, 0, 150, 0, 7); x.fill(); x.restore();
+    }), 0, 0, W, H);
+    const beamG = grad(svg, "g-beam", "l", [[0, "#fff1cf"], [.25, "#e9b863"], [.75, "#c4883a"], [1, "#7e4f17"]], V3), metal = grad(svg, "g-metal", "l", [[0, "#5d666f"], [.3, "#f4f7f9"], [.6, "#aab3bb"], [1, "#4d555d"]], { x1: 0, x2: 1, y1: 0, y2: 0 });
+    const wL = grad(svg, "g-wl", "l", [[0, "#1f4f93"], [.3, "#9cc6ff"], [.55, "#4b86d6"], [1, "#173e78"]], { x1: 0, x2: 1, y1: 0, y2: 0 }), wR = grad(svg, "g-wr", "l", [[0, "#9c3a20"], [.3, "#ffc2ae"], [.55, "#e2694a"], [1, "#7d2912"]], { x1: 0, x2: 1, y1: 0, y2: 0 });
+    const hinge = grad(svg, "g-hinge", "r", [[0, "#fff"], [.5, "#b8c1c9"], [1, "#4d555d"]], { cx: .35, cy: .3 }), shT = blurF(svg, "f-ts", 4);
+    S("path", { d: `M${P.x},${P.y + 6} L${P.x - 44},${P.y + 150} L${P.x + 44},${P.y + 150} Z`, fill: metal, stroke: "#4d555d", "stroke-width": 1.2 }, svg);
+    S("rect", { x: P.x - 95, y: P.y + 148, width: 190, height: 20, fill: metal, stroke: "#4d555d", rx: 5 }, svg); S("rect", { x: P.x - 92, y: P.y + 150, width: 184, height: 4, fill: "#fff", opacity: .5, rx: 2 }, svg);
+    T(svg, P.x, P.y + 112, "支点", { size: 16, anchor: "middle", weight: 700, fill: "#26323b", stroke: "#fff", sw: 4 });
     const beam = S("g", {}, svg), hangs = S("g", {}, svg), hud = S("g", {}, svg);
-    S("rect", { x: -395, y: -8, width: 790, height: 16, rx: 4, fill: "#d9a441", stroke: "#a77a22", "stroke-width": 2 }, beam);
+    S("rect", { x: -395, y: 4, width: 790, height: 18, rx: 5, fill: "#3a2408", opacity: .25, filter: shT }, beam); S("rect", { x: -395, y: -10, width: 790, height: 20, rx: 5, fill: beamG, stroke: "#7e4f17", "stroke-width": 1 }, beam);
     for (let k = -6; k <= 6; k++) {
       if (!k) continue;
-      S("circle", { cx: k * SP, cy: 0, r: 4, fill: "#7a5512" }, beam);
-      T(beam, k * SP, -15, String(Math.abs(k)), { size: 15, anchor: "middle", weight: 700 });
+      S("circle", { cx: k * SP, cy: 0, r: 4.5, fill: "#4a2c08" }, beam); S("path", { d: `M${k * SP - 4},1 A4.5,4.5 0 0 0 ${k * SP + 4},1`, stroke: "#ffe9b8", fill: "none" }, beam);
+      T(beam, k * SP, -17, String(Math.abs(k)), { stroke: "#fffdf6", sw: 4, size: 18, anchor: "middle", weight: 700 });
     }
-    S("circle", { cx: 0, cy: 0, r: 7, fill: "#6d5232" }, beam);
+    S("circle", { cx: 0, cy: 0, r: 11, fill: hinge, stroke: "#4d555d" }, beam); S("path", { d: "M-5,0 H5", stroke: "#4d555d", "stroke-width": 2 }, beam);
     const hit = S("g", {}, svg);
     let wt = {}, ang = 0, mode = "add", calc = true, quiz = null;
     for (let k = -6; k <= 6; k++) {
@@ -930,11 +1140,11 @@ SIMS.teko = {
       for (const k in wt) {
         const n = wt[k]; if (!n) continue;
         const hx = P.x + k * SP * c - 8 * s, hy = P.y + k * SP * s + 8 * c;
-        S("line", { x1: hx, y1: hy, x2: hx, y2: hy + 14, stroke: "#555", "stroke-width": 2 }, hangs);
+        S("path", { d: `M${hx},${hy - 6} V${hy + 7} q7,1 5,6 q-5,4 -6,-1`, stroke: "#5d666f", "stroke-width": 2.4, fill: "none" }, hangs);
         for (let i = 0; i < n; i++) {
           const y = hy + 14 + i * 24;
-          S("rect", { x: hx - 16, y, width: 32, height: 22, rx: 4, fill: k < 0 ? "#5b8fd1" : "#e07a5f", stroke: "#333", "stroke-width": 1.2 }, hangs);
-          T(hangs, hx, y + 15, "10g", { size: 11, anchor: "middle", weight: 700, fill: "#fff" });
+          S("rect", { x: hx - 16, y, width: 32, height: 23, rx: 4, fill: k < 0 ? wL : wR, stroke: k < 0 ? "#173e78" : "#7d2912", "stroke-width": 1 }, hangs); S("rect", { x: hx - 14, y: y + 1.5, width: 28, height: 2.5, rx: 1.2, fill: "#fff", opacity: .55 }, hangs);
+          T(hangs, hx, y + 17, "10g", { size: 12, anchor: "middle", weight: 700, fill: "#fff", stroke: k < 0 ? "#173e78" : "#7d2912", sw: 3 });
         }
       }
       hud.innerHTML = "";
@@ -951,7 +1161,7 @@ SIMS.teko = {
       else if (!Lm && !Rm) m = ["うでの 数字のところを タップしよう", "#6A5A52"];
       else if (Lm === Rm) m = [quiz ? "せいかい！ つりあいました" : "つりあいました！", "#2E8A57"];
       else m = [Rm > Lm ? "右に かたむきます" : "左に かたむきます", "#C23B33"];
-      T(hud, P.x, 30, m[0], { size: 20, anchor: "middle", weight: 700, fill: m[1] });
+      T(hud, P.x, 32, m[0], { stroke: "#fffdf6", sw: 5, size: 22, anchor: "middle", weight: 700, fill: m[1] });
       if (quiz) T(hud, P.x, 58, "問題：右のうでに おもりをつけて つりあわせよう", { size: 14, anchor: "middle", fill: "#6A5A52" });
     }
     function kick() {
@@ -990,74 +1200,98 @@ SIMS.denchi = {
   ],
   build(view, ctrl) {
     const W = 900, H = 470;
-    const svg = svgRoot(W, H, "電池のつなぎ方のシミュレーター"); view.append(svg);
-    S("rect", { x: 0, y: 0, width: W, height: H, fill: "#f5f7f2", rx: 10 }, svg);
+    const svg = svgRoot(W, H, "電池のつなぎ方のシミュレーター"); const ctx = layer(view, svg, W, H);
+    const desk = still(W, H, x => { wood(x, 0, 0, W, H, "#e3c595", "#8a5a26", 12); x.fillStyle = cg(x, "r", [380, 160, 60, 450, 235, 560], [[0, "rgba(255,250,235,.55)"], [.6, "rgba(255,240,210,.1)"], [1, "rgba(90,50,10,.38)"]]); x.fillRect(0, 0, W, H); });
+    const LR = { x1: 0, x2: 1, y1: 0, y2: 0 };
+    const batB = grad(svg, "g-bb", "l", [[0, "#17212b"], [.22, "#8d9dab"], [.42, "#3a4753"], [1, "#0c1218"]], V3), batG = grad(svg, "g-bg", "l", [[0, "#8a5a0e"], [.22, "#fff0b0"], [.45, "#e6ad2e"], [1, "#6d4406"]], V3), steel = grad(svg, "g-st", "l", [[0, "#6c7680"], [.25, "#fbfdff"], [.55, "#aeb7bf"], [1, "#525b63"]], V3), steelH = grad(svg, "g-sh", "l", [[0, "#6c7680"], [.3, "#fbfdff"], [.6, "#aeb7bf"], [1, "#525b63"]], LR);
+    const glass = grad(svg, "g-gl", "r", [[0, "#ffffff", .85], [.5, "#dcebf5", .45], [1, "#8fb0c4", .7]], { cx: .35, cy: .3 }), glassOn = grad(svg, "g-go", "r", [[0, "#fffef0"], [.45, "#fff0a0"], [1, "#ffc93a", .9]]), glow = grad(svg, "g-gw", "r", [[0, "#fff6b0", .95], [.25, "#ffe36a", .55], [1, "#ffd23a", 0]]);
+    const face0 = grad(svg, "g-fc", "l", [[0, "#ffffff"], [1, "#e6ebee"]], V3), brassP = grad(svg, "g-bp", "r", [[0, "#fff6cf"], [.5, "#e0ac3c"], [1, "#7d5510"]], { cx: .35, cy: .3 }), dotG = grad(svg, "g-dt", "r", [[0, "#fffbe0"], [.4, "#ffd84d"], [1, "#ffb300", 0]]), shD = blurF(svg, "f-ds", 4);
+    ctx.drawImage(desk, 0, 0, W, H);
     const wires = S("g", {}, svg), parts = S("g", {}, svg), dots = S("g", {}, svg), dev = S("g", {}, svg), meter = S("g", {}, svg), hud = S("g", {}, svg);
-    const Lx = 140, Rx = 760, Ty = 100, By = 340;
+    const Lx = 140, Rx = 760, Ty = 112, By = 340;
     let lay = "one", what = "motor", rev = false, sw = true, nums = false, phase = 0, rot = 0, needle = 0;
     let path = null, plen = 1;
     const cur = () => (!sw ? 0 : (lay === "series" ? 2 : 1) * (rev ? -1 : 1));
     function battery(g, x, y, dir) {
-      S("rect", { x: x - 44, y: y - 18, width: 88, height: 36, rx: 6, fill: "#2f6fb5", stroke: "#1d4a7c", "stroke-width": 2 }, g);
-      S("rect", { x: dir > 0 ? x + 14 : x - 44, y: y - 18, width: 30, height: 36, fill: "#e0b43c" }, g);
-      S("rect", { x: dir > 0 ? x + 44 : x - 52, y: y - 7, width: 8, height: 14, rx: 2, fill: "#aaa", stroke: "#777" }, g);
-      T(g, x + dir * 30, y + 6, "＋", { size: 17, anchor: "middle", weight: 700, fill: "#5a3d00" });
-      T(g, x - dir * 26, y + 6, "－", { size: 17, anchor: "middle", weight: 700, fill: "#fff" });
+      S("rect", { x: x - 44, y: y - 8, width: 92, height: 34, rx: 9, fill: "#2a1500", opacity: .4, filter: shD }, g);
+      S("rect", { x: dir > 0 ? x + 43 : x - 52, y: y - 7, width: 9, height: 14, rx: 2.5, fill: steel, stroke: "#59626a", "stroke-width": .8 }, g);
+      S("rect", { x: x - 45, y: y - 20, width: 90, height: 40, rx: 6, fill: batB }, g);
+      S("path", { d: dir > 0 ? `M${x + 12},${y - 20} H${x + 39} q6,0 6,6 V${y + 14} q0,6 -6,6 H${x + 12} Z` : `M${x - 12},${y - 20} H${x - 39} q-6,0 -6,6 V${y + 14} q0,6 6,6 H${x - 12} Z`, fill: batG }, g);
+      S("rect", { x: x - 42, y: y - 14, width: 84, height: 3.5, rx: 1.7, fill: "#fff", opacity: .4 }, g);
+      T(g, x + dir * 28, y + 8, "＋", { size: 21, anchor: "middle", weight: 700, fill: "#4a2b00" });
+      T(g, x - dir * 24, y + 8, "－", { size: 21, anchor: "middle", weight: 700, fill: "#fff" });
     }
-    const wire = (d, g) => S("path", { d, fill: "none", stroke: "#444", "stroke-width": 5, "stroke-linejoin": "round", "stroke-linecap": "round" }, g || wires);
+    // どうせん：かげ → 色 → つや
+    const wire = (d, col) => { const o = { fill: "none", "stroke-linejoin": "round", "stroke-linecap": "round" }; S("path", Object.assign({ d, stroke: "#2a1500", "stroke-width": 8, opacity: .3, transform: "translate(2,6)", filter: shD }, o), wires); S("path", Object.assign({ d, stroke: col === "r" ? "#b3261e" : "#1d2730", "stroke-width": 8 }, o), wires); S("path", Object.assign({ d, stroke: col === "r" ? "#ff8a7a" : "#7d8d9a", "stroke-width": 2, opacity: .85, transform: "translate(-1,-1.6)" }, o), wires); };
     function build() {
       wires.innerHTML = parts.innerHTML = "";
-      const dir = rev ? -1 : 1;
+      const dir = rev ? -1 : 1, cR = rev ? "k" : "r", cL = rev ? "r" : "k"; // ＋から出る線は 赤
       let bl, br; // 電池部分の左右のはし
       if (lay === "one") { bl = 400; br = 500; battery(parts, 450, By, dir); }
-      else if (lay === "series") { bl = 340; br = 560; battery(parts, 395, By, dir); battery(parts, 505, By, dir); wire(`M439,${By} H461`); }
+      else if (lay === "series") { bl = 340; br = 560; battery(parts, 395, By, dir); battery(parts, 505, By, dir); wire(`M439,${By} H461`, "k"); }
       else {
         bl = 330; br = 570;
-        [By - 40, By + 40].forEach(y => { wire(`M330,${By} V${y} H398 M502,${y} H570 V${By}`); battery(parts, 450, y, dir); });
-        [330, 570].forEach(x => S("circle", { cx: x, cy: By, r: 6, fill: "#444" }, parts));
+        [By - 40, By + 40].forEach(y => { wire(`M330,${By} V${y} H412`, cL); wire(`M488,${y} H570 V${By}`, cR); battery(parts, 450, y, dir); });
+        [330, 570].forEach(x => S("circle", { cx: x, cy: By, r: 8, fill: brassP, stroke: "#6d4a10" }, parts));
       }
       const swX = Lx, swY = 220;
       const d = `M${br},${By} H${Rx} V${Ty} H${Lx} V${By} H${bl}`;
-      wire(`M${br},${By} H${Rx} V${Ty} H${Lx} V${swY - 30}`);
-      wire(`M${Lx},${swY + 30} V${By} H${bl}`);
+      wire(`M${lay === "parallel" ? br : br - 16},${By} H${Rx} V${Ty} H450`, cR);
+      wire(`M450,${Ty} H${Lx} V${swY - 30}`, cL); wire(`M${Lx},${swY + 30} V${By} H${lay === "parallel" ? bl : bl + 16}`, cL);
       // スイッチ
-      S("circle", { cx: swX, cy: swY + 30, r: 6, fill: "#444" }, parts); S("circle", { cx: swX, cy: swY - 30, r: 6, fill: "#444" }, parts);
-      S("line", { x1: swX, y1: swY + 30, x2: sw ? swX : swX - 40, y2: sw ? swY - 30 : swY - 18, stroke: "#C23B33", "stroke-width": 6, "stroke-linecap": "round" }, parts);
-      T(parts, swX - 22, swY + 4, "スイッチ", { size: 14, anchor: "end", weight: 700 });
+      S("rect", { x: swX - 20, y: swY - 48, width: 40, height: 100, rx: 8, fill: "#2a1500", opacity: .35, filter: shD }, parts);
+      S("rect", { x: swX - 20, y: swY - 52, width: 40, height: 100, rx: 8, fill: "#f4f1e8", stroke: "#a79a80" }, parts);
+      [30, -30].forEach(q => S("circle", { cx: swX, cy: swY + q, r: 8, fill: brassP, stroke: "#6d4a10" }, parts));
+      const lx = sw ? swX : swX - 46, ly = sw ? swY - 32 : swY - 16;
+      S("line", { x1: swX + 2, y1: swY + 35, x2: lx + 2, y2: ly + 6, stroke: "#2a1500", opacity: .35, "stroke-width": 9, "stroke-linecap": "round", filter: shD }, parts);
+      S("line", { x1: swX, y1: swY + 30, x2: lx, y2: ly, stroke: "#b87a2a", "stroke-width": 9, "stroke-linecap": "round" }, parts); S("line", { x1: swX - 1, y1: swY + 29, x2: lx - 1, y2: ly, stroke: "#ffe2a0", "stroke-width": 3, "stroke-linecap": "round" }, parts);
+      S("circle", { cx: lx, cy: ly, r: 9, fill: "#c62f26", stroke: "#7d1610" }, parts); S("circle", { cx: lx - 3, cy: ly - 3, r: 2.6, fill: "#fff", opacity: .7 }, parts);
+      T(parts, swX - 60, swY + 30, "スイッチ", { size: 15, anchor: "middle", weight: 700, stroke: "#fff3da", sw: 4 }); parts.style.cursor = "pointer";
       path = S("path", { d, fill: "none", stroke: "none" }, wires); plen = path.getTotalLength();
-      if (lay === "parallel") T(parts, 450, By + 76, "へい列つなぎ", { size: 15, anchor: "middle", weight: 700, fill: "#2E8A57" });
-      else T(parts, 450, By + 50, lay === "series" ? "直列つなぎ" : "電池1こ", { size: 15, anchor: "middle", weight: 700, fill: "#2E8A57" });
+      if (lay === "parallel") T(parts, 450, By + 5, "へい列つなぎ", { size: 16, anchor: "middle", weight: 700, fill: "#1f6b40", stroke: "#fff3da", sw: 5 });
+      else T(parts, 450, By + 50, lay === "series" ? "直列つなぎ" : "電池1こ", { size: 16, anchor: "middle", weight: 700, fill: "#1f6b40", stroke: "#fff3da", sw: 5 });
     }
     function drawDev(I) {
       dev.innerHTML = "";
-      const cx = 450;
-      const cw = what === "motor" ? 80 : 36; S("rect", { x: cx - cw / 2, y: Ty - 8, width: cw, height: 16, fill: "#f5f7f2" }, dev);
+      const cx = 450, b = Math.abs(I), y0 = Ty;
       if (what === "motor") {
-        S("rect", { x: cx - 40, y: Ty - 24, width: 80, height: 48, rx: 10, fill: "#9aa3ad", stroke: "#5f6770", "stroke-width": 2 }, dev);
-        S("line", { x1: cx, y1: Ty - 24, x2: cx, y2: Ty - 54, stroke: "#5f6770", "stroke-width": 4 }, dev);
-        const pr = S("g", { transform: `translate(${cx},${Ty - 58}) scale(1,0.45) rotate(${rot})` }, dev);
-        S("ellipse", { cx: 0, cy: -34, rx: 10, ry: 32, fill: "#e76f51", opacity: .9 }, pr);
-        S("ellipse", { cx: 0, cy: 34, rx: 10, ry: 32, fill: "#f4a261", opacity: .9 }, pr);
-        S("circle", { cx: cx, cy: Ty - 58, r: 5, fill: "#333" }, dev);
-        T(dev, cx, Ty + 6, "モーター", { size: 13, anchor: "middle", weight: 700, fill: "#fff" });
+        S("rect", { x: cx - 44, y: y0 - 16, width: 92, height: 50, rx: 12, fill: "#2a1500", opacity: .4, filter: shD }, dev);
+        [-1, 1].forEach(s => S("rect", { x: cx + s * 48 - 8, y: y0 - 6, width: 16, height: 12, rx: 2, fill: brassP, stroke: "#6d4a10", "stroke-width": .8 }, dev));
+        S("rect", { x: cx - 42, y: y0 - 25, width: 84, height: 52, rx: 11, fill: steel, stroke: "#59626a" }, dev); S("rect", { x: cx - 42, y: y0 + 8, width: 84, height: 6, fill: "#2f6fb5", opacity: .85 }, dev);
+        S("rect", { x: cx - 13, y: y0 - 32, width: 26, height: 8, rx: 2, fill: steelH, stroke: "#59626a", "stroke-width": .8 }, dev); S("rect", { x: cx - 2.5, y: y0 - 52, width: 5, height: 21, fill: steelH }, dev);
+        T(dev, cx, y0 + 3, "モーター", { size: 13, anchor: "middle", weight: 700, fill: "#26323b" });
+        const py = y0 - 54;
+        if (b) { S("ellipse", { cx, cy: py, rx: 66, ry: 19, fill: "#ff8a5c", opacity: b > 1 ? .4 : .2 }, dev); S("ellipse", { cx, cy: py, rx: 66, ry: 19, fill: "none", stroke: "#e2562f", opacity: .35 }, dev); }
+        const pr = S("g", { transform: `translate(${cx},${py}) scale(1,0.29) rotate(${rot})`, opacity: b > 1 ? .65 : 1 }, dev);
+        [0, 120, 240].forEach(q => { S("path", { d: "M0,0 C-20,-16 -20,-54 -4,-65 C10,-66 16,-34 0,0 Z", fill: "#e2562f", transform: `rotate(${q})` }, pr); S("path", { d: "M-3,-12 C-14,-24 -13,-48 -5,-58", stroke: "#ffc3ab", "stroke-width": 4, fill: "none", transform: `rotate(${q})` }, pr); });
+        S("ellipse", { cx, cy: py - 1, rx: 8, ry: 5, fill: brassP, stroke: "#6d4a10", "stroke-width": .8 }, dev);
       } else {
-        const b = Math.abs(I);
-        if (b) S("circle", { cx, cy: Ty - 44, r: 34 + 18 * b, fill: "#ffe066", opacity: 0.18 + 0.16 * b }, dev);
-        S("rect", { x: cx - 18, y: Ty - 22, width: 36, height: 30, rx: 4, fill: "#b0b0b0", stroke: "#777" }, dev);
-        S("circle", { cx, cy: Ty - 46, r: 26, fill: b ? (b > 1 ? "#fff6a8" : "#fff2c2") : "#eef3f7", stroke: "#8aa", "stroke-width": 2 }, dev);
-        S("path", { d: `M${cx - 8},${Ty - 24} L${cx - 8},${Ty - 46} q4,-8 8,0 q4,-8 8,0 L${cx + 8},${Ty - 24}`, fill: "none", stroke: b ? "#e07b00" : "#777", "stroke-width": 2 }, dev);
-        T(dev, cx, Ty + 30, "豆電球", { size: 13, anchor: "middle", weight: 700 });
+        if (b) S("circle", { cx, cy: y0 - 42, r: 62 + 62 * b, fill: glow, opacity: b > 1 ? 1 : .62 }, dev);
+        S("rect", { x: cx - 34, y: y0 - 4, width: 72, height: 26, rx: 8, fill: "#2a1500", opacity: .4, filter: shD }, dev);
+        S("rect", { x: cx - 36, y: y0 - 11, width: 72, height: 24, rx: 7, fill: "#2b3138", stroke: "#111" }, dev);
+        [-1, 1].forEach(s => S("circle", { cx: cx + s * 27, cy: y0 + 1, r: 5, fill: brassP }, dev));
+        S("rect", { x: cx - 13, y: y0 - 28, width: 26, height: 19, rx: 3, fill: steelH, stroke: "#59626a", "stroke-width": .8 }, dev); [0, 5, 10].forEach(q => S("path", { d: `M${cx - 13},${y0 - 23 + q} l26,-2`, stroke: "#59626a", opacity: .6 }, dev));
+        S("path", { d: `M${cx - 6},${y0 - 28} L${cx - 9},${y0 - 47} M${cx + 6},${y0 - 28} L${cx + 9},${y0 - 47}`, stroke: "#6c7680", "stroke-width": 1.6 }, dev);
+        S("path", { d: `M${cx - 9},${y0 - 47} q3,-7 4.5,0 q3,-7 4.5,0 q3,-7 4.5,0 q3,-7 4.5,0`, stroke: b ? "#ff7a00" : "#6c7680", "stroke-width": 2.2, fill: "none" }, dev);
+        S("path", { d: `M${cx - 11},${y0 - 28} C${cx - 13},${y0 - 36} ${cx - 25},${y0 - 40} ${cx - 25},${y0 - 54} A25,25 0 0 1 ${cx + 25},${y0 - 54} C${cx + 25},${y0 - 40} ${cx + 13},${y0 - 36} ${cx + 11},${y0 - 28} Z`, fill: b ? glassOn : glass, opacity: b ? (b > 1 ? .92 : .6) : 1, stroke: "#8aa3b3" }, dev);
+        S("ellipse", { cx: cx - 11, cy: y0 - 64, rx: 6, ry: 3.4, fill: "#fff", opacity: .9, transform: `rotate(-40 ${cx - 11} ${y0 - 64})` }, dev);
+        T(dev, cx, y0 + 32, "豆電球", { size: 15, anchor: "middle", weight: 700, stroke: "#fff3da", sw: 4 });
       }
     }
     function drawMeter() {
       meter.innerHTML = "";
       const x = Rx, y = 220;
-      S("rect", { x: x - 62, y: y - 46, width: 124, height: 92, rx: 10, fill: "#fff", stroke: "#555", "stroke-width": 2 }, meter);
-      for (let i = -3; i <= 3; i++) { const a = (i * 22) * rad; S("line", { x1: x + 46 * Math.sin(a), y1: y + 26 - 46 * Math.cos(a), x2: x + 54 * Math.sin(a), y2: y + 26 - 54 * Math.cos(a), stroke: "#555", "stroke-width": i ? 1.5 : 2.5 }, meter); }
+      S("rect", { x: x - 64, y: y - 44, width: 132, height: 104, rx: 14, fill: "#2a1500", opacity: .4, filter: shD }, meter);
+      S("rect", { x: x - 68, y: y - 54, width: 136, height: 106, rx: 14, fill: "#2f6f8f", stroke: "#184557" }, meter); S("rect", { x: x - 65, y: y - 51, width: 130, height: 8, rx: 4, fill: "#fff", opacity: .3 }, meter);
+      S("rect", { x: x - 58, y: y - 42, width: 116, height: 82, rx: 7, fill: face0, stroke: "#184557", "stroke-width": 1.5 }, meter);
+      S("path", { d: `M${x + 54 * Math.sin(-66 * rad)},${y + 26 - 54 * Math.cos(66 * rad)} A54,54 0 0 1 ${x + 54 * Math.sin(66 * rad)},${y + 26 - 54 * Math.cos(66 * rad)}`, fill: "none", stroke: "#333", "stroke-width": 1.2 }, meter);
+      for (let i = -15; i <= 15; i++) { const q = i * 4.4 * rad, l = i % 5 ? 4 : 9; S("line", { x1: x + 54 * Math.sin(q), y1: y + 26 - 54 * Math.cos(q), x2: x + (54 - l) * Math.sin(q), y2: y + 26 - (54 - l) * Math.cos(q), stroke: "#333", "stroke-width": i % 5 ? .8 : 1.8 }, meter); }
+      S("line", { x1: x + 2, y1: y + 29, x2: x + 2 + 50 * Math.sin(needle * rad), y2: y + 29 - 50 * Math.cos(needle * rad), stroke: "#000", opacity: .18, "stroke-width": 3 }, meter);
       const a = needle * rad;
       S("line", { x1: x, y1: y + 26, x2: x + 50 * Math.sin(a), y2: y + 26 - 50 * Math.cos(a), stroke: "#C23B33", "stroke-width": 3, "stroke-linecap": "round" }, meter);
-      S("circle", { cx: x, cy: y + 26, r: 5, fill: "#333" }, meter);
-      T(meter, x + 72, y + 6, "検流計", { size: 14, weight: 700 });
+      S("circle", { cx: x, cy: y + 26, r: 7, fill: brassP, stroke: "#6d4a10" }, meter);
+      S("path", { d: `M${x - 58},${y - 35} q0,-7 7,-7 H${x + 10} L${x - 40},${y + 40} H${x - 51} q-7,0 -7,-7 Z`, fill: "#fff", opacity: .22 }, meter);
+      T(meter, x, y - 62, "検流計", { size: 15, anchor: "middle", weight: 700, stroke: "#fff3da", sw: 4 });
     }
     function drawDots(I) {
       dots.innerHTML = "";
@@ -1066,7 +1300,7 @@ SIMS.denchi = {
       for (let i = 0; i < N; i++) {
         let s = ((i / N + phase) % 1 + 1) % 1;
         const p = path.getPointAtLength(s * plen);
-        S("circle", { cx: p.x, cy: p.y, r: 3.2, fill: "#ffd166", stroke: "#b07d00", "stroke-width": 1 }, dots);
+        S("circle", { cx: p.x, cy: p.y, r: 7.5, fill: dotG }, dots);
       }
     }
     function drawHud(I) {
@@ -1075,19 +1309,19 @@ SIMS.denchi = {
       if (!I) m = "スイッチが 切れていて、電流は 流れません";
       else if (what === "motor") m = `モーターが ${Math.abs(I) > 1 ? "速く" : "ふつうの速さで"} ${I > 0 ? "" : "はんたい向きに "}回ります`;
       else m = `豆電球が ${Math.abs(I) > 1 ? "明るく" : "ふつうの明るさで"} つきます`;
-      T(hud, 450, 455, m, { size: 18, anchor: "middle", weight: 700, fill: I ? "#2E8A57" : "#6A5A52" });
+      T(hud, 450, 448, m, { stroke: "#fff3da", sw: 6, size: 20, anchor: "middle", weight: 700, fill: I ? "#1f6b40" : "#5b4030" });
       if (I) {
         const ay = Ty - 18, x1 = I > 0 ? 330 : 230, x2 = I > 0 ? 230 : 330;
-        S("line", { x1, y1: ay, x2, y2: ay, stroke: "#C23B33", "stroke-width": 3, "marker-end": "url(#ah-den)" }, hud);
-        T(hud, 280, ay - 10, "電流の向き", { size: 13, anchor: "middle", fill: "#C23B33", weight: 700 });
+        S("line", { x1, y1: ay, x2, y2: ay, stroke: "#C23B33", "stroke-width": 4, "marker-end": "url(#ah-den)" }, hud);
+        T(hud, 280, ay - 10, "電流の向き", { size: 15, stroke: "#fff3da", sw: 4, anchor: "middle", fill: "#C23B33", weight: 700 });
       }
-      if (nums) T(hud, Rx, 292, `電流：電池1こ分の ${Math.abs(I)}倍`, { size: 14, weight: 700, anchor: "middle", stroke: "#f5f7f2", sw: 5 });
+      if (nums) T(hud, Rx, 298, `電流：電池1こ分の ${Math.abs(I)}倍`, { size: 14, weight: 700, anchor: "middle", stroke: "#fff3da", sw: 5 });
     }
     arrowHead(svg, "ah-den", "#C23B33");
     function frame(dt) {
       const I = cur();
       phase += dt * I * 0.08;
-      rot += dt * I * 420;
+      rot += dt * I * 500;
       needle += ((I * 24) - needle) * Math.min(1, dt * 6);
       drawDev(I); drawMeter(); drawDots(I); drawHud(I);
       return true;
@@ -1100,6 +1334,8 @@ SIMS.denchi = {
       group("スイッチ", chips([[true, "入れる"], [false, "切る"]], sw, v => { sw = v; re(); })),
       group("見せる", check("電流の大きさ（数字）", nums, v => { nums = v; })),
       h("p", { class: "note" }, "黄色の つぶは 電流の流れを わかりやすく したものです。電流は 電池の＋から出て －にもどります。"));
+    const swC = ctrl.querySelectorAll(".chips")[3];
+    svg.addEventListener("pointerdown", ev => { const q = svgPt(svg, ev); if (Math.abs(q.x - Lx) < 62 && Math.abs(q.y - 220) < 62) { sw = !sw; swC.set(sw); re(); } });
     re();
     setTick(frame);
   }
@@ -1154,7 +1390,7 @@ function shareUpdate() {
   const menu = $("menu");
   ORDER.forEach(id => {
     const s = SIMS[id];
-    const b = h("button", { type: "button", "data-id": id, "aria-pressed": "false" }, h("span", { class: "masu", "aria-hidden": "true" }, h("span", {}, s.ji)), h("span", {}, s.name, h("small", {}, s.grade)));
+    const b = h("button", { type: "button", "data-id": id, "aria-pressed": "false" }, h("img", { src: `img/t_${id}.webp`, alt: "", width: 320, height: 176 }), h("span", {}, s.name, h("small", {}, s.grade)));
     b.addEventListener("click", () => { open(id, true); });
     menu.append(h("li", {}, b));
   });
