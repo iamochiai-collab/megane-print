@@ -104,7 +104,7 @@ footer{ margin-top:26px; color:var(--sub); font-size:.86rem; }
 .t-ans{ font-weight:700; color:#C04A00; }
 .t-box{ margin:2mm 0 0; padding:2.5mm 4mm; border:.3mm solid #888; border-radius:1.5mm; } .t-l{ margin:1mm 0; overflow-wrap:anywhere; font-size:4mm; line-height:1.55; }
 /* なんの写真だろう？ */
-.qg{ display:grid; gap:4mm 6mm; grid-template-columns:1fr 1fr; flex:none; margin-top:2mm; } .qi{ min-width:0; } .qi .ph{ min-height:0; flex:none; height:66mm; } .q6 .qi .ph{ height:49mm; } .q1 .qg{ grid-template-columns:1fr; } .q1 .qi .ph{ height:104mm; } .q1.rb .qi .ph{ height:88mm; }
+.qg{ display:grid; gap:4mm 6mm; grid-template-columns:1fr 1fr; flex:none; margin-top:2mm; } .qi{ min-width:0; } .qi .ph{ min-height:0; flex:none; height:66mm; } .q6 .qi .ph{ height:49mm; } .q1 .qg, .q2 .qg{ grid-template-columns:1fr; } .q2 .qi .ph{ height:75mm; } .q2.rb .qi .ph{ height:68mm; } .q1 .qi .ph{ height:104mm; } .q1.rb .qi .ph{ height:88mm; }
 .qa{ display:flex; align-items:center; gap:2mm; margin-top:1.5mm; font-size:4.4mm; line-height:1.5; } .qa i{ flex:1; align-self:flex-end; height:9mm; border-bottom:.3mm solid #111; } .qa .bx{ width:17mm; height:9.5mm; border:.35mm solid #111; border-radius:1mm; } .qa .yr{ margin-left:auto; } .qa i ~ .yr{ flex:none; width:100%; margin:0 0 0 7mm; font-size:3.8mm; line-height:inherit; } .qa:has(i){ flex-wrap:wrap; }
 .qb{ display:flex; flex-wrap:wrap; gap:0 6mm; margin-top:1mm; padding:1.5mm 4mm; border:.35mm solid #555; border-radius:1.5mm; font-size:4.5mm; flex:none; } .qc{ margin-top:auto; padding-top:2mm; font-size:2.7mm; line-height:1.4; color:#444; overflow-wrap:anywhere; flex:none; }
 .ta{ display:grid; grid-template-columns:34mm 1fr; gap:4mm; margin-top:3mm; font-size:3.9mm; line-height:1.5; overflow-wrap:anywhere; } .ta .ph{ min-height:0; height:25mm; } .ta b{ font-size:4.7mm; } .ta small{ font-size:3mm; color:#444; }
@@ -191,7 +191,7 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
   <div class="in" id="p-in"></div>
 </div>
 <!--QR-->
-<script src="data.js?v=4"></script>
+<script src="data.js?v=5"></script>
 <script>
 (function () {
   "use strict";
@@ -266,7 +266,7 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
   const cut = (s, n) => s.length > n ? s.slice(0, n) + "…" : s;
   const OFF = /\b(maps?|karte|flag|logo|stamps?|briefmarke|cartoon|poster|memorial|monument|museum|plaque|grave|cemetery|coin|medal|diagram|chart|graph|book|cover|signature|newspaper|document|letter|statue|replica|model|countries|program(me)?|page|cropped|reenact\w*)\b/i;
   // 印のないできごとでは出さない写真(けが・処刑など)
-  const HIDE = /forc(ed|ible|ibly)[ -]?fe|djuna barnes clipping|corpse|dead bod|execut(ion|ed)|behead|lynch|mutilat|skulls?\b|amput|victims?\b/i;
+  const HIDE = /forc(ed|ible|ibly)[ -]?fe|djuna barnes clipping|corpse|dead bod|execut(ion|ed)|behead|lynch|mutilat|skulls?\b|amput|victims?\b|attack ?of|battery[- ]capture/i;
   const store = new Map();   // できごと → { list, next, cat }
   function state(ev) { if (!store.has(ev)) store.set(ev, { list: [], cat: ev.w ? -1 : 0, next: "", done: !ev.p.length, load: null }); return store.get(ev); }
   function load(ev) {        // つぎの50まいを読む
@@ -456,13 +456,15 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
   const HARD = ["クリミア戦争", "ドイツ帝国の成立・ビスマルク", "五・四運動", "ベルサイユ条約", "国際連盟", "日独伊三国同盟", "ポツダム会談", "東京裁判", "占領下の日本", "マーシャル・プラン", "サンフランシスコ平和条約", "アジア・アフリカ会議", "キューバ危機", "中距離核戦力（INF）全廃条約", "マルタ会談", "ソ連の解体"];
   const near = (a, b) => a === b || NEAR.some(g => g.includes(a.n) && g.includes(b.n));
   const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const pool = () => EVENTS.filter(e => !e.c && (quiz.era < 0 || e.e === quiz.era) && (!quiz.area || e.a.includes(quiz.area)));
-  function choose(used, k) {     // 時代の中からえらび、足りないときは ほかの時代から
-    const out = [];
-    const near2 = EVENTS.filter(e => !e.c && quiz.area && e.a.includes(quiz.area));      // 同じ地域の ほかの時代
-    for (const e of [...mix(pool().filter(e => !HARD.includes(e.n))), ...mix(pool()), ...mix(near2.filter(e => !HARD.includes(e.n))), ...mix(near2), ...mix(EVENTS.filter(e => !e.c))]) { if (out.length >= k) break; if (![...used, ...out].some(u => near(u, e))) out.push(e); }
-    return out;
+  // 自動でえらぶ順:えらんだ時代と地域 → 同じ地域の となりの時代 → 同じ時代の ほかの地域 → ほか
+  function ranked() {
+    const ok = f => { const l = EVENTS.filter(e => !e.c && f(e)); return [...mix(l.filter(e => !HARD.includes(e.n))), ...mix(l)]; }, a = e => !quiz.area || e.a.includes(quiz.area);
+    const own = quiz.era < 0 ? ok(a) : [...ok(e => a(e) && e.e === quiz.era), ...ok(e => a(e) && Math.abs(e.e - quiz.era) === 1)];
+    return [own, [...ok(e => e.e === quiz.era), ...ok(a), ...ok(() => true)]];
   }
+  const take = (list, used, k) => { const out = []; for (const e of list) { if (out.length >= k) break; if (![...used, ...out].some(u => near(u, e))) out.push(e); } return out; };
+  const choose = (used, k) => take(ranked().flat(), used, k);
+  const fits = () => { const k = take(ranked()[0], [], 4).length; return k >= 4 ? 4 : k >= 2 ? 2 : 4; };   // 合うできごとが少ない時代は 2まいで はじめる
   function dummies() { const it = quiz.items.map(i => i.ev); quiz.bank = mix([...it.filter((e, i) => it.indexOf(e) === i), ...choose(it, quiz.n === 1 ? 3 : 2)]); }
   function good(ev) {            // できごとの年に合う写真を先に
     const l = state(ev).list, a = l.filter(x => x.r === 0), b = l.filter(x => x.r < 3);
@@ -484,13 +486,14 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
   $("quiz").onclick = e => {
     open(null, [], 0, e.currentTarget);
     quiz = { n: 4, era: tab === "ev" ? f1 : -1, area: tab === "ev" ? f2 : "", ans: "pick", items: [], bank: [] };
+    quiz.n = fits();
     $("m-h").textContent = "なんの写真だろう？"; $("z").hidden = false; $("reg").hidden = true; $("z-y").checked = false;
     deal();
   };
   $("z-all").onclick = deal; $("z-y").addEventListener("change", sheet);
   function qopts() {
     const keep = document.activeElement && document.activeElement.dataset.k;
-    chips($("z-n"), [[1, "1まい"], [4, "4まい"], [6, "6まい"]], quiz.n, v => {
+    chips($("z-n"), [[1, "1まい"], [2, "2まい"], [4, "4まい"], [6, "6まい"]], quiz.n, v => {
       const old = quiz.items; quiz.n = v; quiz.items = old.slice(0, v);
       const add = choose(quiz.items.map(i => i.ev), v - quiz.items.length).map(ev => ({ ev, x: null }));
       quiz.items.push(...add); dummies(); opts(); sheet(); add.forEach(i => fill(i));
@@ -523,7 +526,7 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
     h += '<div class="qg">' + q.items.map((it, i) => `<div class="qi"><div class="ph">${im(it, true)}</div><div class="qa"><b>${one ? R("{答|こた}え") : NO[i]}</b>${pk ? '<div class="bx"></div>' : "<i></i>"}${$("z-y").checked ? `<span class="yr">${R("ヒント：")}${rubyYr(it.ev)}</span>` : ""}</div></div>`).join("") + "</div>";
     if (pk) h += '<div class="qb">' + q.bank.map((e, i) => `<span>${A[i]}　${R(e.nr)}</span>`).join("") + "</div>";
     if (one) h += `<div class="qh">${R("{写真|しゃしん}の{中|なか}に{見|み}えるもの")}</div>${lines(2)}<div class="qh">${R("そう{思|おも}ったわけ")}</div>${lines(3)}`;
-    else if (q.n === 4) h += `<div class="qh">${R("1つえらんで、そう{思|おも}ったわけを{書|か}こう。")}（　　　）</div>${lines(2)}`;
+    else if (q.n < 6) h += `<div class="qh">${R("1つえらんで、そう{思|おも}ったわけを{書|か}こう。")}（　　　）</div>${lines(2)}`;
     h += '<div class="qc">' + R("{写真|しゃしん}の{出典|しゅってん}：") + q.items.map((it, i) => it.x ? (one ? "" : NO[i]) + esc(cut(it.x.by, 40)) + "（" + esc(it.x.lic) + "）" : "").filter(Boolean).join("　") + "、Wikimedia Commons</div>";
     let out = `<div class="pv"><div class="sheet q${q.n}${$("o-ruby").checked ? " rb" : ""}">${h}</div></div>`;
     if ($("o-ans").checked) out += `<div class="pv"><div class="sheet"><div class="s-top"><b>答え：なんの写真だろう？</b></div>` + q.items.map((it, i) => `<div class="ta"><div class="ph">${im(it)}</div><div><b>${one ? "" : NO[i]}${pk ? `<span class="t-ans"> ${A[q.bank.indexOf(it.ev)]}</span>` : ""} ${esc(it.ev.n)}（${esc(yr(it.ev))}）</b><br>${esc(plain(it.ev.t).replace(/[\[\]]/g, ""))}${it.x ? `<br><small>${esc(it.x.short)}</small>` : ""}</div></div>`).join("") + '<div class="t-box">当たったかどうかだけでなく、「写真のどこからそう思ったか」を聞くと、話し合いが広がります。</div></div></div>';

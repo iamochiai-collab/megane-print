@@ -34,6 +34,7 @@ kuromoji.builder({ dicPath: path.join(path.dirname(require.resolve('kuromoji/pac
   const care = new Set(['関東大震災', '満州事変', 'ハンガリー動乱', 'イラン革命', '三・一独立運動', '辛亥革命', 'ロシア革命', 'サラエボ事件', 'プラハの春への軍事介入']);
   // その場で見せる写真の もと(Wikimedia Commons のカテゴリ)。書いてないものは リンクのカテゴリを使う
   const cats = {
+    '東京オリンピック': ['1964_Summer_Olympics_opening_ceremony', '1964_Summer_Olympics_cauldron', '1964_Summer_Olympics'],
     '岩倉使節団': ['Iwakura_Mission'], '児童労働': ['Child_labor_in_the_United_States'], '関東大震災': ['1923_Great_Kantō_earthquake'],
     '世界恐慌': ['Great_Depression_in_the_United_States'], '広島への原爆投下': ['Atomic_bombing_of_Hiroshima'], '第二次世界大戦終結': ['Surrender_of_Japan'],
     'ワシントン大行進': ['March_on_Washington_for_Jobs_and_Freedom'], 'アポロ11号月面着陸': ['Apollo_11'], 'ベルリンの壁崩壊': ['Fall_and_demolition_of_the_Berlin_Wall'],
