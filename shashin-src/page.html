@@ -174,7 +174,7 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
   <div class="in" id="p-in"></div>
 </div>
 <!--QR-->
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script>
 (function () {
   "use strict";
@@ -247,9 +247,9 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
   }
   const text = h => { const d = new DOMParser().parseFromString(h || "", "text/html"); d.querySelectorAll("style,script").forEach(x => x.remove()); return d.body.textContent.replace(/\s+/g, " ").trim(); };
   const cut = (s, n) => s.length > n ? s.slice(0, n) + "…" : s;
-  const OFF = /\b(maps?|karte|flag|logo|stamps?|briefmarke|cartoon|poster|memorial|monument|museum|plaque|grave|cemetery|coin|medal|diagram|chart|graph|book|cover|signature|newspaper|document|letter|statue|replica|model|reenact\w*)\b/i;
+  const OFF = /\b(maps?|karte|flag|logo|stamps?|briefmarke|cartoon|poster|memorial|monument|museum|plaque|grave|cemetery|coin|medal|diagram|chart|graph|book|cover|signature|newspaper|document|letter|statue|replica|model|countries|program(me)?|page|cropped|reenact\w*)\b/i;
   // 印のないできごとでは出さない写真(けが・処刑など)
-  const HIDE = /forc(ed|ible|ibly)[ -]?fe|djuna barnes clipping|corpse|dead bod|execut(ion|ed)|behead|lynch|mutilat|skulls?\b|amput/i;
+  const HIDE = /forc(ed|ible|ibly)[ -]?fe|djuna barnes clipping|corpse|dead bod|execut(ion|ed)|behead|lynch|mutilat|skulls?\b|amput|victims?\b/i;
   const store = new Map();   // できごと → { list, next, cat }
   function state(ev) { if (!store.has(ev)) store.set(ev, { list: [], cat: ev.w ? -1 : 0, next: "", done: !ev.p.length, load: null }); return store.get(ev); }
   function load(ev) {        // つぎの50まいを読む
@@ -275,6 +275,12 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
     }, e => { st.load = null; if (art) { st.cat = 0; st.next = ""; return load(ev); } throw e; });
     return st.load;
   }
+  // 読みこみが重なって出なかった写真は、少し待って2回までやりなおす
+  document.addEventListener("error", e => {
+    const i = e.target; if (i.tagName !== "IMG" || !i.closest(".strip,.pg,.big,.ph")) return;
+    const n = +(i.dataset.n || 0); if (n > 1) return;
+    i.dataset.n = n + 1; const u = i.src; setTimeout(() => { if (i.isConnected && i.src === u) { i.removeAttribute("src"); i.src = u; } }, 2500 * (n + 1));
+  }, true);
   const seen = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     seen.unobserve(e.target); strip(e.target);

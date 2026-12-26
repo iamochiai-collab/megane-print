@@ -75,7 +75,6 @@ kuromoji.builder({ dicPath: path.join(path.dirname(require.resolve('kuromoji/pac
 ガガーリンの宇宙飛行=Yuri Gagarin
 キューバ危機=Cuban Missile Crisis
 ワシントン大行進=March on Washington for Jobs and Freedom
-東京オリンピック=1964 Summer Olympics
 プラハの春への軍事介入=Warsaw Pact invasion of Czechoslovakia
 アポロ11号月面着陸=Apollo 11
 大阪万博=Expo '70
@@ -85,9 +84,7 @@ kuromoji.builder({ dicPath: path.join(path.dirname(require.resolve('kuromoji/pac
 チョルノービリ（チェルノブイリ）原発事故=Chernobyl disaster
 中距離核戦力（INF）全廃条約=Intermediate-Range Nuclear Forces Treaty
 ベルリンの壁崩壊=Fall of the Berlin Wall
-マルタ会談=Malta Summit
 湾岸戦争=Gulf War
-ソ連の解体=Dissolution of the Soviet Union
 阪神・淡路大震災=Great Hanshin earthquake
 アメリカ同時多発テロ=September 11 attacks
 東日本大震災=2011 Tōhoku earthquake and tsunami`.split('\n').map(l => l.split('=')));
