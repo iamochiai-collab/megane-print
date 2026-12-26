@@ -126,7 +126,7 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
 <body>
 <div class="wrap" id="wrap">
   <header>
-    <a class="mp-home mp-inline" href="../" title="メガネプリント教材庫（ほかの教材）へ"><img src="../icon.png?v=2" alt="" onerror="this.remove()">メガネプリント教材庫にもどる</a>
+    <a class="mp-home mp-inline" id="back" href="../" title="メガネプリント教材庫（ほかの教材）へ"><img src="../icon.png?v=2" alt="" onerror="this.remove()">メガネプリント教材庫にもどる</a>
     <h1>歴史の写真さがし</h1>
     <p>できごとの写真を見て、写真を読みとるプリントを作れます。</p>
   </header>
@@ -160,6 +160,7 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
     <div id="z" hidden>
       <h3>写真の数</h3><div class="chips" id="z-n" role="group" aria-label="写真の数"></div>
       <h3>時代</h3><div class="chips" id="z-e" role="group" aria-label="時代"></div>
+      <h3>地域</h3><div class="chips" id="z-r" role="group" aria-label="地域"></div>
       <h3>答え方</h3><div class="chips" id="z-a" role="group" aria-label="答え方"></div>
       <h3>問題の写真</h3><button type="button" class="btn" id="z-all">ぜんぶ入れかえる</button><div id="z-list" style="margin-top:10px"></div>
       <p class="note">写真の中の文字などで、答えがわかることがあります。印刷の前に見てください。</p>
@@ -459,7 +460,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const pool = () => EVENTS.filter(e => !e.c && (quiz.era < 0 || e.e === quiz.era) && (!quiz.area || e.a.includes(quiz.area)));
   function choose(used, k) {     // 時代の中からえらび、足りないときは ほかの時代から
     const out = [];
-    for (const e of [...mix(pool().filter(e => !HARD.includes(e.n))), ...mix(pool()), ...mix(EVENTS.filter(e => !e.c))]) { if (out.length >= k) break; if (![...used, ...out].some(u => near(u, e))) out.push(e); }
+    const near2 = EVENTS.filter(e => !e.c && quiz.area && e.a.includes(quiz.area));      // 同じ地域の ほかの時代
+    for (const e of [...mix(pool().filter(e => !HARD.includes(e.n))), ...mix(pool()), ...mix(near2.filter(e => !HARD.includes(e.n))), ...mix(near2), ...mix(EVENTS.filter(e => !e.c))]) { if (out.length >= k) break; if (![...used, ...out].some(u => near(u, e))) out.push(e); }
     return out;
   }
   function dummies() { const it = quiz.items.map(i => i.ev); quiz.bank = mix([...it.filter((e, i) => it.indexOf(e) === i), ...choose(it, quiz.n === 1 ? 3 : 2)]); }
@@ -495,6 +497,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       quiz.items.push(...add); dummies(); opts(); sheet(); add.forEach(i => fill(i));
     });
     chips($("z-e"), [[-1, "すべて"]].concat(ERAS.map((x, i) => [i, x[0]])), quiz.era, v => { quiz.era = v; deal(); });
+    chips($("z-r"), [["", "日本と世界"], ["日本", "日本にかかわる"], ["世界", "世界"]], quiz.area, v => { quiz.area = v; deal(); });
     chips($("z-a"), [["pick", "ことばからえらぶ"], ["write", "自分で書く"]], quiz.ans, v => { quiz.ans = v; opts(); sheet(); });
     $("z-list").innerHTML = "";
     quiz.items.forEach((it, i) => {
@@ -536,7 +539,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!$("pics").hidden) $("p-b").hidden ? pclose() : grid();
     else if (!$("maker").hidden) close();
   });
+  /* ほかのページから:?from=shakai(社会プリントにもどる)・era=時代の番号・area=日本/世界・make=quiz(すぐ「なんの写真だろう？」) */
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("from") === "shakai") {
+    const b = $("back"); b.href = "https://iamochiai-collab.github.io/Social-worksheet-generator/"; b.title = "";
+    b.lastChild.textContent = "社会プリントにもどる";
+  }
+  if (/^[0-5]$/.test(qs.get("era") || "")) f1 = +qs.get("era");
+  if (["日本", "世界"].includes(qs.get("area"))) f2 = qs.get("area");
   draw();
+  if (qs.get("make") === "quiz") $("quiz").click();
 })();
 </script>
 <!-- ===== メガネプリント教材庫 共通 ===== -->
