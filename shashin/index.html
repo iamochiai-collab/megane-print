@@ -103,6 +103,12 @@ footer{ margin-top:26px; color:var(--sub); font-size:.86rem; }
 .easy{ font-size:5.2mm; }
 .t-ans{ font-weight:700; color:#C04A00; }
 .t-box{ margin:2mm 0 0; padding:2.5mm 4mm; border:.3mm solid #888; border-radius:1.5mm; } .t-l{ margin:1mm 0; overflow-wrap:anywhere; font-size:4mm; line-height:1.55; }
+/* なんの写真だろう？ */
+.qg{ display:grid; gap:4mm 6mm; grid-template-columns:1fr 1fr; flex:none; margin-top:2mm; } .qi{ min-width:0; } .qi .ph{ min-height:0; flex:none; height:66mm; } .q6 .qi .ph{ height:49mm; } .q1 .qg{ grid-template-columns:1fr; } .q1 .qi .ph{ height:104mm; } .q1.rb .qi .ph{ height:88mm; }
+.qa{ display:flex; align-items:center; gap:2mm; margin-top:1.5mm; font-size:4.4mm; line-height:1.5; } .qa i{ flex:1; align-self:flex-end; height:9mm; border-bottom:.3mm solid #111; } .qa .bx{ width:17mm; height:9.5mm; border:.35mm solid #111; border-radius:1mm; } .qa .yr{ margin-left:auto; } .qa i ~ .yr{ flex:none; width:100%; margin:0 0 0 7mm; font-size:3.8mm; line-height:inherit; } .qa:has(i){ flex-wrap:wrap; }
+.qb{ display:flex; flex-wrap:wrap; gap:0 6mm; margin-top:1mm; padding:1.5mm 4mm; border:.35mm solid #555; border-radius:1.5mm; font-size:4.5mm; flex:none; } .qc{ margin-top:auto; padding-top:2mm; font-size:2.7mm; line-height:1.4; color:#444; overflow-wrap:anywhere; flex:none; }
+.ta{ display:grid; grid-template-columns:34mm 1fr; gap:4mm; margin-top:3mm; font-size:3.9mm; line-height:1.5; overflow-wrap:anywhere; } .ta .ph{ min-height:0; height:25mm; } .ta b{ font-size:4.7mm; } .ta small{ font-size:3mm; color:#444; }
+.qr-row{ display:grid; grid-template-columns:72px 1fr; gap:10px; padding:10px 0; border-top:1px solid var(--line); } .qr-row > div:first-child{ height:72px; background:#EDF1F4; border-radius:8px; overflow:hidden; } .qr-row img{ width:100%; height:100%; object-fit:cover; display:block; } .qr-row select{ width:100%; min-height:42px; padding:4px 8px; border:2px solid var(--line); border-radius:8px; background:#fff; } .qr-row .chips{ margin-top:6px; } .qr-row .btn{ padding:4px 10px; font-size:.9rem; min-height:40px; }
 body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media print{ #pics{ display:none !important; } }
 @media (max-width:760px){
   .grid{ grid-template-columns:minmax(0,1fr); }
@@ -133,7 +139,7 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
     <div class="chips" id="f1" role="group"></div>
     <div class="chips" id="f2" role="group" aria-label="地域"></div>
   </div>
-  <div class="res"><p id="count" aria-live="polite"></p><button type="button" class="btn" id="blank">どの写真にも使えるプリント</button></div>
+  <div class="res"><p id="count" aria-live="polite"></p><div class="acts" style="margin:0"><button type="button" class="btn primary" id="quiz">「なんの写真だろう？」プリント</button><button type="button" class="btn" id="blank">どの写真にも使えるプリント</button></div></div>
   <main id="list" role="tabpanel"></main>
   <section class="teacher">
     <h2>先生へ</h2>
@@ -151,6 +157,15 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
 <div id="maker" role="dialog" aria-modal="true" aria-labelledby="m-h" hidden>
   <div class="bar"><h2 id="m-h"></h2><button type="button" class="btn" id="m-x">とじる</button><button type="button" class="btn primary" id="m-p">印刷する</button></div>
   <div class="opts" id="opts">
+    <div id="z" hidden>
+      <h3>写真の数</h3><div class="chips" id="z-n" role="group" aria-label="写真の数"></div>
+      <h3>時代</h3><div class="chips" id="z-e" role="group" aria-label="時代"></div>
+      <h3>答え方</h3><div class="chips" id="z-a" role="group" aria-label="答え方"></div>
+      <h3>問題の写真</h3><button type="button" class="btn" id="z-all">ぜんぶ入れかえる</button><div id="z-list" style="margin-top:10px"></div>
+      <p class="note">写真の中の文字などで、答えがわかることがあります。印刷の前に見てください。</p>
+      <h3>つけるもの</h3><label class="ck"><input type="checkbox" id="z-y">年のヒント</label>
+    </div>
+    <div id="reg">
     <h3>プリントの形</h3>
     <div class="chips" id="o-form" role="group" aria-label="プリントの形"></div>
     <h3>写真</h3>
@@ -159,6 +174,7 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media prin
     <h3>写真の出典</h3>
     <input type="text" id="o-src" maxlength="300" aria-label="写真の出典" placeholder="例：〇〇図書館">
     <h3>つけるもの</h3>
+    </div>
     <label class="ck"><input type="checkbox" id="o-ruby">ふりがな</label>
     <label class="ck" id="l-bank"><input type="checkbox" id="o-bank" checked>ことばのヒント</label>
     <label class="ck" id="l-qr"><input type="checkbox" id="o-qr">写真ページのQRコード</label>
@@ -329,6 +345,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     url.then(u => { img.src = u; }, () => {});
     box.querySelector(".acts button").onclick = () => {
       const from = pback, s = slot || 0;
+      if (quiz) { quiz.items[s] = { ev, x }; dummies(); pback = null; pclose(); $("wrap").inert = true; opts(); sheet(); $("m-x").focus(); large(x).then(sheet, () => {}); return; }
       if ($("maker").hidden) open(ev, ev.l.map(l => [l[0] + "：" + l[1], l[2]]), ev.c, from);
       pback = null; pclose(); $("wrap").inert = true;
       drop(s); photo[s] = x.big || x.thumb; pick[s] = x;
@@ -353,6 +370,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function open(ev, ls, c, from) {
     cur = ev; links = base = ls; li = 0; warn = c; back = from;
     drop(0); drop(1);
+    quiz = null; $("z").hidden = true; $("reg").hidden = false;
     $("m-h").textContent = ev ? ev.n + "のプリント" : "写真を読みとるプリント";
     $("o-src").value = "";
     $("o-qr").checked = ls.length > 0 && !c;      // つらい写真が出るページは、はじめは QR をつけない
@@ -365,6 +383,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (back && back.isConnected) back.focus();
   }
   function opts() {
+    if (quiz) return qopts();
     chips($("o-form"), FORMS, form, v => { form = v; if (v !== "c" && pick[1]) { drop(1); credit(); } if (v === "e") $("o-ruby").checked = true; opts(); sheet(); });
     $("o-photo").innerHTML = "";
     for (let i = 0; i < (form === "c" ? 2 : 1); i++) {
@@ -385,6 +404,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function qr(u) { const q = qrcode(0, "M"); q.addData(encodeURI(decodeURI(u))); q.make(); return q.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); }
   const lines = n => '<div class="ln">' + "<i></i>".repeat(n) + "</div>";
   function sheet() {
+    if (quiz) return qsheet();
     let no = 0;
     const H = t => `<div class="qh"><span class="no">${++no}</span>${R(t)}</div>`;
     const ph = i => `<div class="ph">${photo[i] ? `<img src="${esc(photo[i])}" alt="">` : R("{写真|しゃしん}" + (form === "c" ? "①②"[i] : ""))}</div>`;
@@ -427,6 +447,83 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if ($("maker").hidden) return;
     const mm = 96 / 25.4, w = Math.min($("view").clientWidth - 24, 720), k = w / (210 * mm);
     document.querySelectorAll(".pv").forEach(p => { p.style.width = 210 * mm * k + "px"; p.style.height = 296 * mm * k + "px"; p.firstChild.style.transform = "scale(" + k + ")"; });
+  }
+  /* ===== なんの写真だろう？ ===== */
+  let quiz = null;
+  // 写真だけでは見分けにくい組は、同じプリントに入れない
+  const NEAR = [["第一次世界大戦", "第一次世界大戦の塹壕戦", "ベルサイユ条約"], ["ヤルタ会談", "ポツダム会談"], ["広島への原爆投下", "長崎への原爆投下"], ["世界恐慌", "ウォール街の株価大暴落"], ["第二次世界大戦終結", "占領下の日本", "東京裁判", "サンフランシスコ平和条約"], ["リンカーン大統領", "アメリカ南北戦争"], ["ペリー来航", "幕末の日本（ベアト撮影）"], ["中距離核戦力（INF）全廃条約", "マルタ会談", "ソ連の解体"], ["ナチスの政権獲得", "ベルリンオリンピック", "日独伊三国同盟"], ["ベルリン封鎖", "ベルリンの壁崩壊"], ["日清戦争", "日露戦争"], ["関東大震災", "東京大空襲など東京への空襲"], ["日中戦争", "満州事変"]];
+  const near = (a, b) => a === b || NEAR.some(g => g.includes(a.n) && g.includes(b.n));
+  const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pool = () => EVENTS.filter(e => !e.c && (quiz.era < 0 || e.e === quiz.era) && (!quiz.area || e.a.includes(quiz.area)));
+  function choose(used, k) {     // 時代の中からえらび、足りないときは ほかの時代から
+    const out = [];
+    for (const e of [...mix(pool()), ...mix(EVENTS.filter(e => !e.c))]) { if (out.length >= k) break; if (![...used, ...out].some(u => near(u, e))) out.push(e); }
+    return out;
+  }
+  function dummies() { const it = quiz.items.map(i => i.ev); quiz.bank = mix([...it.filter((e, i) => it.indexOf(e) === i), ...choose(it, quiz.n === 1 ? 3 : 2)]); }
+  function good(ev) {            // できごとの年に合う写真を先に
+    const l = state(ev).list, a = l.filter(x => x.r === 0), b = l.filter(x => x.r < 3);
+    return a.length ? a.slice(0, 8) : b.length ? b.slice(0, 8) : l.slice(0, 4);
+  }
+  function large(x) { return x.big ? Promise.resolve(x.big) : api("&iiurlwidth=960&titles=" + encodeURIComponent(x.title)).then(j => x.big = j.query.pages[0].imageinfo[0].thumburl); }
+  function fill(it, next) {      // 問題に写真を入れる。next = 同じできごとの べつの写真
+    const q = quiz, live = () => quiz === q && q.items.includes(it);
+    it.err = 0;
+    (state(it.ev).list.length ? Promise.resolve() : load(it.ev)).then(() => {
+      if (!live()) return;
+      const g = good(it.ev); if (!g.length) throw 0;
+      it.x = next && it.x ? g[(g.indexOf(it.x) + 1) % g.length] : g[Math.floor(Math.random() * Math.min(4, g.length))];
+      opts(); sheet();
+      const x = it.x; return large(x).then(() => { if (live() && it.x === x) sheet(); }, () => {});
+    }).catch(() => { if (live()) { it.err = 1; opts(); sheet(); } });
+  }
+  function deal() { quiz.items = choose([], quiz.n).map(ev => ({ ev, x: null })); dummies(); opts(); sheet(); quiz.items.forEach(i => fill(i)); }
+  $("quiz").onclick = e => {
+    open(null, [], 0, e.currentTarget);
+    quiz = { n: 4, era: tab === "ev" ? f1 : -1, area: tab === "ev" ? f2 : "", ans: "pick", items: [], bank: [] };
+    $("m-h").textContent = "なんの写真だろう？"; $("z").hidden = false; $("reg").hidden = true; $("z-y").checked = false;
+    deal();
+  };
+  $("z-all").onclick = deal; $("z-y").addEventListener("change", sheet);
+  function qopts() {
+    const keep = document.activeElement && document.activeElement.dataset.k;
+    chips($("z-n"), [[1, "1まい"], [4, "4まい"], [6, "6まい"]], quiz.n, v => {
+      const old = quiz.items; quiz.n = v; quiz.items = old.slice(0, v);
+      const add = choose(quiz.items.map(i => i.ev), v - quiz.items.length).map(ev => ({ ev, x: null }));
+      quiz.items.push(...add); dummies(); opts(); sheet(); add.forEach(i => fill(i));
+    });
+    chips($("z-e"), [[-1, "すべて"]].concat(ERAS.map((x, i) => [i, x[0]])), quiz.era, v => { quiz.era = v; deal(); });
+    chips($("z-a"), [["pick", "ことばからえらぶ"], ["write", "自分で書く"]], quiz.ans, v => { quiz.ans = v; opts(); sheet(); });
+    $("z-list").innerHTML = "";
+    quiz.items.forEach((it, i) => {
+      const d = document.createElement("div"); d.className = "qr-row";
+      d.innerHTML = `<div>${it.x ? `<img src="${esc(it.x.thumb)}" alt="">` : ""}</div><div><select data-k="s${i}" aria-label="${i + 1}番のできごと">${EVENTS.map((e, j) => `<option value="${j}"${e === it.ev ? " selected" : ""}>${esc(e.n)}${e.c ? "（先に写真を確認）" : ""}</option>`).join("")}</select><div class="chips"><button type="button" class="btn" data-k="n${i}">べつの写真</button><button type="button" class="btn" data-k="w${i}">一覧からえらぶ</button></div>${it.err ? '<p class="note warn">写真を読みこめませんでした。</p>' : ""}</div>`;
+      const [n, w] = d.querySelectorAll("button");
+      d.querySelector("select").onchange = e => {
+        const ev = EVENTS[e.target.value];
+        if (ev.c) { e.target.value = EVENTS.indexOf(it.ev); return view(ev, i, null); }    // 注意を読んで、一覧からえらぶ
+        const x = { ev, x: null }; quiz.items[i] = x; dummies(); sheet(); fill(x);
+      };
+      n.onclick = () => it.ev.c ? view(it.ev, i, null) : fill(it, true);
+      w.onclick = () => view(it.ev, i, w);
+      $("z-list").appendChild(d);
+    });
+    if (keep) { const b = document.querySelector(`[data-k="${keep}"]`); if (b) b.focus(); }
+  }
+  function qsheet() {
+    const q = quiz, one = q.n === 1, NO = "①②③④⑤⑥", A = "アイウエオカキク", pk = q.ans === "pick", yr = e => e.y + (/\d$/.test(e.y) ? "年" : "");
+    const im = (it, big) => it.x ? `<img src="${esc(big && it.x.big || it.x.thumb)}" alt="">` : it.err ? "写真を読みこめませんでした" : "写真を読みこんでいます…";
+    const rubyYr = e => esc(e.y).replace(/年代$/, "") + (e.y.endsWith("年代") ? R("{年代|ねんだい}") : /\d$/.test(e.y) ? R("{年|ねん}") : "");
+    let h = `<div class="s-top"><b>${R("なんの{写真|しゃしん}だろう？")}</b><span>${R("{名前|なまえ}")}</span></div>`;
+    h += `<div class="qh">${R(pk ? "{写真|しゃしん}をよく{見|み}て、{下|した}のことばからえらび、{記号|きごう}を{書|か}こう。" : "{写真|しゃしん}をよく{見|み}て、なんの{写真|しゃしん}か{書|か}こう。")}</div>`;
+    h += '<div class="qg">' + q.items.map((it, i) => `<div class="qi"><div class="ph">${im(it, true)}</div><div class="qa"><b>${one ? R("{答|こた}え") : NO[i]}</b>${pk ? '<div class="bx"></div>' : "<i></i>"}${$("z-y").checked ? `<span class="yr">${R("ヒント：")}${rubyYr(it.ev)}</span>` : ""}</div></div>`).join("") + "</div>";
+    if (pk) h += '<div class="qb">' + q.bank.map((e, i) => `<span>${A[i]}　${R(e.nr)}</span>`).join("") + "</div>";
+    if (one) h += `<div class="qh">${R("{写真|しゃしん}の{中|なか}に{見|み}えるもの")}</div>${lines(2)}<div class="qh">${R("そう{思|おも}ったわけ")}</div>${lines(3)}`;
+    else if (q.n === 4) h += `<div class="qh">${R("1つえらんで、そう{思|おも}ったわけを{書|か}こう。")}（　　　）</div>${lines(2)}`;
+    h += '<div class="qc">' + R("{写真|しゃしん}の{出典|しゅってん}：") + q.items.map((it, i) => it.x ? (one ? "" : NO[i]) + esc(cut(it.x.by, 40)) + "（" + esc(it.x.lic) + "）" : "").filter(Boolean).join("　") + "、Wikimedia Commons</div>";
+    let out = `<div class="pv"><div class="sheet q${q.n}${$("o-ruby").checked ? " rb" : ""}">${h}</div></div>`;
+    if ($("o-ans").checked) out += `<div class="pv"><div class="sheet"><div class="s-top"><b>答え：なんの写真だろう？</b></div>` + q.items.map((it, i) => `<div class="ta"><div class="ph">${im(it)}</div><div><b>${one ? "" : NO[i]}${pk ? `<span class="t-ans"> ${A[q.bank.indexOf(it.ev)]}</span>` : ""} ${esc(it.ev.n)}（${esc(yr(it.ev))}）</b><br>${esc(plain(it.ev.t).replace(/[\[\]]/g, ""))}${it.x ? `<br><small>${esc(it.x.short)}</small>` : ""}</div></div>`).join("") + '<div class="t-box">当たったかどうかだけでなく、「写真のどこからそう思ったか」を聞くと、話し合いが広がります。</div></div></div>';
+    $("view").innerHTML = out; fit();
   }
   addEventListener("resize", fit);
   ["o-ruby", "o-bank", "o-qr", "o-ans"].forEach(i => $(i).addEventListener("change", () => { opts(); sheet(); }));
