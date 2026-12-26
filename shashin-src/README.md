@@ -13,5 +13,5 @@ python3 page.py      # shashin/index.html
 ```
 
 data.js を変えたら、page.html の `data.js?v=` の数字を上げる。
-その場で見せる写真は、Wikimedia Commons の API から読む。カテゴリは build.js の `cats`。
+その場で見せる写真は、英語版 Wikipedia の記事で使われているもの（build.js の `wiki`）→ Wikimedia Commons のカテゴリ（`cats`）の順に、API から読む。
 紙に学年は書かない。つらい写真が出やすいもの（data の c:1）は、はじめは QR コードをつけない。

@@ -31,7 +31,7 @@ kuromoji.builder({ dicPath: path.join(path.dirname(require.resolve('kuromoji/pac
   const info = new Map(rd('dekigoto.txt').filter(l => !l.startsWith('#')).map(l => { const r = l.split('|'); return [r[0], r]; }));
   const same = { '岩倉使節団・女子留学': '岩倉使節団' };
   // シートに「授業前に写真の内容を確認」がなくても、つらい写真が出やすいので印をつける
-  const care = new Set(['関東大震災', '満州事変', 'ハンガリー動乱', 'イラン革命']);
+  const care = new Set(['関東大震災', '満州事変', 'ハンガリー動乱', 'イラン革命', '三・一独立運動', '辛亥革命', 'ロシア革命', 'サラエボ事件', 'プラハの春への軍事介入']);
   // その場で見せる写真の もと(Wikimedia Commons のカテゴリ)。書いてないものは リンクのカテゴリを使う
   const cats = {
     '岩倉使節団': ['Iwakura_Mission'], '児童労働': ['Child_labor_in_the_United_States'], '関東大震災': ['1923_Great_Kantō_earthquake'],
@@ -40,6 +40,58 @@ kuromoji.builder({ dicPath: path.join(path.dirname(require.resolve('kuromoji/pac
     'アメリカ南北戦争': ['American_Civil_War', 'Battle_of_Gettysburg'], 'リンカーン大統領': ['Abraham_Lincoln', 'Abraham_Lincoln_by_year'], 'スエズ運河': ['Suez_Canal_in_the_19th_century', 'Suez_Canal'],
     'ベトナム戦争': ['Vietnam_War_in_1968'], '朝鮮戦争': ['Photographs_of_the_Korean_War'], 'アメリカ同時多発テロ': ['September_11_attacks_at_the_World_Trade_Center'],
     '東日本大震災': ['2011_Tōhoku_earthquake_damage', '2011_Tōhoku_earthquake'] };
+  // 先に出す写真: 英語版 Wikipedia の記事に使われているもの(代表的な写真が多い)
+  const wiki = Object.fromEntries(`ロンドン万国博覧会=Great Exhibition
+アメリカ南北戦争=American Civil War
+リンカーン大統領=Abraham Lincoln
+アメリカ大陸横断鉄道=First transcontinental railroad
+辛亥革命=1911 Revolution
+女性参政権運動=Suffragette
+タイタニック号の沈没=Titanic
+第一次世界大戦=World War I
+ロシア革命=Russian Revolution
+ベルサイユ条約=Treaty of Versailles
+国際連盟=League of Nations
+アメリカの禁酒法=Prohibition in the United States
+関東大震災=1923 Great Kantō earthquake
+ドイツのハイパーインフレ=Hyperinflation in the Weimar Republic
+ナチスの政権獲得=Adolf Hitler's rise to power
+世界恐慌=Great Depression in the United States
+ベルリンオリンピック=1936 Summer Olympics
+日独伊三国同盟=Tripartite Pact
+ロンドン空襲=The Blitz
+真珠湾攻撃=Attack on Pearl Harbor
+ノルマンディー上陸作戦=Normandy landings
+ヤルタ会談=Yalta Conference
+東京大空襲など東京への空襲=Bombing of Tokyo (10 March 1945)
+沖縄戦=Battle of Okinawa
+ポツダム会談=Potsdam Conference
+第二次世界大戦終結=Surrender of Japan
+占領下の日本=Occupation of Japan
+マーシャル・プラン=Marshall Plan
+ベルリン封鎖=Berlin Blockade
+朝鮮戦争=Korean War
+ベトナム戦争=Vietnam War
+ガガーリンの宇宙飛行=Yuri Gagarin
+キューバ危機=Cuban Missile Crisis
+ワシントン大行進=March on Washington for Jobs and Freedom
+東京オリンピック=1964 Summer Olympics
+プラハの春への軍事介入=Warsaw Pact invasion of Czechoslovakia
+アポロ11号月面着陸=Apollo 11
+大阪万博=Expo '70
+ニクソン訪中=1972 visit by Richard Nixon to China
+石油危機=1973 oil crisis
+イラン革命=Iranian Revolution
+チョルノービリ（チェルノブイリ）原発事故=Chernobyl disaster
+中距離核戦力（INF）全廃条約=Intermediate-Range Nuclear Forces Treaty
+ベルリンの壁崩壊=Fall of the Berlin Wall
+マルタ会談=Malta Summit
+湾岸戦争=Gulf War
+ソ連の解体=Dissolution of the Soviet Union
+阪神・淡路大震災=Great Hanshin earthquake
+アメリカ同時多発テロ=September 11 attacks
+東日本大震災=2011 Tōhoku earthquake and tsunami`.split('\n').map(l => l.split('=')));
+  for (const k of Object.keys(wiki)) if (!info.has(k)) throw new Error('wiki の名前ちがい: ' + k);
   // 同じ年の中の順(月)
   const month = { 'ヤルタ会談': 2, '東京大空襲など東京への空襲': 3, '沖縄戦': 4, 'ポツダム会談': 7, '広島への原爆投下': 8, '長崎への原爆投下': 8.5, '第二次世界大戦終結': 9, '占領下の日本': 10, 'ニュルンベルク裁判': 11 };
   const ev = new Map();
@@ -56,6 +108,7 @@ kuromoji.builder({ dicPath: path.join(path.dirname(require.resolve('kuromoji/pac
   }
   for (const e of ev.values()) {
     e.p = cats[e.n] || e.l.map(l => l[2].split('/wiki/Category:')[1]).filter(Boolean);
+    if (wiki[e.n]) e.w = wiki[e.n];
     if (!e.p.length) console.log('写真なし', e.n);
   }
   const site = rd('sheet-site.tsv').slice(1).map(l => { const [k, a, n, w, u, b] = l.split('\t'); return { k, a, n, w, u, b: b.replace(/。?授業前に写真の内容を確認/, ''), c: b.includes('授業前') ? 1 : 0 }; });
