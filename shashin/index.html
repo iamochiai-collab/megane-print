@@ -452,12 +452,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   let quiz = null;
   // 写真だけでは見分けにくい組は、同じプリントに入れない
   const NEAR = [["第一次世界大戦", "第一次世界大戦の塹壕戦", "ベルサイユ条約"], ["ヤルタ会談", "ポツダム会談"], ["広島への原爆投下", "長崎への原爆投下"], ["世界恐慌", "ウォール街の株価大暴落"], ["第二次世界大戦終結", "占領下の日本", "東京裁判", "サンフランシスコ平和条約"], ["リンカーン大統領", "アメリカ南北戦争"], ["ペリー来航", "幕末の日本（ベアト撮影）"], ["中距離核戦力（INF）全廃条約", "マルタ会談", "ソ連の解体"], ["ナチスの政権獲得", "ベルリンオリンピック", "日独伊三国同盟"], ["ベルリン封鎖", "ベルリンの壁崩壊"], ["日清戦争", "日露戦争"], ["関東大震災", "東京大空襲など東京への空襲"], ["日中戦争", "満州事変"]];
+  // 会議や調印など、写真を見ても当てにくいもの。自動では後まわしにする(先生はえらべる)
+  const HARD = ["クリミア戦争", "ドイツ帝国の成立・ビスマルク", "五・四運動", "ベルサイユ条約", "国際連盟", "日独伊三国同盟", "ポツダム会談", "東京裁判", "占領下の日本", "マーシャル・プラン", "サンフランシスコ平和条約", "アジア・アフリカ会議", "キューバ危機", "中距離核戦力（INF）全廃条約", "マルタ会談", "ソ連の解体"];
   const near = (a, b) => a === b || NEAR.some(g => g.includes(a.n) && g.includes(b.n));
   const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pool = () => EVENTS.filter(e => !e.c && (quiz.era < 0 || e.e === quiz.era) && (!quiz.area || e.a.includes(quiz.area)));
   function choose(used, k) {     // 時代の中からえらび、足りないときは ほかの時代から
     const out = [];
-    for (const e of [...mix(pool()), ...mix(EVENTS.filter(e => !e.c))]) { if (out.length >= k) break; if (![...used, ...out].some(u => near(u, e))) out.push(e); }
+    for (const e of [...mix(pool().filter(e => !HARD.includes(e.n))), ...mix(pool()), ...mix(EVENTS.filter(e => !e.c))]) { if (out.length >= k) break; if (![...used, ...out].some(u => near(u, e))) out.push(e); }
     return out;
   }
   function dummies() { const it = quiz.items.map(i => i.ev); quiz.bank = mix([...it.filter((e, i) => it.indexOf(e) === i), ...choose(it, quiz.n === 1 ? 3 : 2)]); }
