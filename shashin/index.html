@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>歴史の写真さがし｜メガネプリント</title>
+<meta name="description" content="ペリー来航からアメリカ同時多発テロまで、歴史の写真が見られるページを、できごとやサイトからさがせます。写真を読みとるプリントも作れます。無料・登録なし。">
+<link rel="icon" href="../icon.png?v=2">
+<link rel="apple-touch-icon" href="../icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>@page{ size:A4 portrait; margin:0; }</style>
+<style>
+:root{ --paper:#F6F9FB; --grid:#DCE7EE; --ink:#3A231C; --sub:#6A5A52; --card:#fff; --line:#C8D5DE; --hover:#F0F5F8; --c:#A87F00; --cd:#735600; --soft:#FFF8E0; --care:#A3341F; }
+*{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+html{ touch-action:manipulation; -webkit-text-size-adjust:100%; }
+body{ margin:0; color:var(--ink); background-color:var(--paper); background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px); background-size:24px 24px; font-family:"BIZ UDPGothic",system-ui,sans-serif; line-height:1.7; touch-action:manipulation; }
+button,input,select{ font:inherit; color:inherit; }
+button{ cursor:pointer; }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ outline:3px solid #2B66AE; outline-offset:2px; }
+.wrap{ max-width:1080px; margin:0 auto; padding:18px 16px 80px; }
+header{ padding:10px 0 4px; }
+h1{ margin:14px 0 2px; font-size:clamp(1.7rem,5vw,2.4rem); line-height:1.3; }
+header p{ margin:0; color:var(--sub); }
+.tabs{ display:flex; gap:8px; margin:22px 0 0; }
+.tabs button{ flex:1; max-width:260px; min-height:50px; border:2px solid var(--c); border-radius:12px 12px 0 0; border-bottom:0; background:#fff; color:var(--cd); font-weight:700; }
+.tabs button[aria-selected=true]{ background:var(--cd); border-color:var(--cd); color:#fff; }
+.find{ background:#fff; border:2px solid var(--cd); border-radius:0 12px 12px 12px; padding:16px; }
+.find input[type=search]{ width:100%; min-height:48px; padding:8px 14px; border:2px solid var(--line); border-radius:10px; background:#fff; font-size:1.05rem; }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.chip{ min-height:42px; padding:4px 14px; border:2px solid var(--line); border-radius:999px; background:#fff; font-weight:700; font-size:.94rem; }
+.chip:hover{ background:var(--soft); }
+.chip[aria-pressed=true]{ background:var(--cd); border-color:var(--cd); color:#fff; }
+.res{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 0; }
+.res p{ margin:0; font-weight:700; }
+.btn{ min-height:44px; padding:6px 16px; border:2px solid var(--cd); border-radius:10px; background:#fff; color:var(--cd); font-weight:700; }
+.btn:hover{ background:var(--soft); }
+.btn.primary{ background:var(--cd); color:#fff; } .btn.primary:hover{ background:#574100; }
+h2.era{ margin:30px 0 12px; font-size:1.3rem; color:var(--cd); }
+.grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.card{ display:flex; flex-direction:column; padding:14px 16px 16px; background:#fff; border:1px solid var(--line); border-radius:12px; }
+.card .y{ color:var(--cd); font-weight:700; }
+.card h3{ margin:0; font-size:1.2rem; line-height:1.45; }
+.card p{ margin:6px 0 0; }
+.care{ align-self:flex-start; margin-top:6px; padding:1px 10px; border:2px solid var(--care); border-radius:6px; color:var(--care); font-weight:700; font-size:.86rem; }
+.links{ list-style:none; margin:10px 0 14px; padding:0; }
+.links a{ display:block; padding:9px 0; border-top:1px solid var(--line); color:#1F529C; font-weight:700; overflow-wrap:anywhere; }
+.links a small{ display:inline-block; width:100%; text-decoration:none; color:var(--sub); font-weight:400; }
+.card .btn{ margin-top:auto; align-self:flex-start; }
+.none{ padding:24px; background:#fff; border:2px dashed var(--line); border-radius:12px; text-align:center; }
+.teacher{ margin-top:36px; padding:16px 20px; background:#fff; border:1px solid var(--line); border-radius:12px; }
+.teacher h2{ margin:0 0 6px; font-size:1.2rem; } .teacher ul{ margin:0; padding-left:1.4em; } .teacher li{ margin:.35em 0; }
+footer{ margin-top:26px; color:var(--sub); font-size:.86rem; }
+/* プリントを作る画面 */
+#maker{ position:fixed; inset:0; z-index:60; display:grid; grid-template:auto minmax(0,1fr) / 330px minmax(0,1fr); background:#E9EEF1; }
+.bar{ grid-column:1/-1; display:flex; align-items:center; gap:10px; padding:8px 14px; padding-top:max(8px,env(safe-area-inset-top)); background:#fff; border-bottom:1px solid var(--line); }
+.bar h2{ flex:1; margin:0; font-size:1.1rem; line-height:1.35; }
+.opts{ overflow-y:auto; padding:14px 16px 24px; background:#fff; border-right:1px solid var(--line); }
+.opts h3{ margin:16px 0 6px; font-size:1rem; } .opts h3:first-child{ margin-top:0; }
+.opts .chips{ margin-top:0; } .opts .chip{ border-radius:10px; }
+.opts label.ck{ display:flex; align-items:center; gap:10px; min-height:44px; } .ck input{ width:22px; height:22px; flex:none; accent-color:var(--cd); }
+.opts input[type=text]{ width:100%; min-height:44px; padding:6px 10px; border:2px solid var(--line); border-radius:10px; }
+.opts .note{ margin:6px 0 0; color:var(--sub); font-size:.88rem; } .opts .warn{ color:var(--care); font-weight:700; }
+.file{ position:relative; display:inline-block; overflow:hidden; } .file input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; } .file:focus-within .btn{ outline:3px solid #2B66AE; }
+.file .btn{ display:inline-flex; align-items:center; }
+#view{ overflow:auto; padding:18px; }
+.pv{ position:relative; margin:0 auto 18px; background:#fff; box-shadow:0 2px 12px rgba(40,50,60,.2); overflow:hidden; }
+/* 紙 */
+.sheet{ width:210mm; height:296mm; padding:11mm 13mm 10mm; display:flex; flex-direction:column; background:#fff; color:#111; font-size:4.6mm; line-height:1.6; transform-origin:0 0; overflow:hidden; }
+.sheet.rb{ line-height:2.05; }
+.sheet rt{ font-size:.5em; font-weight:400; }
+.s-top,.s-ev,.src,.qh,.boxes,.pick{ flex-shrink:0; }
+.s-top{ display:flex; align-items:flex-end; gap:6mm; } .s-top b{ flex:1; font-size:6.6mm; line-height:1.4; } .s-top span{ width:68mm; border-bottom:.3mm solid #111; font-size:4.2mm; line-height:1.5; }
+.s-ev{ margin:2mm 0 2.5mm; font-size:5.2mm; font-weight:700; line-height:inherit; }
+.ph{ position:relative; flex:0 1 84mm; min-height:52mm; border:.35mm solid #555; display:flex; align-items:center; justify-content:center; color:#777; font-size:4.2mm; overflow:hidden; } .ph img{ width:100%; height:100%; object-fit:contain; }
+.two{ flex:0 1 74mm; min-height:46mm; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr); gap:4mm; } .two .ph{ min-height:0; }
+.src{ display:flex; align-items:center; gap:4mm; min-height:8mm; margin-top:1.5mm; font-size:3.6mm; line-height:1.4; } .src > div:first-child{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.qr{ display:flex; align-items:center; gap:2mm; } .qr svg{ width:21mm; height:21mm; display:block; }
+.qh{ margin:2.5mm 0 1mm; font-weight:700; font-size:4.9mm; line-height:inherit; } .no{ display:inline-block; min-width:7mm; margin-right:2mm; border:.35mm solid #111; border-radius:50%; width:7mm; height:7mm; text-align:center; line-height:6.4mm; font-size:4.4mm; }
+.boxes{ display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; } .boxes div{ height:25mm; border:.3mm solid #555; border-radius:1.5mm; padding:0 2.5mm; font-weight:700; }
+.easy .boxes div{ height:26mm; }
+.bl{ display:inline-block; min-width:30mm; border:.35mm solid #111; border-radius:1mm; height:8.4mm; vertical-align:middle; text-align:center; line-height:7.6mm; }
+.easy .bl{ min-width:40mm; height:10mm; }
+.rb .cz{ line-height:2.65; } .cz{ line-height:2.1; }
+.bk{ display:inline-block; margin:1mm 0 0; padding:0 4mm; border:.3mm dashed #555; border-radius:1.5mm; } .bk span{ margin:0 3mm; }
+.ln{ flex:1 0 auto; display:flex; flex-direction:column; } .ln i{ flex:1 0 8.5mm; max-height:13mm; border-bottom:.25mm solid #888; }
+.pick{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:2mm 6mm; font-size:4.9mm; } .pick b{ margin-right:4mm; }
+.easy{ font-size:5.2mm; }
+.t-ans{ font-weight:700; color:#C04A00; }
+.t-box{ margin:2mm 0 0; padding:2.5mm 4mm; border:.3mm solid #888; border-radius:1.5mm; } .t-l{ margin:1mm 0; overflow-wrap:anywhere; font-size:4mm; line-height:1.55; }
+body.making{ overflow:hidden; } body.making .mv-tab{ display:none; }
+@media (max-width:760px){
+  .grid{ grid-template-columns:minmax(0,1fr); }
+  .wrap{ padding-right:26px; }
+  #maker{ grid-template:auto minmax(0,50fr) minmax(0,50fr) / minmax(0,1fr); } .opts{ border-right:0; border-top:1px solid var(--line); order:3; } #view{ padding:10px; }
+  .bar h2{ font-size:1rem; } .bar .btn{ padding:6px 12px; }
+}
+@media print{
+  html,body{ background:none; } body.making{ overflow:visible; } body.making .wrap, .bar, .opts{ display:none !important; }
+  #maker{ position:static; display:block; background:none; } #view{ overflow:visible; padding:0; }
+  .pv{ width:auto !important; height:auto !important; margin:0; box-shadow:none; overflow:visible; break-after:page; } .pv:last-child{ break-after:auto; } .sheet{ transform:none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header>
+    <a class="mp-home mp-inline" href="../" title="メガネプリント教材庫（ほかの教材）へ"><img src="../icon.png?v=2" alt="" onerror="this.remove()">メガネプリント教材庫にもどる</a>
+    <h1>歴史の写真さがし</h1>
+    <p>歴史の写真が見られるページをさがして、写真を読みとるプリントを作れます。</p>
+  </header>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="t-ev" aria-controls="list" aria-selected="true">できごとから</button>
+    <button type="button" role="tab" id="t-st" aria-controls="list" aria-selected="false">サイトから</button>
+  </div>
+  <div class="find">
+    <input type="search" id="q" autocomplete="off" aria-label="ことばでさがす">
+    <div class="chips" id="f1" role="group"></div>
+    <div class="chips" id="f2" role="group" aria-label="地域"></div>
+  </div>
+  <div class="res"><p id="count" aria-live="polite"></p><button type="button" class="btn" id="blank">どの写真にも使えるプリント</button></div>
+  <main id="list" role="tabpanel"></main>
+  <section class="teacher">
+    <h2>先生へ</h2>
+    <ul>
+      <li>写真は、それぞれのサイトで見ます。このページには写真をのせていません。</li>
+      <li>「先に写真を確認」の印があるものは、戦争や災害などのつらい写真が出ることがあります。印がないものも、見せる前に一度開いてたしかめてください。</li>
+      <li>写真を印刷したり配ったりするときは、そのサイトの利用条件と、写真ごとのライセンスをたしかめてください。</li>
+      <li>プリントに入れた写真は、この端末の中だけで使います。どこにも送りません。</li>
+    </ul>
+  </section>
+  <footer>メガネプリント教材庫</footer>
+</div>
+<div id="maker" role="dialog" aria-modal="true" aria-labelledby="m-h" hidden>
+  <div class="bar"><h2 id="m-h"></h2><button type="button" class="btn" id="m-x">とじる</button><button type="button" class="btn primary" id="m-p">印刷する</button></div>
+  <div class="opts" id="opts">
+    <h3>プリントの形</h3>
+    <div class="chips" id="o-form" role="group" aria-label="プリントの形"></div>
+    <h3>写真</h3>
+    <div id="o-photo"></div>
+    <p class="note">入れないときは、わくだけを印刷します。写真をはって使えます。</p>
+    <h3>写真の出典</h3>
+    <input type="text" id="o-src" maxlength="90" aria-label="写真の出典" placeholder="例：〇〇図書館">
+    <h3>つけるもの</h3>
+    <label class="ck"><input type="checkbox" id="o-ruby">ふりがな</label>
+    <label class="ck" id="l-bank"><input type="checkbox" id="o-bank" checked>ことばのヒント</label>
+    <label class="ck" id="l-qr"><input type="checkbox" id="o-qr">写真ページのQRコード</label>
+    <p class="note warn" id="n-qr" hidden>QRコードを読むと、つらい写真が出ることがあります。</p>
+    <div id="w-link"><h3>QRコードで開くページ</h3><div class="chips" id="o-link" role="group" aria-label="QRコードで開くページ"></div></div>
+    <label class="ck"><input type="checkbox" id="o-ans" checked>先生用（答えと手がかり）</label>
+    <p class="note">用紙はA4です。PDFにするときは、印刷の画面で「PDFに保存」をえらびます。</p>
+  </div>
+  <div id="view" aria-label="見本"></div>
+</div>
+<script>/* QR Code Generator for JavaScript (c) 2009 Kazuhiko Arase, MIT license, https://github.com/kazuhikoarase/qrcode-generator */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
+<script src="data.js?v=1"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const plain = s => s.replace(/\{([^|}]+)\|[^}]*\}/g, "$1");
+  const kana = s => s.replace(/\{[^|}]+\|([^}]*)\}/g, "$1");
+  const fold = s => s.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[・\s、。\[\]]/g, "");
+
+  const ERAS = [["幕末・明治のはじめ", 0, 1889], ["明治の後半", 1890, 1913], ["大正・昭和のはじめ", 1914, 1930], ["戦争の時代", 1931, 1945], ["戦後", 1945.5, 1969], ["1970年から", 1970, 9999]];
+  const POST = ["占領下の日本", "ニュルンベルク裁判"];
+  const eraOf = e => { const y = POST.includes(e.n) ? 1945.5 : e.s; return ERAS.findIndex(r => y >= r[1] && y <= r[2]); };
+  const KINDS = [...new Set(SITES.map(s => s.k))];
+  EVENTS.forEach(e => { e.e = eraOf(e); e.f = fold([e.y, e.n, kana(e.nr), plain(e.t), kana(e.t), e.l.map(l => l[0] + l[1]).join("")].join(" ")); });
+  SITES.forEach(s => { s.f = fold([s.k, s.a, s.n, s.w, s.b].join(" ")); });
+
+  let tab = "ev", f1 = -1, f2 = "";
+  function chips(box, list, cur, on) {
+    box.innerHTML = "";
+    list.forEach(([v, t]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = t; b.setAttribute("aria-pressed", String(v === cur));
+      b.onclick = () => { on(v); const n = [...box.children].find(x => x.textContent === t); if (n) n.focus(); };
+      box.appendChild(b);
+    });
+  }
+  const care = '<span class="care">先に写真を確認</span>';
+  const link = (u, t, sub) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}<small>${esc(sub)}</small></a></li>`;
+  function draw() {
+    const ev = tab === "ev";
+    $("t-ev").setAttribute("aria-selected", String(ev)); $("t-st").setAttribute("aria-selected", String(!ev));
+    $("q").placeholder = ev ? "例：ペリー、戦争、1964" : "例：アメリカ、明治、災害";
+    $("f1").setAttribute("aria-label", ev ? "時代" : "分類");
+    chips($("f1"), [[-1, "すべて"]].concat(ev ? ERAS.map((r, i) => [i, r[0]]) : KINDS.map((k, i) => [i, k])), f1, v => { f1 = v; draw(); });
+    $("f2").hidden = !ev;
+    if (ev) chips($("f2"), [["", "日本と世界"], ["日本", "日本にかかわる"], ["世界", "世界"]], f2, v => { f2 = v; draw(); });
+    const words = $("q").value.trim().split(/\s+/).map(fold).filter(Boolean);
+    const hit = x => words.every(w => x.f.includes(w));
+    const list = ev ? EVENTS.filter(e => hit(e) && (f1 < 0 || e.e === f1) && (!f2 || e.a.includes(f2)))
+                    : SITES.filter(s => hit(s) && (f1 < 0 || s.k === KINDS[f1]));
+    $("count").textContent = list.length + (ev ? "のできごと" : "のサイト");
+    const groups = ev ? ERAS.map((r, i) => [r[0], list.filter(e => e.e === i)]) : KINDS.map(k => [k, list.filter(s => s.k === k)]);
+    $("list").innerHTML = groups.filter(g => g[1].length).map(g => `<h2 class="era">${esc(g[0])}</h2><div class="grid">` + g[1].map(x => ev
+      ? `<article class="card"><span class="y">${esc(x.y)}${/\d$/.test(x.y) ? "年" : ""}</span><h3>${esc(x.n)}</h3>${x.c ? care : ""}<p>${esc(plain(x.t).replace(/[\[\]]/g, ""))}</p><ul class="links">${x.l.map(l => link(l[2], l[0], [l[1], l[3]].filter(Boolean).join("／"))).join("")}</ul><button type="button" class="btn" data-e="${EVENTS.indexOf(x)}">プリントを作る</button></article>`
+      : `<article class="card"><span class="y">${esc(x.a)}</span><h3>${esc(x.n)}</h3>${x.c ? care : ""}<ul class="links">${link(x.u, "サイトをひらく", [x.w, x.b].filter(Boolean).join("／"))}</ul><button type="button" class="btn" data-s="${SITES.indexOf(x)}">プリントを作る</button></article>`).join("") + "</div>").join("")
+      || '<p class="none">見つかりませんでした。ことばをみじかくするか、「すべて」にもどしてください。</p>';
+  }
+  $("t-ev").onclick = () => { tab = "ev"; f1 = -1; draw(); };
+  $("t-st").onclick = () => { tab = "st"; f1 = -1; draw(); };
+  $("q").addEventListener("input", draw);
+  $("list").addEventListener("click", e => {
+    const b = e.target.closest("button[data-e],button[data-s]");
+    if (!b) return;
+    if (b.dataset.e) { const x = EVENTS[b.dataset.e]; open(x, x.l.map(l => [l[0] + "：" + l[1], l[2]]), x.c, b); }
+    else { const s = SITES[b.dataset.s]; open(null, [[s.n, s.u]], s.c, b); }
+  });
+  $("blank").onclick = e => open(null, [], 0, e.currentTarget);
+
+  /* ===== プリント ===== */
+  const FORMS = [["n", "ふつう"], ["e", "やさしい"], ["c", "2まいをくらべる"]];
+  let cur = null, links = [], li = 0, warn = 0, form = "n", back = null;
+  const photo = ["", ""];
+  function open(ev, ls, c, from) {
+    cur = ev; links = ls; li = 0; warn = c; back = from;
+    photo.forEach((u, i) => { if (u) URL.revokeObjectURL(u); photo[i] = ""; });
+    $("m-h").textContent = ev ? ev.n + "のプリント" : "写真を読みとるプリント";
+    $("o-src").value = "";
+    $("o-qr").checked = ls.length > 0 && !c;      // つらい写真が出るページは、はじめは QR をつけない
+    $("l-qr").hidden = !ls.length; $("l-bank").hidden = !ev;
+    $("maker").hidden = false; $("wrap").inert = true; document.body.classList.add("making");
+    opts(); sheet(); $("m-x").focus();
+  }
+  function close() {
+    $("maker").hidden = true; $("wrap").inert = false; document.body.classList.remove("making");
+    if (back && back.isConnected) back.focus();
+  }
+  function opts() {
+    chips($("o-form"), FORMS, form, v => { form = v; if (v === "e") $("o-ruby").checked = true; opts(); sheet(); });
+    $("o-photo").innerHTML = "";
+    for (let i = 0; i < (form === "c" ? 2 : 1); i++) {
+      const p = document.createElement("div"); p.className = "chips"; p.style.marginBottom = "8px";
+      p.innerHTML = `<span class="file"><span class="btn">${form === "c" ? "写真" + "①②"[i] : "写真"}を${photo[i] ? "かえる" : "入れる"}</span><input type="file" accept="image/*" aria-label="写真${i + 1}を入れる"></span>` + (photo[i] ? '<button type="button" class="btn">はずす</button>' : "");
+      p.querySelector("input").onchange = e => { const f = e.target.files[0]; if (!f) return; if (photo[i]) URL.revokeObjectURL(photo[i]); photo[i] = URL.createObjectURL(f); opts(); sheet(); };
+      const d = p.querySelector("button"); if (d) d.onclick = () => { URL.revokeObjectURL(photo[i]); photo[i] = ""; opts(); sheet(); };
+      $("o-photo").appendChild(p);
+    }
+    const q = $("o-qr").checked && links.length;
+    $("n-qr").hidden = !(q && warn);
+    $("w-link").hidden = !(q && links.length > 1);
+    if (links.length > 1) chips($("o-link"), links.map((l, i) => [i, l[0]]), li, v => { li = v; opts(); sheet(); });
+  }
+  const R = s => $("o-ruby").checked ? esc(s).replace(/\{([^|}]+)\|([^}]*)\}/g, "<ruby>$1<rt>$2</rt></ruby>") : esc(plain(s));
+  const words = t => [...t.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]);
+  function qr(u) { const q = qrcode(0, "M"); q.addData(encodeURI(decodeURI(u))); q.make(); return q.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); }
+  const lines = n => '<div class="ln">' + "<i></i>".repeat(n) + "</div>";
+  function sheet() {
+    let no = 0;
+    const H = t => `<div class="qh"><span class="no">${++no}</span>${R(t)}</div>`;
+    const ph = i => `<div class="ph">${photo[i] ? `<img src="${photo[i]}" alt="">` : R("{写真|しゃしん}" + (form === "c" ? "①②"[i] : ""))}</div>`;
+    const useQr = $("o-qr").checked && links.length;
+    const src = `<div class="src"><div>${R("{出典|しゅってん}：")}${esc($("o-src").value.trim()) || "＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿"}</div>${useQr ? `<div class="qr"><span>${R("{写真|しゃしん}のページ")}</span>${qr(links[li][1])}</div>` : ""}</div>`;
+    const title = form === "c" ? "2まいの{写真|しゃしん}をくらべよう" : "{写真|しゃしん}をよく{見|み}て{考|かんが}えよう";
+    let h = `<div class="s-top"><b>${R(title)}</b><span>${R("{名前|なまえ}")}</span></div><div class="s-ev">${cur ? R(cur.nr) + "（" + esc(cur.y) + (/\d$/.test(cur.y) ? R("{年|ねん}") : "") + "）" : R("{写真|しゃしん}の{題名|だいめい}：")}</div>`;
+    h += (form === "c" ? `<div class="two">${ph(0)}${ph(1)}</div>` : ph(0)) + src;
+    const cloze = () => {          // 番号は、紙にならぶ順につける
+      if (!cur) return "";
+      let cl = H("□に{合|あ}うことばを{書|か}こう。") + '<div class="cz">' + R(cur.t).replace(/\[[^\]]+\]/g, () => '<span class="bl"></span>') + "</div>";
+      if ($("o-bank").checked) { const w = words(cur.t); if (cur.n.length % 2) w.reverse(); cl += `<div><span class="bk">${w.map(x => "<span>" + R(x) + "</span>").join("")}</span></div>`; }
+      return cl;
+    };
+    const box = a => '<div class="boxes">' + a.map(x => "<div>" + R(x) + "</div>").join("") + "</div>";
+    if (form === "n") {
+      h += H("{写真|しゃしん}の{中|なか}に{見|み}つけたものを{書|か}こう。") + box(["{人|ひと}", "{物|もの}・{建物|たてもの}", "{場所|ばしょ}・まわり"]) + cloze()
+        + H(cur ? cur.q : "この{写真|しゃしん}は、{何|なに}を{伝|つた}えようとしているだろう。") + lines(3) + H("もっと{知|し}りたいこと") + lines(1);
+    } else if (form === "e") {
+      const P = (a, b) => `<div><b>${R(a)}</b>${b.map(R).join(" ・ ")}</div>`;
+      h += H("{合|あ}うほうを○でかこもう。") + '<div class="pick">' + P("{色|いろ}", ["{白黒|しろくろ}", "カラー"]) + P("{人|ひと}", ["いる", "いない"]) + P("{場所|ばしょ}", ["{外|そと}", "{中|なか}"]) + "</div>"
+        + H("{見|み}つけたものを3つ{書|か}こう。") + box(["①", "②", "③"]) + cloze() + H("この{写真|しゃしん}を{見|み}て、{思|おも}ったことを{書|か}こう。") + lines(2);
+    } else {
+      h += H("2まいの{写真|しゃしん}で、{同|おな}じところ") + lines(2) + H("2まいの{写真|しゃしん}で、ちがうところ") + lines(3) + cloze() + H("くらべて、わかったこと・{考|かんが}えたこと") + lines(3);
+    }
+    const cls = "sheet" + ($("o-ruby").checked ? " rb" : "") + (form === "e" ? " easy" : "");
+    let out = `<div class="pv"><div class="${cls}">${h}</div></div>`;
+    if ($("o-ans").checked) {
+      let t = `<div class="s-top"><b>先生用：${cur ? esc(cur.n) : "写真を読みとるプリント"}</b></div>`;
+      if (cur) t += `<div class="qh">ことばの答え</div><div>${esc(plain(cur.t)).replace(/\[([^\]]+)\]/g, '<span class="t-ans">［$1］</span>')}</div>`
+        + (form === "n" ? `<div class="qh">${esc(plain(cur.q))}</div><div class="t-box">考える手がかり：${esc(cur.h)}</div>` : `<div class="qh">話し合いに使える問い</div><div>${esc(plain(cur.q))}</div><div class="t-box">考える手がかり：${esc(cur.h)}</div>`);
+      t += '<div class="qh">写真を読みとるときの声かけ</div><div class="t-l">・「何が見える？」見えるものだけを、先にたくさん出します。</div><div class="t-l">・「どこからそう思った？」考えたことのもとを、写真の中でさします。</div><div class="t-l">・「写っていないものは？」だれが、いつ、何のためにとった写真かを考えます。</div><div class="t-l">考えを書く問いの答えは、1つではありません。</div>';
+      if (links.length) t += '<div class="qh">写真のページ</div>' + links.map(l => `<div class="t-l">${esc(l[0])}<br>${esc(l[1])}</div>`).join("");
+      t += `<div class="t-box">${warn ? "つらい写真が出ることがあります。見せる前に、必ず写真の内容をたしかめてください。" : "見せる前に、写真の内容をたしかめてください。"}印刷して配るときは、写真ごとの利用条件もたしかめます。</div>`;
+      out += `<div class="pv"><div class="sheet">${t}</div></div>`;
+    }
+    $("view").innerHTML = out; fit();
+  }
+  function fit() {
+    if ($("maker").hidden) return;
+    const mm = 96 / 25.4, w = Math.min($("view").clientWidth - 24, 720), k = w / (210 * mm);
+    document.querySelectorAll(".pv").forEach(p => { p.style.width = 210 * mm * k + "px"; p.style.height = 296 * mm * k + "px"; p.firstChild.style.transform = "scale(" + k + ")"; });
+  }
+  addEventListener("resize", fit);
+  ["o-ruby", "o-bank", "o-qr", "o-ans"].forEach(i => $(i).addEventListener("change", () => { opts(); sheet(); }));
+  $("o-src").addEventListener("input", sheet);
+  $("m-x").onclick = close; $("m-p").onclick = () => print();
+  $("maker").addEventListener("keydown", e => {
+    if (e.key === "Escape") close();
+  });
+  draw();
+})();
+</script>
+<!-- ===== メガネプリント教材庫 共通 ===== -->
+<style>
+.mp-home { position: fixed; left: 8px; bottom: 8px; z-index: 40; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border: 1.5px solid #3A231C; border-radius: 999px; background: rgba(255,255,255,.95); color: #3A231C; font: 700 13px/1.2 "BIZ UDPGothic", system-ui, sans-serif; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.mp-home:hover { background: #FFF3E6; }
+.mp-home:focus-visible, .mv-tab:focus-visible { outline: 3px solid #2B66AE; outline-offset: 2px; }
+.mp-home img { width: 20px; height: 20px; }
+.mp-home.mp-inline { position: static; box-shadow: none; }
+.mv-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; align-items: center; padding: 12px 7px 12px 9px; border: 2px solid #B35F12; border-right: 0; border-radius: 12px 0 0 12px; background: #fff; color: #B35F12; font: 700 15px/1.25 "BIZ UDPGothic", system-ui, sans-serif; cursor: pointer; box-shadow: -2px 3px 12px rgba(0,0,0,0.12); }
+.mv-tab:hover { background: #FFF3E6; }
+.mv-tab span { writing-mode: vertical-rl; letter-spacing: 0.12em; }
+@media (max-width: 760px) { .mv-tab { padding: 7px 3px 7px 4px; font-size: 12px; border-width: 1.5px; border-radius: 9px 0 0 9px; } .mp-home { font-size: 12px; padding: 5px 10px 5px 6px; } }
+.mv-link { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.mv-dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 2px solid #3A231C; border-radius: 16px; background: #fff; color: #3A231C; font-family: "BIZ UDPGothic", system-ui, sans-serif; font-size: 15px; line-height: 1.5; text-align: left; box-shadow: 0 18px 48px rgba(0,0,0,.25); user-select: text; -webkit-user-select: text; }
+.mv-dlg::backdrop { background: rgba(30,20,15,.45); }
+.mv-dlg * { box-sizing: border-box; }
+.mv-in { padding: 20px 22px 22px; }
+.mv-head { display: flex; align-items: flex-start; gap: 12px; }
+.mv-head h2 { margin: 0; font-size: 19px; flex: 1; }
+.mv-x { border: 0; background: transparent; font-size: 24px; line-height: 1; cursor: pointer; color: #6A5A52; padding: 2px 6px; border-radius: 8px; }
+.mv-lead { margin: 4px 0 0; color: #6A5A52; font-size: 13.5px; }
+.mv-q { margin: 16px 0 0; padding: 0; border: 0; min-width: 0; }
+.mv-q legend, .mv-q > label, .mv-q > .mv-lab { display: block; padding: 0; margin: 0 0 7px; font-weight: 700; font-size: 14.5px; }
+.mv-q small { font-weight: 400; color: #6A5A52; font-size: 12.5px; margin-left: .3em; }
+.mv-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.mv-chips button { padding: 6px 14px; border: 2px solid #C8D5DE; border-radius: 999px; background: #fff; color: #3A231C; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.mv-chips button:hover { border-color: #3A231C; }
+.mv-chips button[aria-pressed="true"] { background: #3A231C; border-color: #3A231C; color: #fff; }
+.mv-dlg input[type=text], .mv-dlg textarea { width: 100%; padding: 8px 10px; border: 2px solid #C8D5DE; border-radius: 10px; background: #fff; color: #3A231C; font: inherit; font-size: 15px; }
+.mv-dlg textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+.mv-dlg button:focus-visible, .mv-dlg input:focus-visible, .mv-dlg textarea:focus-visible, .mv-file:focus-within { outline: 3px solid #2B66AE; outline-offset: 2px; }
+.mv-file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mv-file label { padding: 6px 14px; border: 2px dashed #8A7A72; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13.5px; }
+.mv-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mv-file img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #C8D5DE; }
+.mv-file .mv-del { border: 0; background: transparent; color: #A33; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.mv-foot { margin: 18px 0 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mv-send { padding: 10px 26px; border: 0; border-radius: 999px; background: #3A231C; color: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.mv-send:disabled { opacity: .4; cursor: not-allowed; }
+.mv-note { margin: 0; flex: 1; min-width: 180px; color: #6A5A52; font-size: 12.5px; }
+.mv-done { padding: 26px 22px; text-align: center; font-weight: 700; color: #1F5E37; }
+.mv-done button { margin-top: 14px; padding: 8px 20px; border: 2px solid currentColor; border-radius: 999px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.mv-hide { display: none !important; }
+@media print { .mp-home, .mv-tab, .mv-dlg { display: none !important; } }
+</style>
+<button type="button" class="mv-tab" id="mv-tab" aria-label="ご要望(先生の声を おくる)" aria-haspopup="dialog" title="こまったこと・ほしいものを 制作者に 送れます"><span>ご要望</span></button>
+<dialog class="mv-dlg" id="mv-dlg" aria-labelledby="mv-h">
+  <div class="mv-in" id="mv-form-wrap">
+    <div class="mv-head">
+      <h2 id="mv-h">先生の声をおしえてください</h2>
+      <button type="button" class="mv-x" id="mv-x" aria-label="とじる">×</button>
+    </div>
+    <p class="mv-lead">こまったこと・ほしいものなど、制作者にとどきます。</p>
+    <form id="mv-form" novalidate>
+      <fieldset class="mv-q">
+        <legend>どんな声？</legend>
+        <div class="mv-chips" data-name="kind">
+          <button type="button" aria-pressed="false">ここを直してほしい</button>
+          <button type="button" aria-pressed="false">こんな機能がほしい</button>
+          <button type="button" aria-pressed="false">うまく動かない</button>
+          <button type="button" aria-pressed="false">よかった！</button>
+          <button type="button" aria-pressed="false">その他</button>
+        </div>
+      </fieldset>
+      <fieldset class="mv-q">
+        <legend>どんな場面で？<small>えらばなくてもOK</small></legend>
+        <div class="mv-chips" data-name="scene">
+          <button type="button" aria-pressed="false">授業中</button>
+          <button type="button" aria-pressed="false">家庭学習</button>
+          <button type="button" aria-pressed="false">先生の準備</button>
+          <button type="button" aria-pressed="false">まだ使っていない</button>
+        </div>
+      </fieldset>
+      <div class="mv-q">
+        <label for="mv-msg">ひとこと<small>なくてもOK</small></label>
+        <textarea id="mv-msg" maxlength="2000" placeholder="例）こんな問題もほしい／ここがうまく動かない"></textarea>
+      </div>
+      <div class="mv-q">
+        <span class="mv-lab">写真<small>なくてもOK・1まい</small></span>
+        <div class="mv-file">
+          <label for="mv-photo">写真をえらぶ</label>
+          <input type="file" id="mv-photo" accept="image/*">
+          <img id="mv-thumb" class="mv-hide" alt="えらんだ写真">
+          <button type="button" class="mv-del mv-hide" id="mv-del">とりけす</button>
+        </div>
+      </div>
+      <div class="mv-q">
+        <label for="mv-name">お名前<small>ニックネームOK・なくてもOK</small></label>
+        <input type="text" id="mv-name" maxlength="60" autocomplete="off" style="max-width:260px">
+      </div>
+      <div class="mv-foot">
+        <button type="submit" class="mv-send" id="mv-send" disabled>送る</button>
+        <p class="mv-note" id="mv-note">「どんな声？」をえらぶと送れます。児童・生徒の名前や顔は入れないでください。</p>
+      </div>
+    </form>
+  </div>
+  <div class="mv-done mv-hide" id="mv-done" role="status">
+    とどきました。ありがとうございます！<br>
+    <button type="button" id="mv-close">とじる</button>
+  </div>
+</dialog>
+<script>
+(function () {
+  /* 送り先（Googleフォーム「メガネプリント教材庫 先生の声」。ほかの教材サイトと同じ） */
+  const MV = {
+    site: "歴史の写真さがし",
+    form: "https://docs.google.com/forms/d/e/1FAIpQLSflt80HD9R5AZDkp1j8vkbLERT4SYyDN1Ook-0SGQc_PZK7SQ/formResponse",
+    photoUrl: "https://script.google.com/macros/s/AKfycbwe6zDOdmWSpfmCZHMXVj5OlbxnXDQPWs_wf87RHIU-QL5w2yS08Sg2ub0sZNRwRv7c/exec",
+    e: { kind: "entry.1186640689", scene: "entry.779837097", msg: "entry.617000005", name: "entry.1561473104",
+         site: "entry.1534297251", photo: "entry.1202070517" }
+  };
+  const dlg = document.getElementById("mv-dlg");
+  const tab = document.getElementById("mv-tab");
+  if (!dlg || typeof dlg.showModal !== "function") { if (tab) tab.remove(); document.querySelectorAll("[data-mv-open]").forEach(b => b.remove()); return; }
+  const $ = id => document.getElementById(id);
+  const form = $("mv-form"), send = $("mv-send"), note = $("mv-note"), NOTE = note.textContent;
+  const pick = { kind: "", scene: "" };
+  let photo = null;
+  function reset() {
+    form.reset();
+    form.querySelectorAll(".mv-chips button").forEach(b => b.setAttribute("aria-pressed", "false"));
+    pick.kind = pick.scene = ""; photo = null;
+    $("mv-thumb").classList.add("mv-hide"); $("mv-del").classList.add("mv-hide");
+    send.disabled = true; send.textContent = "送る"; note.textContent = NOTE;
+    $("mv-form-wrap").classList.remove("mv-hide"); $("mv-done").classList.add("mv-hide");
+  }
+  function open() {
+    if (!$("mv-done").classList.contains("mv-hide")) reset();
+    if (dlg.open) return;
+    dlg.showModal();
+  }
+  window.meganeVoiceOpen = open;
+  if (tab) tab.addEventListener("click", open);
+  document.querySelectorAll("[data-mv-open]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); open(); }));
+  $("mv-x").addEventListener("click", () => dlg.close());
+  $("mv-close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  /* アプリの キー操作や ドラッグに まきこまれないように */
+  ["keydown", "keyup", "pointerdown", "touchstart", "mousedown"].forEach(t => dlg.addEventListener(t, e => e.stopPropagation()));
+  form.querySelectorAll(".mv-chips").forEach(g => g.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", String(on));
+    pick[g.dataset.name] = on ? b.textContent.trim() : "";
+    send.disabled = !pick.kind;
+  }));
+  /* 写真：大きいものは 長い辺 1600px に ちぢめて JPEG に */
+  $("mv-photo").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      const g = cv.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+      g.drawImage(img, 0, 0, cv.width, cv.height);
+      const d = cv.toDataURL("image/jpeg", 0.85);
+      photo = { type: "image/jpeg", data: d.split(",")[1] };
+      $("mv-thumb").src = d; $("mv-thumb").classList.remove("mv-hide"); $("mv-del").classList.remove("mv-hide");
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => { note.textContent = "この写真は読みこめませんでした。べつの写真をえらんでください。"; URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+  $("mv-del").addEventListener("click", () => {
+    photo = null; $("mv-photo").value = "";
+    $("mv-thumb").classList.add("mv-hide"); $("mv-del").classList.add("mv-hide");
+  });
+  async function upload() {
+    if (!photo) return "";
+    try {
+      const r = await fetch(MV.photoUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ type: photo.type, data: photo.data, site: MV.site }) });
+      const j = await r.json();
+      return j.ok ? j.url : "（写真は送れませんでした）";
+    } catch (e) { return "（写真は送れませんでした）"; }
+  }
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!pick.kind || send.disabled) return;
+    send.disabled = true;
+    send.textContent = photo ? "写真を送っています…" : "送っています…";
+    const photoLink = await upload();
+    const body = new URLSearchParams();
+    body.append(MV.e.kind, pick.kind);
+    body.append(MV.e.scene, pick.scene);
+    body.append(MV.e.msg, $("mv-msg").value.trim());
+    body.append(MV.e.name, $("mv-name").value.trim());
+    body.append(MV.e.site, MV.site);
+    body.append(MV.e.photo, photoLink);
+    try {
+      await fetch(MV.form, { method: "POST", mode: "no-cors", body });
+      $("mv-form-wrap").classList.add("mv-hide"); $("mv-done").classList.remove("mv-hide");
+    } catch (err) {
+      note.textContent = "うまく送れませんでした。インターネットにつながっているか たしかめて、もう一度おしてください。";
+      send.disabled = false; send.textContent = "送る";
+    }
+  });
+})();
+</script>
+<!-- 開かれた回数を数える(GoatCounter・クッキーなし。メガネプリント教材庫と同じ) -->
+<script data-goatcounter="https://megane-print.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- ===== /メガネプリント教材庫 共通 ===== -->
+</body>
+</html>

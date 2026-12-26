@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>歴史の写真さがし｜メガネプリント</title>
+<meta name="description" content="ペリー来航からアメリカ同時多発テロまで、歴史の写真が見られるページを、できごとやサイトからさがせます。写真を読みとるプリントも作れます。無料・登録なし。">
+<link rel="icon" href="../icon.png?v=2">
+<link rel="apple-touch-icon" href="../icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>@page{ size:A4 portrait; margin:0; }</style>
+<style>
+:root{ --paper:#F6F9FB; --grid:#DCE7EE; --ink:#3A231C; --sub:#6A5A52; --card:#fff; --line:#C8D5DE; --hover:#F0F5F8; --c:#A87F00; --cd:#735600; --soft:#FFF8E0; --care:#A3341F; }
+*{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+html{ touch-action:manipulation; -webkit-text-size-adjust:100%; }
+body{ margin:0; color:var(--ink); background-color:var(--paper); background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px); background-size:24px 24px; font-family:"BIZ UDPGothic",system-ui,sans-serif; line-height:1.7; touch-action:manipulation; }
+button,input,select{ font:inherit; color:inherit; }
+button{ cursor:pointer; }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ outline:3px solid #2B66AE; outline-offset:2px; }
+.wrap{ max-width:1080px; margin:0 auto; padding:18px 16px 80px; }
+header{ padding:10px 0 4px; }
+h1{ margin:14px 0 2px; font-size:clamp(1.7rem,5vw,2.4rem); line-height:1.3; }
+header p{ margin:0; color:var(--sub); }
+.tabs{ display:flex; gap:8px; margin:22px 0 0; }
+.tabs button{ flex:1; max-width:260px; min-height:50px; border:2px solid var(--c); border-radius:12px 12px 0 0; border-bottom:0; background:#fff; color:var(--cd); font-weight:700; }
+.tabs button[aria-selected=true]{ background:var(--cd); border-color:var(--cd); color:#fff; }
+.find{ background:#fff; border:2px solid var(--cd); border-radius:0 12px 12px 12px; padding:16px; }
+.find input[type=search]{ width:100%; min-height:48px; padding:8px 14px; border:2px solid var(--line); border-radius:10px; background:#fff; font-size:1.05rem; }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.chip{ min-height:42px; padding:4px 14px; border:2px solid var(--line); border-radius:999px; background:#fff; font-weight:700; font-size:.94rem; }
+.chip:hover{ background:var(--soft); }
+.chip[aria-pressed=true]{ background:var(--cd); border-color:var(--cd); color:#fff; }
+.res{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 0; }
+.res p{ margin:0; font-weight:700; }
+.btn{ min-height:44px; padding:6px 16px; border:2px solid var(--cd); border-radius:10px; background:#fff; color:var(--cd); font-weight:700; }
+.btn:hover{ background:var(--soft); }
+.btn.primary{ background:var(--cd); color:#fff; } .btn.primary:hover{ background:#574100; }
+h2.era{ margin:30px 0 12px; font-size:1.3rem; color:var(--cd); }
+.grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.card{ display:flex; flex-direction:column; padding:14px 16px 16px; background:#fff; border:1px solid var(--line); border-radius:12px; }
+.card .y{ color:var(--cd); font-weight:700; }
+.card h3{ margin:0; font-size:1.2rem; line-height:1.45; }
+.card p{ margin:6px 0 0; }
+.care{ align-self:flex-start; margin-top:6px; padding:1px 10px; border:2px solid var(--care); border-radius:6px; color:var(--care); font-weight:700; font-size:.86rem; }
+.links{ list-style:none; margin:10px 0 14px; padding:0; }
+.links a{ display:block; padding:9px 0; border-top:1px solid var(--line); color:#1F529C; font-weight:700; overflow-wrap:anywhere; }
+.links a small{ display:inline-block; width:100%; text-decoration:none; color:var(--sub); font-weight:400; }
+.card .btn{ margin-top:auto; align-self:flex-start; }
+.none{ padding:24px; background:#fff; border:2px dashed var(--line); border-radius:12px; text-align:center; }
+.teacher{ margin-top:36px; padding:16px 20px; background:#fff; border:1px solid var(--line); border-radius:12px; }
+.teacher h2{ margin:0 0 6px; font-size:1.2rem; } .teacher ul{ margin:0; padding-left:1.4em; } .teacher li{ margin:.35em 0; }
+footer{ margin-top:26px; color:var(--sub); font-size:.86rem; }
+/* プリントを作る画面 */
+#maker{ position:fixed; inset:0; z-index:60; display:grid; grid-template:auto minmax(0,1fr) / 330px minmax(0,1fr); background:#E9EEF1; }
+.bar{ grid-column:1/-1; display:flex; align-items:center; gap:10px; padding:8px 14px; padding-top:max(8px,env(safe-area-inset-top)); background:#fff; border-bottom:1px solid var(--line); }
+.bar h2{ flex:1; margin:0; font-size:1.1rem; line-height:1.35; }
+.opts{ overflow-y:auto; padding:14px 16px 24px; background:#fff; border-right:1px solid var(--line); }
+.opts h3{ margin:16px 0 6px; font-size:1rem; } .opts h3:first-child{ margin-top:0; }
+.opts .chips{ margin-top:0; } .opts .chip{ border-radius:10px; }
+.opts label.ck{ display:flex; align-items:center; gap:10px; min-height:44px; } .ck input{ width:22px; height:22px; flex:none; accent-color:var(--cd); }
+.opts input[type=text]{ width:100%; min-height:44px; padding:6px 10px; border:2px solid var(--line); border-radius:10px; }
+.opts .note{ margin:6px 0 0; color:var(--sub); font-size:.88rem; } .opts .warn{ color:var(--care); font-weight:700; }
+.file{ position:relative; display:inline-block; overflow:hidden; } .file input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; } .file:focus-within .btn{ outline:3px solid #2B66AE; }
+.file .btn{ display:inline-flex; align-items:center; }
+#view{ overflow:auto; padding:18px; }
+.pv{ position:relative; margin:0 auto 18px; background:#fff; box-shadow:0 2px 12px rgba(40,50,60,.2); overflow:hidden; }
+/* 紙 */
+.sheet{ width:210mm; height:296mm; padding:11mm 13mm 10mm; display:flex; flex-direction:column; background:#fff; color:#111; font-size:4.6mm; line-height:1.6; transform-origin:0 0; overflow:hidden; }
+.sheet.rb{ line-height:2.05; }
+.sheet rt{ font-size:.5em; font-weight:400; }
+.s-top,.s-ev,.src,.qh,.boxes,.pick{ flex-shrink:0; }
+.s-top{ display:flex; align-items:flex-end; gap:6mm; } .s-top b{ flex:1; font-size:6.6mm; line-height:1.4; } .s-top span{ width:68mm; border-bottom:.3mm solid #111; font-size:4.2mm; line-height:1.5; }
+.s-ev{ margin:2mm 0 2.5mm; font-size:5.2mm; font-weight:700; line-height:inherit; }
+.ph{ position:relative; flex:0 1 84mm; min-height:52mm; border:.35mm solid #555; display:flex; align-items:center; justify-content:center; color:#777; font-size:4.2mm; overflow:hidden; } .ph img{ width:100%; height:100%; object-fit:contain; }
+.two{ flex:0 1 74mm; min-height:46mm; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr); gap:4mm; } .two .ph{ min-height:0; }
+.src{ display:flex; align-items:center; gap:4mm; min-height:8mm; margin-top:1.5mm; font-size:3.6mm; line-height:1.4; } .src > div:first-child{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.qr{ display:flex; align-items:center; gap:2mm; } .qr svg{ width:21mm; height:21mm; display:block; }
+.qh{ margin:2.5mm 0 1mm; font-weight:700; font-size:4.9mm; line-height:inherit; } .no{ display:inline-block; min-width:7mm; margin-right:2mm; border:.35mm solid #111; border-radius:50%; width:7mm; height:7mm; text-align:center; line-height:6.4mm; font-size:4.4mm; }
+.boxes{ display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; } .boxes div{ height:25mm; border:.3mm solid #555; border-radius:1.5mm; padding:0 2.5mm; font-weight:700; }
+.easy .boxes div{ height:26mm; }
+.bl{ display:inline-block; min-width:30mm; border:.35mm solid #111; border-radius:1mm; height:8.4mm; vertical-align:middle; text-align:center; line-height:7.6mm; }
+.easy .bl{ min-width:40mm; height:10mm; }
+.rb .cz{ line-height:2.65; } .cz{ line-height:2.1; }
+.bk{ display:inline-block; margin:1mm 0 0; padding:0 4mm; border:.3mm dashed #555; border-radius:1.5mm; } .bk span{ margin:0 3mm; }
+.ln{ flex:1 0 auto; display:flex; flex-direction:column; } .ln i{ flex:1 0 8.5mm; max-height:13mm; border-bottom:.25mm solid #888; }
+.pick{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:2mm 6mm; font-size:4.9mm; } .pick b{ margin-right:4mm; }
+.easy{ font-size:5.2mm; }
+.t-ans{ font-weight:700; color:#C04A00; }
+.t-box{ margin:2mm 0 0; padding:2.5mm 4mm; border:.3mm solid #888; border-radius:1.5mm; } .t-l{ margin:1mm 0; overflow-wrap:anywhere; font-size:4mm; line-height:1.55; }
+body.making{ overflow:hidden; } body.making .mv-tab{ display:none; }
+@media (max-width:760px){
+  .grid{ grid-template-columns:minmax(0,1fr); }
+  .wrap{ padding-right:26px; }
+  #maker{ grid-template:auto minmax(0,50fr) minmax(0,50fr) / minmax(0,1fr); } .opts{ border-right:0; border-top:1px solid var(--line); order:3; } #view{ padding:10px; }
+  .bar h2{ font-size:1rem; } .bar .btn{ padding:6px 12px; }
+}
+@media print{
+  html,body{ background:none; } body.making{ overflow:visible; } body.making .wrap, .bar, .opts{ display:none !important; }
+  #maker{ position:static; display:block; background:none; } #view{ overflow:visible; padding:0; }
+  .pv{ width:auto !important; height:auto !important; margin:0; box-shadow:none; overflow:visible; break-after:page; } .pv:last-child{ break-after:auto; } .sheet{ transform:none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header>
+    <a class="mp-home mp-inline" href="../" title="メガネプリント教材庫（ほかの教材）へ"><img src="../icon.png?v=2" alt="" onerror="this.remove()">メガネプリント教材庫にもどる</a>
+    <h1>歴史の写真さがし</h1>
+    <p>歴史の写真が見られるページをさがして、写真を読みとるプリントを作れます。</p>
+  </header>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="t-ev" aria-controls="list" aria-selected="true">できごとから</button>
+    <button type="button" role="tab" id="t-st" aria-controls="list" aria-selected="false">サイトから</button>
+  </div>
+  <div class="find">
+    <input type="search" id="q" autocomplete="off" aria-label="ことばでさがす">
+    <div class="chips" id="f1" role="group"></div>
+    <div class="chips" id="f2" role="group" aria-label="地域"></div>
+  </div>
+  <div class="res"><p id="count" aria-live="polite"></p><button type="button" class="btn" id="blank">どの写真にも使えるプリント</button></div>
+  <main id="list" role="tabpanel"></main>
+  <section class="teacher">
+    <h2>先生へ</h2>
+    <ul>
+      <li>写真は、それぞれのサイトで見ます。このページには写真をのせていません。</li>
+      <li>「先に写真を確認」の印があるものは、戦争や災害などのつらい写真が出ることがあります。印がないものも、見せる前に一度開いてたしかめてください。</li>
+      <li>写真を印刷したり配ったりするときは、そのサイトの利用条件と、写真ごとのライセンスをたしかめてください。</li>
+      <li>プリントに入れた写真は、この端末の中だけで使います。どこにも送りません。</li>
+    </ul>
+  </section>
+  <footer>メガネプリント教材庫</footer>
+</div>
+<div id="maker" role="dialog" aria-modal="true" aria-labelledby="m-h" hidden>
+  <div class="bar"><h2 id="m-h"></h2><button type="button" class="btn" id="m-x">とじる</button><button type="button" class="btn primary" id="m-p">印刷する</button></div>
+  <div class="opts" id="opts">
+    <h3>プリントの形</h3>
+    <div class="chips" id="o-form" role="group" aria-label="プリントの形"></div>
+    <h3>写真</h3>
+    <div id="o-photo"></div>
+    <p class="note">入れないときは、わくだけを印刷します。写真をはって使えます。</p>
+    <h3>写真の出典</h3>
+    <input type="text" id="o-src" maxlength="90" aria-label="写真の出典" placeholder="例：〇〇図書館">
+    <h3>つけるもの</h3>
+    <label class="ck"><input type="checkbox" id="o-ruby">ふりがな</label>
+    <label class="ck" id="l-bank"><input type="checkbox" id="o-bank" checked>ことばのヒント</label>
+    <label class="ck" id="l-qr"><input type="checkbox" id="o-qr">写真ページのQRコード</label>
+    <p class="note warn" id="n-qr" hidden>QRコードを読むと、つらい写真が出ることがあります。</p>
+    <div id="w-link"><h3>QRコードで開くページ</h3><div class="chips" id="o-link" role="group" aria-label="QRコードで開くページ"></div></div>
+    <label class="ck"><input type="checkbox" id="o-ans" checked>先生用（答えと手がかり）</label>
+    <p class="note">用紙はA4です。PDFにするときは、印刷の画面で「PDFに保存」をえらびます。</p>
+  </div>
+  <div id="view" aria-label="見本"></div>
+</div>
+<!--QR-->
+<script src="data.js?v=1"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const plain = s => s.replace(/\{([^|}]+)\|[^}]*\}/g, "$1");
+  const kana = s => s.replace(/\{[^|}]+\|([^}]*)\}/g, "$1");
+  const fold = s => s.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[・\s、。\[\]]/g, "");
+
+  const ERAS = [["幕末・明治のはじめ", 0, 1889], ["明治の後半", 1890, 1913], ["大正・昭和のはじめ", 1914, 1930], ["戦争の時代", 1931, 1945], ["戦後", 1945.5, 1969], ["1970年から", 1970, 9999]];
+  const POST = ["占領下の日本", "ニュルンベルク裁判"];
+  const eraOf = e => { const y = POST.includes(e.n) ? 1945.5 : e.s; return ERAS.findIndex(r => y >= r[1] && y <= r[2]); };
+  const KINDS = [...new Set(SITES.map(s => s.k))];
+  EVENTS.forEach(e => { e.e = eraOf(e); e.f = fold([e.y, e.n, kana(e.nr), plain(e.t), kana(e.t), e.l.map(l => l[0] + l[1]).join("")].join(" ")); });
+  SITES.forEach(s => { s.f = fold([s.k, s.a, s.n, s.w, s.b].join(" ")); });
+
+  let tab = "ev", f1 = -1, f2 = "";
+  function chips(box, list, cur, on) {
+    box.innerHTML = "";
+    list.forEach(([v, t]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = t; b.setAttribute("aria-pressed", String(v === cur));
+      b.onclick = () => { on(v); const n = [...box.children].find(x => x.textContent === t); if (n) n.focus(); };
+      box.appendChild(b);
+    });
+  }
+  const care = '<span class="care">先に写真を確認</span>';
+  const link = (u, t, sub) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}<small>${esc(sub)}</small></a></li>`;
+  function draw() {
+    const ev = tab === "ev";
+    $("t-ev").setAttribute("aria-selected", String(ev)); $("t-st").setAttribute("aria-selected", String(!ev));
+    $("q").placeholder = ev ? "例：ペリー、戦争、1964" : "例：アメリカ、明治、災害";
+    $("f1").setAttribute("aria-label", ev ? "時代" : "分類");
+    chips($("f1"), [[-1, "すべて"]].concat(ev ? ERAS.map((r, i) => [i, r[0]]) : KINDS.map((k, i) => [i, k])), f1, v => { f1 = v; draw(); });
+    $("f2").hidden = !ev;
+    if (ev) chips($("f2"), [["", "日本と世界"], ["日本", "日本にかかわる"], ["世界", "世界"]], f2, v => { f2 = v; draw(); });
+    const words = $("q").value.trim().split(/\s+/).map(fold).filter(Boolean);
+    const hit = x => words.every(w => x.f.includes(w));
+    const list = ev ? EVENTS.filter(e => hit(e) && (f1 < 0 || e.e === f1) && (!f2 || e.a.includes(f2)))
+                    : SITES.filter(s => hit(s) && (f1 < 0 || s.k === KINDS[f1]));
+    $("count").textContent = list.length + (ev ? "のできごと" : "のサイト");
+    const groups = ev ? ERAS.map((r, i) => [r[0], list.filter(e => e.e === i)]) : KINDS.map(k => [k, list.filter(s => s.k === k)]);
+    $("list").innerHTML = groups.filter(g => g[1].length).map(g => `<h2 class="era">${esc(g[0])}</h2><div class="grid">` + g[1].map(x => ev
+      ? `<article class="card"><span class="y">${esc(x.y)}${/\d$/.test(x.y) ? "年" : ""}</span><h3>${esc(x.n)}</h3>${x.c ? care : ""}<p>${esc(plain(x.t).replace(/[\[\]]/g, ""))}</p><ul class="links">${x.l.map(l => link(l[2], l[0], [l[1], l[3]].filter(Boolean).join("／"))).join("")}</ul><button type="button" class="btn" data-e="${EVENTS.indexOf(x)}">プリントを作る</button></article>`
+      : `<article class="card"><span class="y">${esc(x.a)}</span><h3>${esc(x.n)}</h3>${x.c ? care : ""}<ul class="links">${link(x.u, "サイトをひらく", [x.w, x.b].filter(Boolean).join("／"))}</ul><button type="button" class="btn" data-s="${SITES.indexOf(x)}">プリントを作る</button></article>`).join("") + "</div>").join("")
+      || '<p class="none">見つかりませんでした。ことばをみじかくするか、「すべて」にもどしてください。</p>';
+  }
+  $("t-ev").onclick = () => { tab = "ev"; f1 = -1; draw(); };
+  $("t-st").onclick = () => { tab = "st"; f1 = -1; draw(); };
+  $("q").addEventListener("input", draw);
+  $("list").addEventListener("click", e => {
+    const b = e.target.closest("button[data-e],button[data-s]");
+    if (!b) return;
+    if (b.dataset.e) { const x = EVENTS[b.dataset.e]; open(x, x.l.map(l => [l[0] + "：" + l[1], l[2]]), x.c, b); }
+    else { const s = SITES[b.dataset.s]; open(null, [[s.n, s.u]], s.c, b); }
+  });
+  $("blank").onclick = e => open(null, [], 0, e.currentTarget);
+
+  /* ===== プリント ===== */
+  const FORMS = [["n", "ふつう"], ["e", "やさしい"], ["c", "2まいをくらべる"]];
+  let cur = null, links = [], li = 0, warn = 0, form = "n", back = null;
+  const photo = ["", ""];
+  function open(ev, ls, c, from) {
+    cur = ev; links = ls; li = 0; warn = c; back = from;
+    photo.forEach((u, i) => { if (u) URL.revokeObjectURL(u); photo[i] = ""; });
+    $("m-h").textContent = ev ? ev.n + "のプリント" : "写真を読みとるプリント";
+    $("o-src").value = "";
+    $("o-qr").checked = ls.length > 0 && !c;      // つらい写真が出るページは、はじめは QR をつけない
+    $("l-qr").hidden = !ls.length; $("l-bank").hidden = !ev;
+    $("maker").hidden = false; $("wrap").inert = true; document.body.classList.add("making");
+    opts(); sheet(); $("m-x").focus();
+  }
+  function close() {
+    $("maker").hidden = true; $("wrap").inert = false; document.body.classList.remove("making");
+    if (back && back.isConnected) back.focus();
+  }
+  function opts() {
+    chips($("o-form"), FORMS, form, v => { form = v; if (v === "e") $("o-ruby").checked = true; opts(); sheet(); });
+    $("o-photo").innerHTML = "";
+    for (let i = 0; i < (form === "c" ? 2 : 1); i++) {
+      const p = document.createElement("div"); p.className = "chips"; p.style.marginBottom = "8px";
+      p.innerHTML = `<span class="file"><span class="btn">${form === "c" ? "写真" + "①②"[i] : "写真"}を${photo[i] ? "かえる" : "入れる"}</span><input type="file" accept="image/*" aria-label="写真${i + 1}を入れる"></span>` + (photo[i] ? '<button type="button" class="btn">はずす</button>' : "");
+      p.querySelector("input").onchange = e => { const f = e.target.files[0]; if (!f) return; if (photo[i]) URL.revokeObjectURL(photo[i]); photo[i] = URL.createObjectURL(f); opts(); sheet(); };
+      const d = p.querySelector("button"); if (d) d.onclick = () => { URL.revokeObjectURL(photo[i]); photo[i] = ""; opts(); sheet(); };
+      $("o-photo").appendChild(p);
+    }
+    const q = $("o-qr").checked && links.length;
+    $("n-qr").hidden = !(q && warn);
+    $("w-link").hidden = !(q && links.length > 1);
+    if (links.length > 1) chips($("o-link"), links.map((l, i) => [i, l[0]]), li, v => { li = v; opts(); sheet(); });
+  }
+  const R = s => $("o-ruby").checked ? esc(s).replace(/\{([^|}]+)\|([^}]*)\}/g, "<ruby>$1<rt>$2</rt></ruby>") : esc(plain(s));
+  const words = t => [...t.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]);
+  function qr(u) { const q = qrcode(0, "M"); q.addData(encodeURI(decodeURI(u))); q.make(); return q.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); }
+  const lines = n => '<div class="ln">' + "<i></i>".repeat(n) + "</div>";
+  function sheet() {
+    let no = 0;
+    const H = t => `<div class="qh"><span class="no">${++no}</span>${R(t)}</div>`;
+    const ph = i => `<div class="ph">${photo[i] ? `<img src="${photo[i]}" alt="">` : R("{写真|しゃしん}" + (form === "c" ? "①②"[i] : ""))}</div>`;
+    const useQr = $("o-qr").checked && links.length;
+    const src = `<div class="src"><div>${R("{出典|しゅってん}：")}${esc($("o-src").value.trim()) || "＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿"}</div>${useQr ? `<div class="qr"><span>${R("{写真|しゃしん}のページ")}</span>${qr(links[li][1])}</div>` : ""}</div>`;
+    const title = form === "c" ? "2まいの{写真|しゃしん}をくらべよう" : "{写真|しゃしん}をよく{見|み}て{考|かんが}えよう";
+    let h = `<div class="s-top"><b>${R(title)}</b><span>${R("{名前|なまえ}")}</span></div><div class="s-ev">${cur ? R(cur.nr) + "（" + esc(cur.y) + (/\d$/.test(cur.y) ? R("{年|ねん}") : "") + "）" : R("{写真|しゃしん}の{題名|だいめい}：")}</div>`;
+    h += (form === "c" ? `<div class="two">${ph(0)}${ph(1)}</div>` : ph(0)) + src;
+    const cloze = () => {          // 番号は、紙にならぶ順につける
+      if (!cur) return "";
+      let cl = H("□に{合|あ}うことばを{書|か}こう。") + '<div class="cz">' + R(cur.t).replace(/\[[^\]]+\]/g, () => '<span class="bl"></span>') + "</div>";
+      if ($("o-bank").checked) { const w = words(cur.t); if (cur.n.length % 2) w.reverse(); cl += `<div><span class="bk">${w.map(x => "<span>" + R(x) + "</span>").join("")}</span></div>`; }
+      return cl;
+    };
+    const box = a => '<div class="boxes">' + a.map(x => "<div>" + R(x) + "</div>").join("") + "</div>";
+    if (form === "n") {
+      h += H("{写真|しゃしん}の{中|なか}に{見|み}つけたものを{書|か}こう。") + box(["{人|ひと}", "{物|もの}・{建物|たてもの}", "{場所|ばしょ}・まわり"]) + cloze()
+        + H(cur ? cur.q : "この{写真|しゃしん}は、{何|なに}を{伝|つた}えようとしているだろう。") + lines(3) + H("もっと{知|し}りたいこと") + lines(1);
+    } else if (form === "e") {
+      const P = (a, b) => `<div><b>${R(a)}</b>${b.map(R).join(" ・ ")}</div>`;
+      h += H("{合|あ}うほうを○でかこもう。") + '<div class="pick">' + P("{色|いろ}", ["{白黒|しろくろ}", "カラー"]) + P("{人|ひと}", ["いる", "いない"]) + P("{場所|ばしょ}", ["{外|そと}", "{中|なか}"]) + "</div>"
+        + H("{見|み}つけたものを3つ{書|か}こう。") + box(["①", "②", "③"]) + cloze() + H("この{写真|しゃしん}を{見|み}て、{思|おも}ったことを{書|か}こう。") + lines(2);
+    } else {
+      h += H("2まいの{写真|しゃしん}で、{同|おな}じところ") + lines(2) + H("2まいの{写真|しゃしん}で、ちがうところ") + lines(3) + cloze() + H("くらべて、わかったこと・{考|かんが}えたこと") + lines(3);
+    }
+    const cls = "sheet" + ($("o-ruby").checked ? " rb" : "") + (form === "e" ? " easy" : "");
+    let out = `<div class="pv"><div class="${cls}">${h}</div></div>`;
+    if ($("o-ans").checked) {
+      let t = `<div class="s-top"><b>先生用：${cur ? esc(cur.n) : "写真を読みとるプリント"}</b></div>`;
+      if (cur) t += `<div class="qh">ことばの答え</div><div>${esc(plain(cur.t)).replace(/\[([^\]]+)\]/g, '<span class="t-ans">［$1］</span>')}</div>`
+        + (form === "n" ? `<div class="qh">${esc(plain(cur.q))}</div><div class="t-box">考える手がかり：${esc(cur.h)}</div>` : `<div class="qh">話し合いに使える問い</div><div>${esc(plain(cur.q))}</div><div class="t-box">考える手がかり：${esc(cur.h)}</div>`);
+      t += '<div class="qh">写真を読みとるときの声かけ</div><div class="t-l">・「何が見える？」見えるものだけを、先にたくさん出します。</div><div class="t-l">・「どこからそう思った？」考えたことのもとを、写真の中でさします。</div><div class="t-l">・「写っていないものは？」だれが、いつ、何のためにとった写真かを考えます。</div><div class="t-l">考えを書く問いの答えは、1つではありません。</div>';
+      if (links.length) t += '<div class="qh">写真のページ</div>' + links.map(l => `<div class="t-l">${esc(l[0])}<br>${esc(l[1])}</div>`).join("");
+      t += `<div class="t-box">${warn ? "つらい写真が出ることがあります。見せる前に、必ず写真の内容をたしかめてください。" : "見せる前に、写真の内容をたしかめてください。"}印刷して配るときは、写真ごとの利用条件もたしかめます。</div>`;
+      out += `<div class="pv"><div class="sheet">${t}</div></div>`;
+    }
+    $("view").innerHTML = out; fit();
+  }
+  function fit() {
+    if ($("maker").hidden) return;
+    const mm = 96 / 25.4, w = Math.min($("view").clientWidth - 24, 720), k = w / (210 * mm);
+    document.querySelectorAll(".pv").forEach(p => { p.style.width = 210 * mm * k + "px"; p.style.height = 296 * mm * k + "px"; p.firstChild.style.transform = "scale(" + k + ")"; });
+  }
+  addEventListener("resize", fit);
+  ["o-ruby", "o-bank", "o-qr", "o-ans"].forEach(i => $(i).addEventListener("change", () => { opts(); sheet(); }));
+  $("o-src").addEventListener("input", sheet);
+  $("m-x").onclick = close; $("m-p").onclick = () => print();
+  $("maker").addEventListener("keydown", e => {
+    if (e.key === "Escape") close();
+  });
+  draw();
+})();
+</script>
+<!--COMMON-->
+</body>
+</html>
