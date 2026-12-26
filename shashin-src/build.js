@@ -32,8 +32,18 @@ kuromoji.builder({ dicPath: path.join(path.dirname(require.resolve('kuromoji/pac
   const same = { '岩倉使節団・女子留学': '岩倉使節団' };
   // シートに「授業前に写真の内容を確認」がなくても、つらい写真が出やすいので印をつける
   const care = new Set(['関東大震災', '満州事変', 'ハンガリー動乱', 'イラン革命']);
+  // その場で見せる写真の もと(Wikimedia Commons のカテゴリ)。書いてないものは リンクのカテゴリを使う
+  const cats = {
+    '岩倉使節団': ['Iwakura_Mission'], '児童労働': ['Child_labor_in_the_United_States'], '関東大震災': ['1923_Great_Kantō_earthquake'],
+    '世界恐慌': ['Great_Depression_in_the_United_States'], '広島への原爆投下': ['Atomic_bombing_of_Hiroshima'], '第二次世界大戦終結': ['Surrender_of_Japan'],
+    'ワシントン大行進': ['March_on_Washington_for_Jobs_and_Freedom'], 'アポロ11号月面着陸': ['Apollo_11'], 'ベルリンの壁崩壊': ['Fall_and_demolition_of_the_Berlin_Wall'],
+    'アメリカ南北戦争': ['American_Civil_War', 'Battle_of_Gettysburg'], 'リンカーン大統領': ['Abraham_Lincoln', 'Abraham_Lincoln_by_year'], 'スエズ運河': ['Suez_Canal_in_the_19th_century', 'Suez_Canal'],
+    'ベトナム戦争': ['Vietnam_War_in_1968'], '朝鮮戦争': ['Photographs_of_the_Korean_War'], 'アメリカ同時多発テロ': ['September_11_attacks_at_the_World_Trade_Center'],
+    '東日本大震災': ['2011_Tōhoku_earthquake_damage', '2011_Tōhoku_earthquake'] };
+  // 同じ年の中の順(月)
+  const month = { 'ヤルタ会談': 2, '東京大空襲など東京への空襲': 3, '沖縄戦': 4, 'ポツダム会談': 7, '広島への原爆投下': 8, '長崎への原爆投下': 8.5, '第二次世界大戦終結': 9, '占領下の日本': 10, 'ニュルンベルク裁判': 11 };
   const ev = new Map();
-  for (const l of rd('sheet-dekigoto.tsv').slice(1)) {
+  for (const l of [...rd('sheet-dekigoto.tsv').slice(1), ...rd('tuika-dekigoto.tsv')]) {
     const [y, n0, org, what, url, note] = l.split('\t'), n = same[n0] || n0;
     if (!info.has(n)) throw new Error('dekigoto.txt にない: ' + n);
     if (!ev.has(n)) {
@@ -44,8 +54,12 @@ kuromoji.builder({ dicPath: path.join(path.dirname(require.resolve('kuromoji/pac
     if (note.includes('授業前')) e.c = 1;
     e.l.push([org, what, url, note.replace(/。?授業前に写真の内容を確認/, '')]);
   }
+  for (const e of ev.values()) {
+    e.p = cats[e.n] || e.l.map(l => l[2].split('/wiki/Category:')[1]).filter(Boolean);
+    if (!e.p.length) console.log('写真なし', e.n);
+  }
   const site = rd('sheet-site.tsv').slice(1).map(l => { const [k, a, n, w, u, b] = l.split('\t'); return { k, a, n, w, u, b: b.replace(/。?授業前に写真の内容を確認/, ''), c: b.includes('授業前') ? 1 : 0 }; });
-  const events = [...ev.values()].sort((a, b) => a.s - b.s);
+  const events = [...ev.values()].sort((a, b) => a.s - b.s || (month[a.n] || 0) - (month[b.n] || 0));
   fs.writeFileSync(path.join(__dirname, '../shashin/data.js'), '// shashin-src/build.js が作ったもの。直すときは shashin-src を直して作りなおす。\nconst EVENTS = [\n' + events.map(e => JSON.stringify(e)).join(',\n') + '\n];\nconst SITES = [\n' + site.map(e => JSON.stringify(e)).join(',\n') + '\n];\n');
   fs.writeFileSync(path.join(__dirname, 'yomi-report.txt'), report.join('\n') + '\n');
   console.log('できごと', events.length, 'サイト', site.length, '読めない', [...bad].join(' '));

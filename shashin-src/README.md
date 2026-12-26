@@ -1,6 +1,7 @@
 # 歴史の写真さがし（shashin/）のもと
 
 - `sheet-dekigoto.tsv`・`sheet-site.tsv` … スプレッドシート「歴史的な写真を閲覧できるサイトまとめ」の2まい（2026-12-26 に写した）
+- `tuika-dekigoto.tsv` … シートになくて足したできごと
 - `dekigoto.txt` … できごとの説明（[ ] がプリントの穴うめ）・問い・先生用の手がかり
 - `yomi.txt` … ふりがなの直し。`yomi-report.txt` で目で確かめる
 - `page.html` … 画面とプリント
@@ -12,4 +13,5 @@ python3 page.py      # shashin/index.html
 ```
 
 data.js を変えたら、page.html の `data.js?v=` の数字を上げる。
+その場で見せる写真は、Wikimedia Commons の API から読む。カテゴリは build.js の `cats`。
 紙に学年は書かない。つらい写真が出やすいもの（data の c:1）は、はじめは QR コードをつけない。

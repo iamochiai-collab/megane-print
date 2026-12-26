@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light only">
 <title>歴史の写真さがし｜メガネプリント</title>
-<meta name="description" content="ペリー来航からアメリカ同時多発テロまで、歴史の写真が見られるページを、できごとやサイトからさがせます。写真を読みとるプリントも作れます。無料・登録なし。">
+<meta name="description" content="ペリー来航から東日本大震災まで、90のできごとの写真をその場で見られます。写真を読みとるプリントも作れます。無料・登録なし。">
 <link rel="icon" href="../icon.png?v=2">
 <link rel="apple-touch-icon" href="../icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,17 +49,29 @@ h2.era{ margin:30px 0 12px; font-size:1.3rem; color:var(--cd); }
 .links{ list-style:none; margin:10px 0 14px; padding:0; }
 .links a{ display:block; padding:9px 0; border-top:1px solid var(--line); color:#1F529C; font-weight:700; overflow-wrap:anywhere; }
 .links a small{ display:inline-block; width:100%; text-decoration:none; color:var(--sub); font-weight:400; }
-.card .btn{ margin-top:auto; align-self:flex-start; }
+
 .none{ padding:24px; background:#fff; border:2px dashed var(--line); border-radius:12px; text-align:center; }
 .teacher{ margin-top:36px; padding:16px 20px; background:#fff; border:1px solid var(--line); border-radius:12px; }
 .teacher h2{ margin:0 0 6px; font-size:1.2rem; } .teacher ul{ margin:0; padding-left:1.4em; } .teacher li{ margin:.35em 0; }
 footer{ margin-top:26px; color:var(--sub); font-size:.86rem; }
+/* その場で見る写真 */
+.strip{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; min-height:84px; }
+.strip button,.pg button{ position:relative; padding:0; border:1px solid var(--line); border-radius:8px; background:#EDF1F4; overflow:hidden; }
+.strip button{ aspect-ratio:1; } .strip img,.pg img{ width:100%; height:100%; object-fit:cover; display:block; }
+.strip p{ grid-column:1/-1; margin:0; color:var(--sub); font-size:.9rem; align-self:center; }
+.acts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+#pics{ position:fixed; inset:0; z-index:70; display:flex; flex-direction:column; background:#F6F9FB; }
+#pics .in{ flex:1; min-height:0; overflow-y:auto; padding:14px; -webkit-overflow-scrolling:touch; }
+.pg{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; max-width:1200px; margin:0 auto; } .pg button{ aspect-ratio:4/3; }
+.gate,.msg{ max-width:560px; margin:24px auto; padding:20px; background:#fff; border:1px solid var(--line); border-radius:12px; } .gate p,.msg p{ margin:0 0 14px; }
+.more{ display:block; margin:16px auto; }
+.big{ max-width:1000px; margin:0 auto; } .big img{ display:block; max-width:100%; max-height:62vh; margin:0 auto; background:#EDF1F4; } .big p{ margin:10px 0; overflow-wrap:anywhere; } .big .cr{ color:var(--sub); font-size:.94rem; }
 /* プリントを作る画面 */
 #maker{ position:fixed; inset:0; z-index:60; display:grid; grid-template:auto minmax(0,1fr) / 330px minmax(0,1fr); background:#E9EEF1; }
 .bar{ grid-column:1/-1; display:flex; align-items:center; gap:10px; padding:8px 14px; padding-top:max(8px,env(safe-area-inset-top)); background:#fff; border-bottom:1px solid var(--line); }
 .bar h2{ flex:1; margin:0; font-size:1.1rem; line-height:1.35; }
 .opts{ overflow-y:auto; padding:14px 16px 24px; background:#fff; border-right:1px solid var(--line); }
-.opts h3{ margin:16px 0 6px; font-size:1rem; } .opts h3:first-child{ margin-top:0; }
+.opts h3{ margin:16px 0 6px; font-size:1rem; } .opts h3:first-child{ margin-top:0; } #o-photo .btn{ padding:6px 12px; }
 .opts .chips{ margin-top:0; } .opts .chip{ border-radius:10px; }
 .opts label.ck{ display:flex; align-items:center; gap:10px; min-height:44px; } .ck input{ width:22px; height:22px; flex:none; accent-color:var(--cd); }
 .opts input[type=text]{ width:100%; min-height:44px; padding:6px 10px; border:2px solid var(--line); border-radius:10px; }
@@ -77,7 +89,7 @@ footer{ margin-top:26px; color:var(--sub); font-size:.86rem; }
 .s-ev{ margin:2mm 0 2.5mm; font-size:5.2mm; font-weight:700; line-height:inherit; }
 .ph{ position:relative; flex:0 1 84mm; min-height:52mm; border:.35mm solid #555; display:flex; align-items:center; justify-content:center; color:#777; font-size:4.2mm; overflow:hidden; } .ph img{ width:100%; height:100%; object-fit:contain; }
 .two{ flex:0 1 74mm; min-height:46mm; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr); gap:4mm; } .two .ph{ min-height:0; }
-.src{ display:flex; align-items:center; gap:4mm; min-height:8mm; margin-top:1.5mm; font-size:3.6mm; line-height:1.4; } .src > div:first-child{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.src{ display:flex; align-items:center; gap:4mm; min-height:8mm; margin-top:1.5mm; font-size:3.6mm; line-height:1.4; } .src > div:first-child{ flex:1; max-height:15.5mm; overflow:hidden; min-width:0; overflow-wrap:anywhere; }
 .qr{ display:flex; align-items:center; gap:2mm; } .qr svg{ width:21mm; height:21mm; display:block; }
 .qh{ margin:2.5mm 0 1mm; font-weight:700; font-size:4.9mm; line-height:inherit; } .no{ display:inline-block; min-width:7mm; margin-right:2mm; border:.35mm solid #111; border-radius:50%; width:7mm; height:7mm; text-align:center; line-height:6.4mm; font-size:4.4mm; }
 .boxes{ display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; } .boxes div{ height:25mm; border:.3mm solid #555; border-radius:1.5mm; padding:0 2.5mm; font-weight:700; }
@@ -91,7 +103,7 @@ footer{ margin-top:26px; color:var(--sub); font-size:.86rem; }
 .easy{ font-size:5.2mm; }
 .t-ans{ font-weight:700; color:#C04A00; }
 .t-box{ margin:2mm 0 0; padding:2.5mm 4mm; border:.3mm solid #888; border-radius:1.5mm; } .t-l{ margin:1mm 0; overflow-wrap:anywhere; font-size:4mm; line-height:1.55; }
-body.making{ overflow:hidden; } body.making .mv-tab{ display:none; }
+body.making{ overflow:hidden; } body.making .mv-tab{ display:none; } @media print{ #pics{ display:none !important; } }
 @media (max-width:760px){
   .grid{ grid-template-columns:minmax(0,1fr); }
   .wrap{ padding-right:26px; }
@@ -110,7 +122,7 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; }
   <header>
     <a class="mp-home mp-inline" href="../" title="メガネプリント教材庫（ほかの教材）へ"><img src="../icon.png?v=2" alt="" onerror="this.remove()">メガネプリント教材庫にもどる</a>
     <h1>歴史の写真さがし</h1>
-    <p>歴史の写真が見られるページをさがして、写真を読みとるプリントを作れます。</p>
+    <p>できごとの写真を見て、写真を読みとるプリントを作れます。</p>
   </header>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="t-ev" aria-controls="list" aria-selected="true">できごとから</button>
@@ -126,10 +138,12 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; }
   <section class="teacher">
     <h2>先生へ</h2>
     <ul>
-      <li>写真は、それぞれのサイトで見ます。このページには写真をのせていません。</li>
+      <li>「できごとから」の写真は、Wikimedia Commons の写真をその場で読みこんで見せています。写真をおすと、大きく見て、プリントに入れられます。</li>
+      <li>写真は自動でならべているので、記念碑や絵、関係のうすい写真がまざることがあります。</li>
+      <li>ほかのサイトの写真は、リンクをひらいて見ます。</li>
       <li>「先に写真を確認」の印があるものは、戦争や災害などのつらい写真が出ることがあります。印がないものも、見せる前に一度開いてたしかめてください。</li>
       <li>写真を印刷したり配ったりするときは、そのサイトの利用条件と、写真ごとのライセンスをたしかめてください。</li>
-      <li>プリントに入れた写真は、この端末の中だけで使います。どこにも送りません。</li>
+      <li>端末から入れた写真は、この端末の中だけで使います。どこにも送りません。</li>
     </ul>
   </section>
   <footer>メガネプリント教材庫</footer>
@@ -143,7 +157,7 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; }
     <div id="o-photo"></div>
     <p class="note">入れないときは、わくだけを印刷します。写真をはって使えます。</p>
     <h3>写真の出典</h3>
-    <input type="text" id="o-src" maxlength="90" aria-label="写真の出典" placeholder="例：〇〇図書館">
+    <input type="text" id="o-src" maxlength="300" aria-label="写真の出典" placeholder="例：〇〇図書館">
     <h3>つけるもの</h3>
     <label class="ck"><input type="checkbox" id="o-ruby">ふりがな</label>
     <label class="ck" id="l-bank"><input type="checkbox" id="o-bank" checked>ことばのヒント</label>
@@ -155,8 +169,12 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; }
   </div>
   <div id="view" aria-label="見本"></div>
 </div>
+<div id="pics" role="dialog" aria-modal="true" aria-labelledby="p-h" hidden>
+  <div class="bar"><h2 id="p-h"></h2><button type="button" class="btn" id="p-b" hidden>一覧にもどる</button><button type="button" class="btn" id="p-x">とじる</button></div>
+  <div class="in" id="p-in"></div>
+</div>
 <!--QR-->
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <script>
 (function () {
   "use strict";
@@ -200,28 +218,130 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; }
     $("count").textContent = list.length + (ev ? "のできごと" : "のサイト");
     const groups = ev ? ERAS.map((r, i) => [r[0], list.filter(e => e.e === i)]) : KINDS.map(k => [k, list.filter(s => s.k === k)]);
     $("list").innerHTML = groups.filter(g => g[1].length).map(g => `<h2 class="era">${esc(g[0])}</h2><div class="grid">` + g[1].map(x => ev
-      ? `<article class="card"><span class="y">${esc(x.y)}${/\d$/.test(x.y) ? "年" : ""}</span><h3>${esc(x.n)}</h3>${x.c ? care : ""}<p>${esc(plain(x.t).replace(/[\[\]]/g, ""))}</p><ul class="links">${x.l.map(l => link(l[2], l[0], [l[1], l[3]].filter(Boolean).join("／"))).join("")}</ul><button type="button" class="btn" data-e="${EVENTS.indexOf(x)}">プリントを作る</button></article>`
-      : `<article class="card"><span class="y">${esc(x.a)}</span><h3>${esc(x.n)}</h3>${x.c ? care : ""}<ul class="links">${link(x.u, "サイトをひらく", [x.w, x.b].filter(Boolean).join("／"))}</ul><button type="button" class="btn" data-s="${SITES.indexOf(x)}">プリントを作る</button></article>`).join("") + "</div>").join("")
+      ? `<article class="card"><span class="y">${esc(x.y)}${/\d$/.test(x.y) ? "年" : ""}</span><h3>${esc(x.n)}</h3>${x.c ? care : ""}<p>${esc(plain(x.t).replace(/[\[\]]/g, ""))}</p>${x.c ? "" : `<div class="strip" data-p="${EVENTS.indexOf(x)}"><p>写真を読みこんでいます…</p></div>`}<ul class="links">${x.l.map(l => link(l[2], l[0], [l[1], l[3]].filter(Boolean).join("／"))).join("")}</ul><div class="acts"><button type="button" class="btn primary" data-v="${EVENTS.indexOf(x)}">写真を見る</button><button type="button" class="btn" data-e="${EVENTS.indexOf(x)}">プリントを作る</button></div></article>`
+      : `<article class="card"><span class="y">${esc(x.a)}</span><h3>${esc(x.n)}</h3>${x.c ? care : ""}<ul class="links">${link(x.u, "サイトをひらく", [x.w, x.b].filter(Boolean).join("／"))}</ul><div class="acts"><button type="button" class="btn" data-s="${SITES.indexOf(x)}">プリントを作る</button></div></article>`).join("") + "</div>").join("")
       || '<p class="none">見つかりませんでした。ことばをみじかくするか、「すべて」にもどしてください。</p>';
+    watch();
   }
   $("t-ev").onclick = () => { tab = "ev"; f1 = -1; draw(); };
   $("t-st").onclick = () => { tab = "st"; f1 = -1; draw(); };
   $("q").addEventListener("input", draw);
   $("list").addEventListener("click", e => {
-    const b = e.target.closest("button[data-e],button[data-s]");
+    const b = e.target.closest("button[data-e],button[data-s],button[data-v],button[data-i]");
     if (!b) return;
+    if (b.dataset.v) return view(EVENTS[b.dataset.v], null, b);
+    if (b.dataset.i) { const x = EVENTS[b.closest(".strip").dataset.p]; view(x, null, b); return big(+b.dataset.i); }
     if (b.dataset.e) { const x = EVENTS[b.dataset.e]; open(x, x.l.map(l => [l[0] + "：" + l[1], l[2]]), x.c, b); }
     else { const s = SITES[b.dataset.s]; open(null, [[s.n, s.u]], s.c, b); }
   });
   $("blank").onclick = e => open(null, [], 0, e.currentTarget);
 
+  /* ===== 写真(Wikimedia Commons の API から、その場で読む) ===== */
+  const API = "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&maxage=86400&smaxage=86400&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl|DateTimeOriginal|ImageDescription&iiextmetadatalanguage=ja";
+  let busy = 0; const wait = [];
+  function api(p) {          // いちどに2つまで
+    return new Promise((ok, ng) => {
+      const go = () => { busy++; fetch(API + p).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(ok, ng).finally(() => { busy--; if (wait.length) wait.shift()(); }); };
+      busy < 2 ? go() : wait.push(go);
+    });
+  }
+  const text = h => { const d = new DOMParser().parseFromString(h || "", "text/html"); d.querySelectorAll("style,script").forEach(x => x.remove()); return d.body.textContent.replace(/\s+/g, " ").trim(); };
+  const cut = (s, n) => s.length > n ? s.slice(0, n) + "…" : s;
+  const OFF = /\b(maps?|karte|flag|logo|stamps?|briefmarke|cartoon|poster|memorial|monument|museum|plaque|grave|cemetery|coin|medal|diagram|chart|graph|book|cover|signature|newspaper|document|letter|statue|replica|model|reenact\w*)\b/i;
+  const store = new Map();   // できごと → { list, next, cat }
+  function state(ev) { if (!store.has(ev)) store.set(ev, { list: [], cat: 0, next: "", done: !ev.p.length, load: null }); return store.get(ev); }
+  function load(ev) {        // つぎの50まいを読む
+    const st = state(ev);
+    if (st.load || st.done) return st.load || Promise.resolve(st);
+    const y = (ev.y.match(/\d{4}/g) || [1900, 1925]).map(Number), y0 = y[0] - 1, y1 = (y[1] || y[0]) + (ev.y.includes("年代") ? 10 : 1);
+    st.load = api("&iiurlwidth=330&generator=categorymembers&gcmtype=file&gcmlimit=50&gcmtitle=" + encodeURIComponent("Category:" + decodeURIComponent(ev.p[st.cat]).replace(/_/g, " ")) + (st.next ? "&gcmcontinue=" + encodeURIComponent(st.next) : "")).then(j => {
+      const add = ((j.query && j.query.pages) || []).map(p => {
+        const i = p.imageinfo && p.imageinfo[0], m = (i && i.extmetadata) || {}, v = k => m[k] ? text(String(m[k].value)) : "";
+        if (!i || !/^image\/(jpeg|png|tiff|webp)$/.test(i.mime) || !i.thumburl || i.width < 300) return null;
+        const t = p.title.replace(/^File:/, "").replace(/\.\w+$/, ""), d = v("DateTimeOriginal"), yr = +(d.match(/1[89]\d\d|20\d\d/) || [0])[0];
+        return { title: p.title, t, thumb: i.thumburl, page: i.descriptionurl, short: i.descriptionshorturl || i.descriptionurl, by: cut(v("Artist") || "作者不明", 70), lic: v("LicenseShortName") || "ライセンスは写真のページで確認", licUrl: v("LicenseUrl"), date: cut(d, 40), desc: cut(v("ImageDescription"), 220),
+          r: (yr >= y0 && yr <= y1 ? 0 : yr ? 2 : 1) + (OFF.test(t.replace(/[_\-.]/g, " ")) ? 3 : 0) };
+      }).filter(x => x && !st.list.some(o => o.title === x.title));
+      // 先に出したものは動かさない。新しい分だけ、できごとの年に合うものを前に
+      st.list.push(...add.sort((a, b) => a.r - b.r));
+      st.next = j.continue && j.continue.gcmcontinue || "";
+      if (!st.next && ++st.cat >= ev.p.length) st.done = true;
+      st.load = null;
+      return !add.length && !st.done ? load(ev) : st;
+    }, e => { st.load = null; throw e; });
+    return st.load;
+  }
+  const seen = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    seen.unobserve(e.target); strip(e.target);
+  }), { rootMargin: "300px" }) : null;
+  function watch() { if (seen) seen.disconnect(); document.querySelectorAll(".strip").forEach(s => seen ? seen.observe(s) : strip(s)); }
+  function strip(box) {
+    const ev = EVENTS[box.dataset.p], st = state(ev);
+    const show = () => { box.innerHTML = st.list.slice(0, 4).map((x, i) => `<button type="button" data-i="${i}" title="${esc(x.t)}"><img src="${esc(x.thumb)}" alt="${esc(x.t)}" loading="lazy"></button>`).join("") || "<p>下のリンクから見てください。</p>"; };
+    (st.list.length ? Promise.resolve() : load(ev)).then(show, () => { box.innerHTML = "<p>写真を読みこめませんでした。「写真を見る」か、下のリンクから見てください。</p>"; });
+  }
+  let pv = null, slot = null, pback = null; const okd = new Set();
+  function view(ev, s, from) {
+    pv = ev; slot = s; pback = from;
+    $("p-h").textContent = ev.n + "の写真"; $("pics").hidden = false; $("wrap").inert = true; $("maker").inert = true; document.body.classList.add("making");
+    grid(); $("p-x").focus();
+  }
+  function pclose() {
+    $("pics").hidden = true; $("p-in").innerHTML = ""; $("maker").inert = false;
+    if ($("maker").hidden) { $("wrap").inert = false; document.body.classList.remove("making"); }
+    if (pback && pback.isConnected) pback.focus();
+  }
+  function grid() {
+    const ev = pv, st = state(ev), box = $("p-in"); $("p-b").hidden = true;
+    if (ev.c && !okd.has(ev)) {
+      box.innerHTML = '<div class="gate"><p><span class="care">先に写真を確認</span></p><p>なくなった人やけがをした人など、つらい写真が出ることがあります。子どもに見せる前に、先生だけで確認してください。</p><button type="button" class="btn primary">写真を出す</button></div>';
+      box.querySelector("button").onclick = () => { okd.add(ev); grid(); };
+      return;
+    }
+    const show = () => {
+      if (pv !== ev || $("pics").hidden) return;
+      box.innerHTML = '<div class="pg">' + st.list.map((x, i) => `<button type="button" data-i="${i}" title="${esc(x.t)}"><img src="${esc(x.thumb)}" alt="${esc(x.t)}" loading="lazy"></button>`).join("") + "</div>" + (st.done ? "" : '<button type="button" class="btn more">もっと見る</button>') + (st.list.length ? "" : '<div class="msg"><p>写真が見つかりませんでした。</p></div>');
+      const m = box.querySelector(".more"); if (m) m.onclick = () => { const y = box.scrollTop; m.textContent = "読みこんでいます…"; m.disabled = true; load(ev).then(() => { show(); box.scrollTop = y; }, fail); };
+    };
+    const fail = () => { if (pv !== ev) return; box.innerHTML = '<div class="msg"><p>写真を読みこめませんでした。インターネットにつながっているか、たしかめてください。</p><button type="button" class="btn primary">もう一度</button></div>'; box.querySelector("button").onclick = grid; };
+    if (st.list.length) return show();
+    box.innerHTML = '<div class="msg"><p>写真を読みこんでいます…</p></div>';
+    load(ev).then(show, fail);
+  }
+  function big(i) {
+    const x = state(pv).list[i], ev = pv, box = $("p-in"); if (!x) return;
+    $("p-b").hidden = false; box.scrollTop = 0;
+    box.innerHTML = `<div class="big"><img src="${esc(x.thumb)}" alt="${esc(x.t)}"><p><b>${esc(x.t)}</b></p>${x.desc ? `<p>${esc(x.desc)}</p>` : ""}<p class="cr">${x.date ? "とった日・作られた日：" + esc(x.date) + "<br>" : ""}作者：${esc(x.by)}<br>ライセンス：${/^https?:/.test(x.licUrl) ? `<a href="${esc(x.licUrl)}" target="_blank" rel="noopener noreferrer">${esc(x.lic)}</a>` : esc(x.lic)}<br><a href="${esc(x.page)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons のページをひらく</a></p><div class="acts"><button type="button" class="btn primary">${slot === null ? "この写真でプリントを作る" : "この写真を入れる"}</button></div></div>`;
+    const img = box.querySelector("img");
+    const url = x.big ? Promise.resolve(x.big) : api("&iiurlwidth=1280&titles=" + encodeURIComponent(x.title)).then(j => x.big = j.query.pages[0].imageinfo[0].thumburl);
+    url.then(u => { img.src = u; }, () => {});
+    box.querySelector(".acts button").onclick = () => {
+      const from = pback, s = slot || 0;
+      if ($("maker").hidden) open(ev, ev.l.map(l => [l[0] + "：" + l[1], l[2]]), ev.c, from);
+      pback = null; pclose(); $("wrap").inert = true;
+      drop(s); photo[s] = x.big || x.thumb; pick[s] = x;
+      credit(); opts(); sheet(); $("m-x").focus();
+      url.then(u => { if (pick[s] === x && photo[s] !== u) { photo[s] = u; sheet(); } }, () => {});
+    };
+  }
+  $("p-in").addEventListener("click", e => { const b = e.target.closest(".pg button[data-i]"); if (b) big(+b.dataset.i); });
+  $("p-x").onclick = pclose; $("p-b").onclick = grid;
+
   /* ===== プリント ===== */
   const FORMS = [["n", "ふつう"], ["e", "やさしい"], ["c", "2まいをくらべる"]];
   let cur = null, links = [], li = 0, warn = 0, form = "n", back = null;
-  const photo = ["", ""];
+  const photo = ["", ""], pick = [null, null];
+  let base = [];             // もとのリンク(えらんだ写真のページは、この前に足す)
+  function drop(i) { if (photo[i].startsWith("blob:")) URL.revokeObjectURL(photo[i]); photo[i] = ""; pick[i] = null; }
+  function credit() {        // 出典と QR を、えらんだ写真に合わせる
+    const p = pick.filter(Boolean);
+    $("o-src").value = p.map(x => x.by + "（" + x.lic + "）").join("／") + (p.length ? "、Wikimedia Commons" : "");
+    links = p.map((x, i) => ["えらんだ写真" + (p.length > 1 ? "①②"[i] : ""), x.short]).concat(base); li = 0;
+  }
   function open(ev, ls, c, from) {
-    cur = ev; links = ls; li = 0; warn = c; back = from;
-    photo.forEach((u, i) => { if (u) URL.revokeObjectURL(u); photo[i] = ""; });
+    cur = ev; links = base = ls; li = 0; warn = c; back = from;
+    drop(0); drop(1);
     $("m-h").textContent = ev ? ev.n + "のプリント" : "写真を読みとるプリント";
     $("o-src").value = "";
     $("o-qr").checked = ls.length > 0 && !c;      // つらい写真が出るページは、はじめは QR をつけない
@@ -234,13 +354,14 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; }
     if (back && back.isConnected) back.focus();
   }
   function opts() {
-    chips($("o-form"), FORMS, form, v => { form = v; if (v === "e") $("o-ruby").checked = true; opts(); sheet(); });
+    chips($("o-form"), FORMS, form, v => { form = v; if (v !== "c" && pick[1]) { drop(1); credit(); } if (v === "e") $("o-ruby").checked = true; opts(); sheet(); });
     $("o-photo").innerHTML = "";
     for (let i = 0; i < (form === "c" ? 2 : 1); i++) {
       const p = document.createElement("div"); p.className = "chips"; p.style.marginBottom = "8px";
-      p.innerHTML = `<span class="file"><span class="btn">${form === "c" ? "写真" + "①②"[i] : "写真"}を${photo[i] ? "かえる" : "入れる"}</span><input type="file" accept="image/*" aria-label="写真${i + 1}を入れる"></span>` + (photo[i] ? '<button type="button" class="btn">はずす</button>' : "");
-      p.querySelector("input").onchange = e => { const f = e.target.files[0]; if (!f) return; if (photo[i]) URL.revokeObjectURL(photo[i]); photo[i] = URL.createObjectURL(f); opts(); sheet(); };
-      const d = p.querySelector("button"); if (d) d.onclick = () => { URL.revokeObjectURL(photo[i]); photo[i] = ""; opts(); sheet(); };
+      p.innerHTML = `<span class="file"><span class="btn">${form === "c" ? "写真" + "①②"[i] : "写真"}を端末から入れる</span><input type="file" accept="image/*" aria-label="写真${i + 1}を入れる"></span>` + (cur ? `<button type="button" class="btn" data-w>${form === "c" ? "写真" + "①②"[i] + "を" : ""}一覧からえらぶ</button>` : "") + (photo[i] ? '<button type="button" class="btn" data-d>はずす</button>' : "");
+      p.querySelector("input").onchange = e => { const f = e.target.files[0]; if (!f) return; const had = pick[i]; drop(i); photo[i] = URL.createObjectURL(f); if (had) credit(); opts(); sheet(); };
+      const d = p.querySelector("[data-d]"); if (d) d.onclick = () => { const had = pick[i]; drop(i); if (had) credit(); opts(); sheet(); };
+      const w = p.querySelector("[data-w]"); if (w) w.onclick = () => view(cur, i, w);
       $("o-photo").appendChild(p);
     }
     const q = $("o-qr").checked && links.length;
@@ -255,7 +376,7 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; }
   function sheet() {
     let no = 0;
     const H = t => `<div class="qh"><span class="no">${++no}</span>${R(t)}</div>`;
-    const ph = i => `<div class="ph">${photo[i] ? `<img src="${photo[i]}" alt="">` : R("{写真|しゃしん}" + (form === "c" ? "①②"[i] : ""))}</div>`;
+    const ph = i => `<div class="ph">${photo[i] ? `<img src="${esc(photo[i])}" alt="">` : R("{写真|しゃしん}" + (form === "c" ? "①②"[i] : ""))}</div>`;
     const useQr = $("o-qr").checked && links.length;
     const src = `<div class="src"><div>${R("{出典|しゅってん}：")}${esc($("o-src").value.trim()) || "＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿"}</div>${useQr ? `<div class="qr"><span>${R("{写真|しゃしん}のページ")}</span>${qr(links[li][1])}</div>` : ""}</div>`;
     const title = form === "c" ? "2まいの{写真|しゃしん}をくらべよう" : "{写真|しゃしん}をよく{見|み}て{考|かんが}えよう";
@@ -299,9 +420,11 @@ body.making{ overflow:hidden; } body.making .mv-tab{ display:none; }
   addEventListener("resize", fit);
   ["o-ruby", "o-bank", "o-qr", "o-ans"].forEach(i => $(i).addEventListener("change", () => { opts(); sheet(); }));
   $("o-src").addEventListener("input", sheet);
-  $("m-x").onclick = close; $("m-p").onclick = () => print();
-  $("maker").addEventListener("keydown", e => {
-    if (e.key === "Escape") close();
+  $("m-x").onclick = close; $("m-p").onclick = () => Promise.all([...document.querySelectorAll("#view img")].map(i => i.decode().catch(() => {}))).then(() => print());
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+    if (!$("pics").hidden) $("p-b").hidden ? pclose() : grid();
+    else if (!$("maker").hidden) close();
   });
   draw();
 })();
