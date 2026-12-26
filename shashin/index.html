@@ -264,7 +264,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!i || p.imagerepository === "local" && art || !/^image\/(jpeg|png|tiff|webp)$/.test(i.mime) || !i.thumburl || i.width < 300) return null;
         if (!ev.c && HIDE.test(p.title)) return null;
         const t = p.title.replace(/^File:/, "").replace(/\.\w+$/, ""), d = v("DateTimeOriginal"), yr = +(d.match(/1[89]\d\d|20\d\d/) || [0])[0];
-        return { title: p.title, t, thumb: i.thumburl, page: i.descriptionurl, short: i.descriptionshorturl || i.descriptionurl, by: cut(v("Artist") || "作者不明", 70), lic: v("LicenseShortName") || "ライセンスは写真のページで確認", licUrl: v("LicenseUrl"), date: cut(d, 40), desc: cut(v("ImageDescription"), 220),
+        return { title: p.title, t, thumb: i.thumburl, page: i.descriptionurl, short: i.descriptionshorturl || i.descriptionurl, by: cut((v("Artist") || "作者不明").replace(/^(不明)?\s*unknown( author| photographer)?(unknown author)?$|^不明$/i, "作者不明"), 70), lic: v("LicenseShortName") || "ライセンスは写真のページで確認", licUrl: v("LicenseUrl"), date: cut(d, 40), desc: cut(v("ImageDescription"), 220),
           r: (yr >= y0 && yr <= y1 ? 0 : yr ? 2 : 1) + (OFF.test(t.replace(/[_\-.]/g, " ")) ? 3 : 0) };
       }).filter(x => x && !st.list.some(o => o.title === x.title));
       // 先に出したものは動かさない。新しい分だけ、できごとの年に合うものを前に
