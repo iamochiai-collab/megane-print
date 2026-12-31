@@ -47,6 +47,7 @@
   .c-green { --c:#2E8A57; }
   .c-purple{ --c:#7A4FB0; }
   .c-pink  { --c:#C8507A; }
+  .c-teal  { --c:#0F7F86; }
   .c-gray  { --c:#6E6259; }
 
   *{ box-sizing:border-box; }
@@ -89,9 +90,10 @@
   }
   header p{ margin:.75rem 0 0; color:var(--sub); font-size:1.05rem; text-align:center; }
 
-  /* なかま（プリントを作る／画面でつかう） */
-  .group{ margin-top:32px; }
-  .group h2{ margin:0 0 14px; font-size:1.3rem; line-height:1.4; }
+  /* 教科の段落 */
+  .group{ margin-top:36px; }
+  .group h2{ display:flex; align-items:center; gap:12px; margin:0 0 14px; font-size:1.35rem; line-height:1.4; color:var(--c); }
+  .group h2::after{ content:""; flex:1; height:2px; background:var(--c); opacity:.35; border-radius:2px; }
 
   .list{ list-style:none; margin:0; padding:0; display:grid; gap:20px 16px; grid-template-columns:repeat(3, minmax(0, 1fr)); }
 
@@ -123,7 +125,12 @@
   .text{ padding:10px 12px 12px; }
   .text h3{ margin:0; font-size:1.08rem; font-weight:700; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; }
   .text p{ margin:4px 0 0; color:var(--sub); font-size:.88rem; line-height:1.5; }
-  .text .sub{ color:var(--c); font-weight:700; margin-right:.5em; }
+  .list.one{ grid-template-columns:minmax(0, 1fr); }
+  .one .item a{ display:grid; grid-template-columns:calc((100% - 32px) / 3) 1fr; align-items:center; }
+  .one .pic, .one .pic img{ height:100%; }
+  .one .text{ padding:12px 20px; }
+  .one .text h3{ font-size:1.2rem; }
+  .one .text p{ font-size:.95rem; }
 
   footer{ margin-top:56px; color:var(--sub); font-size:.85rem; }
 
@@ -133,7 +140,10 @@
     .text{ padding:8px 10px 10px; }
     .text h3{ font-size:.95rem; }
     .text p{ font-size:.8rem; }
-    .text .sub{ display:block; margin:0; }
+    .one .item a{ grid-template-columns:calc((100% - 12px) / 2) 1fr; }
+    .one .text{ padding:10px 12px; }
+    .one .text h3{ font-size:1rem; }
+    .one .text p{ font-size:.85rem; }
   }
   /* ===== 全員メガネをかけたときのお祝い ===== */
   .allwear{
@@ -237,7 +247,8 @@
   .chips button:focus-visible{ outline:3px solid #2B66AE; outline-offset:2px; }
   .chiprow{ display:grid; grid-template-columns:2.6em minmax(0,1fr); align-items:center; margin-top:10px; }
   .chiprow > span{ font-size:.88rem; font-weight:700; color:var(--sub); }
-  .chiprow .chips{ margin-top:0; }
+  .chiprow .chips{ margin-top:0; gap:7px; }
+  .chiprow .chips button{ padding:.3rem .8rem; }
   @media (max-width:520px){
     /* しぼりこみは 1行にして、よこに すべらせる */
     .chips{ flex-wrap:nowrap; overflow-x:auto; margin-right:-16px; padding:2px 16px 2px 0; scrollbar-width:none; }
@@ -547,7 +558,7 @@
       7日いないの おしらせがあるサイトのカードには「NEW」がつく
   */
   const NEWS = [
-    { date: "2026-12-31", text: "教材庫のならべ方を新しくしました。絵のカードで見つけやすくなり、「プリントを作る」と「画面でつかう」に分かれています。" },
+    { date: "2026-12-31", text: "教材庫のならべ方を新しくしました。教科ごとに、絵のカードで見つけやすくなりました。" },
     { date: "2026-12-26", site: "shakai", text: "社会プリントからも、「なんの写真だろう？」と写真の読みとりプリントが作れるようになりました。小6・中学歴史の幕末からあとの単元の「なんの写真？」をおすと、その時代の写真で作れます。" },
     { date: "2026-12-26", site: "shashin", text: "「歴史の写真さがし」に「なんの写真だろう？」プリントが入りました。写真を見て、なんのできごとかを当てます。写真は1・4・6まい、ことばからえらぶ形と自分で書く形があり、答えもつきます。" },
     { date: "2026-12-26", site: "shashin", text: "「歴史の写真さがし」ができました。ペリー来航から東日本大震災まで、90のできごとの写真をその場で見られます。国内外の137のサイトへのリンクもあります。えらんだ写真を入れて、写真を読みとるプリント（ふつう・やさしい・2まいをくらべる）と先生用の答えも作れます。" },
@@ -598,6 +609,20 @@
   };
   const SUBJECTS = [
     {
+      name: "宿題",
+      color: "teal",
+      sites: [
+        {
+          name: "個別の宿題づくり",
+          desc: "一人ずつ宿題を作ってまとめて印刷。評価から次の問題を選べます。",
+          url: "individual.html",
+          key: "shukudai",
+          short: "一人ずつまとめて印刷",
+          tags: ["ようじ","小学校","中学","高校","特別支援","宿題","しゅくだい","個別","こべつ","まとめて","印刷","評価"]
+        }
+      ]
+    },
+    {
       name: "国語",
       color: "red",
       sites: [
@@ -606,7 +631,7 @@
           desc: "ようじ〜中学生向けの国語プリントを作って印刷できます。",
           url: "https://iamochiai-collab.github.io/Kokugo-worksheet-generator/",
           key: "kokugo",
-          short: "ようじ〜中学", use: "print",
+          short: "ようじ〜中学",
           tags: ["ようじ","小学校","中学","特別支援","ひらがな","カタカナ","漢字","読解","日記","作文","宿題","お話","おはなし","物語","順番","じゅんばん","かんじ","にっき","さくぶん","しゅくだい","どっかい","漢検","かんけん","はんたい","反対のことば","ならべかえ","かるた","気持ち","きもち","答え","QR"]
         },
         {
@@ -614,7 +639,7 @@
           desc: "小1〜中学の漢字テストや練習プリントを、縦書きのPDFで作れます。",
           url: "https://iamochiai-collab.github.io/KANJI-PRINT/",
           key: "kanji",
-          short: "小1〜中学・PDF", use: "print",
+          short: "小1〜中学・PDF",
           tags: ["小学校","中学","漢字","テスト","縦書き","PDF","かんじ","てすと"]
         },
         {
@@ -622,7 +647,7 @@
           desc: "ひらがなを見ながら、ローマ字のもじ・ことば・文しょうを練習できます。",
           url: "https://iamochiai-collab.github.io/Roma-ji/",
           key: "roma",
-          short: "小学校", use: "screen",
+          short: "小学校",
           tags: ["小学校","ローマ字","タブレット","ろーまじ"]
         },
         {
@@ -630,7 +655,7 @@
           desc: "画面で漢字をおぼえるアプリ。書き順を見て、読みクイズ、指でなぞって、何も見ずに書くテスト。ごうかくすると漢字のなかまがうまれます。小1〜小6の1026字。",
           url: "https://iamochiai-collab.github.io/KANJI-TAMAGO/",
           key: "kanjitamago",
-          short: "小1〜小6", use: "screen",
+          short: "小1〜小6",
           tags: ["小学校","特別支援","漢字","かんじ","書き順","かきじゅん","なぞり","タブレット","アプリ","ゲーム","カンジタマゴ"]
         },
         {
@@ -638,7 +663,7 @@
           desc: "古文単語600語をテーマ別におぼえるアプリ。カードと4択、図で見える単語帳、古典の文章を使った縦書きプリントと答えもあります。",
           url: "https://iamochiai-collab.github.io/KOBUN-APP/",
           key: "kobun",
-          short: "高校・プリントも", use: "screen",
+          short: "高校・プリントも",
           tags: ["高校","古文","こぶん","古典","こてん","古文単語","単語","たんご","単語帳","敬語","けいご","読解","どっかい","徒然草","枕草子","源氏物語","竹取物語","伊勢物語","縦書き","テスト","大学受験","タブレット","アプリ","答え"]
         }
       ]
@@ -652,7 +677,7 @@
           desc: "ようじ〜高校の算数・数学プリントを作って印刷できます。くらしの数学や数検れんしゅうもあります。",
           url: "https://iamochiai-collab.github.io/Math-worksheet-generator/",
           key: "sansu",
-          short: "ようじ〜高校", use: "print",
+          short: "ようじ〜高校",
           tags: ["ようじ","小学校","中学","高校","特別支援","計算","図形","グラフ","時計","時刻","お金","くらしの数学","電車","買い物","かいもの","チラシ","予算","けいさん","とけい","おかね","でんしゃ","ずけい","すうがく","数検","すうけん","自動販売機","じどうはんばいき","つみき","一次関数","単位","たんい","重さ","かさ","答え","QR","タブレット"]
         },
         {
@@ -660,7 +685,7 @@
           desc: "しなものの ねだんに あうように、お金をドラッグして はこぶ練習ができます。レベル1〜6。",
           url: "https://iamochiai-collab.github.io/Money-match1/",
           key: "okane",
-          short: "レベル1〜6", use: "screen",
+          short: "レベル1〜6",
           tags: ["小学校","お金","タブレット","おかね","買い物","かいもの"]
         }
       ]
@@ -674,7 +699,7 @@
           desc: "小1・2の生活科から中学3年の理科まで、単元ごとのプリントを作って印刷できます。",
           url: "https://iamochiai-collab.github.io/Science-worksheet-generator/",
           key: "rika",
-          short: "小1〜中3", use: "print",
+          short: "小1〜中3",
           tags: ["小学校","中学","特別支援","生活科","実験","図","じっけん","せいかつ","りか","タブレット","答え"]
         },
         {
@@ -682,7 +707,7 @@
           desc: "月の満ち欠け・太陽とかげ・星の1日と1年の動き・ふりこ・てこ・電池のつなぎ方を、画面で動かしてたしかめられます。テレビに大きくうつせて、QRコードで子どものタブレットにも送れます。",
           url: "rika-sim/",
           key: "rikasim",
-          short: "月・ふりこ・電池など", use: "screen",
+          short: "月・ふりこ・電池など",
           tags: ["小学校","中学","理科","りか","シミュレーター","しみゅれーたー","タブレット","月","つき","満ち欠け","みちかけ","太陽","たいよう","かげ","星","ほし","星座","せいざ","ふりこ","てこ","電池","でんち","電流","でんりゅう","モーター","豆電球","天体","公転","自転"]
         }
       ]
@@ -696,7 +721,7 @@
           desc: "小1・2のさきどり社会から中学の地理・歴史・公民まで、地図や年表の問題もある単元ごとのプリントを作って印刷できます。",
           url: "https://iamochiai-collab.github.io/Social-worksheet-generator/",
           key: "shakai",
-          short: "小1〜中学", use: "print",
+          short: "小1〜中学",
           tags: ["小学校","中学","特別支援","地図","歴史","公民","都道府県","ちず","れきし","とどうふけん","しゃかい","国旗","こっき","世界","せかい","国","くに","首都","しゅと","答え","地図記号","ちずきごう","カード","かるた"]
         },
         {
@@ -704,7 +729,7 @@
           desc: "ペリー来航から東日本大震災まで、90のできごとの写真をその場で見られます。写真の読みとりや「なんの写真だろう？」のプリントと、先生用の答えも作れます。",
           url: "shashin/",
           key: "shashin",
-          short: "幕末〜現代・プリントも", use: "screen",
+          short: "幕末〜現代・プリントも",
           tags: ["小学校","中学","高校","特別支援","歴史","れきし","写真","しゃしん","資料","しりょう","戦争","せんそう","平和","へいわ","災害","さいがい","震災","世界","せかい","日本","近代","現代","明治","昭和","アーカイブ","プリント","答え","QR"]
         }
       ]
@@ -718,7 +743,7 @@
           desc: "特別支援学校 高等部の「職業」のプリント。タイムカード・給料・在庫・伝票やSNSのマナーなど、数字が毎回かわる問題と答えを作れます。",
           url: "https://iamochiai-collab.github.io/Vocational-worksheet-generator/",
           key: "shokugyo",
-          short: "特別支援 高等部", use: "print",
+          short: "特別支援 高等部",
           tags: ["特別支援","高校","高等部","職業","給料","タイムカード","時刻","仕事の記録","買い物","かいもの","在庫","伝票","SNS","実習","しょくぎょう","きゅうりょう","ざいこ","答え"]
         }
       ]
@@ -732,7 +757,7 @@
           desc: "小学5・6年の家庭、中学の家庭分野、特別支援(中学部・高等部)の家庭科のプリント。調理・栄養・手ぬい・洗たく・住まい・買い物などの問題と答えを作れます。",
           url: "kateika/",
           key: "kateika",
-          short: "小5〜中学・特別支援", use: "print",
+          short: "小5〜中学・特別支援",
           tags: ["小学校","中学","特別支援","高等部","家庭","家庭科","かてい","かていか","調理","ちょうり","ごはん","みそしる","栄養","えいよう","こんだて","献立","手ぬい","ミシン","さいほう","洗たく","せんたく","そうじ","住まい","買い物","かいもの","おこづかい帳","消費期限","賞味期限","消費者","幼児","高齢者","答え"]
         }
       ]
@@ -742,19 +767,11 @@
       color: "gray",
       sites: [
         {
-          name: "個別の宿題づくり",
-          desc: "一人ずつ宿題を作ってまとめて印刷。評価から次の問題を選べます。",
-          url: "individual.html",
-          key: "shukudai",
-          short: "一人ずつまとめて印刷", use: "print",
-          tags: ["ようじ","小学校","中学","高校","特別支援","宿題","しゅくだい","個別","こべつ","まとめて","印刷","評価"]
-        },
-        {
           name: "表・カード・用紙",
           desc: "ひらがな表・九九の表・原稿用紙・位の表・時計など、教室でよく使う表やカードをA4で印刷できます。",
           url: "hyou.html",
           key: "hyou",
-          short: "あいうえお・九九など", use: "print",
+          short: "あいうえお・九九など",
           tags: ["ようじ","小学校","特別支援","表","ひょう","カード","用紙","ようし","ひらがな","カタカナ","あいうえお表","五十音","漢字","かんじ","漢字一覧","九九","くく","原稿用紙","げんこうようし","作文","方眼","ほうがん","ます目","数の表","百の表","位","くらい","位取り","単位","たんい","時計","とけい","時刻","数字カード","すうじ"]
         },
         {
@@ -762,7 +779,7 @@
           desc: "班ごとにふせんを貼って話し合い、先生に提出できます。",
           url: "https://iamochiai-collab.github.io/WHITE-BOARD/",
           key: "fusen",
-          short: "班の話し合い", use: "screen",
+          short: "班の話し合い",
           tags: ["話し合い","班","タブレット","授業","ふせん","はなしあい"]
         }
       ]
@@ -787,13 +804,13 @@
   }
 
   /* ★ サイトを足すとき：SUBJECTS に1つ足して、絵を thumbs/<key>.webp（480×300）に入れる。
-     short = カードの一言、use = "print"（プリントを作る）か "screen"（画面でつかう） */
-  [["print", "プリントを作る"], ["screen", "画面でつかう"]].forEach(function (g) {
-    const section = el("section", "group");
-    section.appendChild(el("h2", null, g[1]));
-    const ul = el("ul", "list");
-    SUBJECTS.forEach(function (sub) {
-      sub.sites.filter(function (s) { return s.use === g[0]; }).forEach(function (s) {
+     short = カードの一言 */
+  SUBJECTS.forEach(function (sub) {
+    const section = el("section", "group c-" + sub.color);
+    section.appendChild(el("h2", null, sub.name));
+    // 1つだけの教科は、よこ長のカードにする
+    const ul = el("ul", "list" + (sub.sites.length === 1 ? " one" : ""));
+      sub.sites.forEach(function (s) {
         const li = el("li", "item c-" + sub.color);
         li.dataset.search = (sub.name + " " + s.name + " " + s.desc + " " + s.short + " " + (s.tags || []).join(" ")).toLowerCase();
         li.dataset.tags = (s.tags || []).join(" ");
@@ -802,19 +819,17 @@
         a.href = s.url;
         const pic = el("div", "pic");
         const img = el("img");
-        img.src = "thumbs/" + s.key + ".webp?v=1"; img.alt = ""; img.width = 480; img.height = 300;
+        img.src = "thumbs/" + s.key + ".webp?v=2"; img.alt = ""; img.width = 480; img.height = 300;
         pic.appendChild(img);
         if (isNew(s.key)) pic.appendChild(el("span", "newbadge", "NEW"));
         const text = el("div", "text");
         text.appendChild(el("h3", null, s.name.replace(/・/g, "・\u200b")));
         const p = el("p");
-        if (sub.name !== "その他") p.appendChild(el("span", "sub", sub.name));
         p.appendChild(document.createTextNode(s.short));
         text.appendChild(p);
         a.appendChild(pic); a.appendChild(text);
         li.appendChild(a); ul.appendChild(li);
       });
-    });
     section.appendChild(ul);
     main.appendChild(section);
   });
