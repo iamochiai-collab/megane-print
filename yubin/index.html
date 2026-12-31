@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ゆうびんばんごう しぼりこみマップ｜メガネプリント</title>
+<meta name="description" content="郵便番号を1文字打つごとに、地図がその場所へ近づいて、地域がしぼられていきます。住所や町の読みがなからも さがせます。無料・登録なし。">
+<link rel="icon" href="../icon.png?v=2">
+<link rel="apple-touch-icon" href="../icon.png?v=2">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#1c5fae;--deep:#123f78;--land:#fff;--ink:#14263d;--red:#e0251b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--sea);color:#fff;font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #ffd83d;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{height:100vh;height:100dvh;min-height:560px;display:grid;grid-template:"h" auto "c" auto "m" minmax(0,1fr) "r" auto "k" auto/minmax(0,1fr);max-width:1240px;margin:auto}
+h1{grid-area:h;align-self:center;word-break:keep-all;font-size:17px;font-weight:900;line-height:1.2;margin:0;padding:10px 142px 6px 60px}
+#home{grid-area:h;justify-self:start;align-self:center;margin:6px 0 2px 10px;width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;z-index:1}
+#open{grid-area:h;justify-self:end;align-self:center;margin:6px 10px 6px 0;height:40px;padding:0 13px;border-radius:20px;background:#ffd83d;color:var(--ink);font-size:14px;font-weight:900;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#code{grid-area:c;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 12px 6px}
+#code b{width:min(11.4vw,54px);aspect-ratio:5/6;background:#fff;border:3px solid var(--red);border-radius:5px;color:var(--ink);font-size:min(8.6vw,40px);font-weight:900;line-height:1;display:grid;place-items:center}
+#code b.now{box-shadow:0 0 0 4px #ffd83d}
+#code i{width:10px;height:3px;background:#fff;flex:none}
+#map{grid-area:m;position:relative;overflow:hidden}
+#map canvas{position:absolute;inset:0;width:100%;height:100%}
+#msg{position:absolute;inset:auto 16px 45%;text-align:center;font-weight:700}
+</style>
+<main>
+<a id="home" href="../" title="メガネプリント教材庫（ほかの教材）へ" aria-label="メガネプリント教材庫にもどる"><img src="../icon.png?v=2" alt="" width="30" height="30"></a>
+<h1>ゆうびんばんごう しぼりこみマップ</h1>
+<button id="open"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>住所でさがす</button>
+<div id="code" role="img" aria-label="郵便番号"></div>
+<div id="map"><canvas id="cv" role="img" aria-label="あてはまる地域を赤くぬった日本地図"></canvas><div id="msg">地図をよみこんでいます…</div></div>
+<style>
+#res{grid-area:r;background:#fff;color:var(--ink);padding:8px 16px 9px;min-height:114px;display:flex;flex-direction:column;justify-content:center}
+#place{font-size:21px;font-weight:900;line-height:1.55;text-wrap:balance}
+#place rt{font-size:11px;font-weight:700}
+#place small{font-size:15px;font-weight:700}
+#cnt{font-size:14px;line-height:1.4}
+#cnt b{font-weight:900;color:var(--red);font-size:17px}
+</style>
+<div id="res" aria-live="polite"><div id="place">ばんごうを 1文字ずつ おしてね</div><div id="cnt"></div></div>
+<style>
+#keys{grid-area:k;background:var(--deep);display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+#keys button{grid-column:span 2;height:46px;border-radius:9px;background:#fff;color:var(--ink);font-size:23px;font-weight:900;line-height:1;transition:transform .08s}
+#keys button:active{transform:scale(.94)}
+#keys button:disabled{background:#2d5c97;color:#86a9d3;cursor:default;transform:none}
+#keys .act{background:var(--red);color:#fff;font-size:15px;font-weight:700;height:44px;padding:0 4px}
+#keys #del{grid-column:span 3}#keys #clr{grid-column:span 4}#keys #rnd{grid-column:span 3}
+footer{background:var(--deep);font-size:13px;padding:22px 16px 28px}
+footer div{max-width:1208px;margin:auto}
+footer a{color:#fff}
+@media (min-width:860px){
+main{grid-template:"m h" auto "m c" auto "m r" auto "m k" auto "m ." minmax(0,1fr)/minmax(0,1.35fr) minmax(0,1fr);column-gap:24px;padding-right:24px;min-height:600px}
+h1{font-size:34px;padding:calc(3vh + 60px) 0 84px}#home{align-self:start;margin:3vh 0 0;width:48px;height:48px}#open{justify-self:start;align-self:end;margin:0 0 24px;height:46px;font-size:17px;padding:0 20px;border-radius:23px}
+#code{justify-content:flex-start;padding:0 0 24px}#code b{width:min(4.6vw,56px);font-size:min(3.6vw,40px)}
+#res{border-radius:14px 14px 0 0;min-height:150px;padding:16px 22px}#place{font-size:28px}
+#keys{border-radius:0 0 14px 14px;padding:18px}#keys button{height:58px;font-size:28px}#keys .act{height:50px;font-size:16px}
+}
+</style>
+<div id="keys"></div>
+</main>
+<style>
+#find{position:fixed;inset:0;z-index:5;background:var(--deep);display:flex;flex-direction:column;align-items:center}
+#find[hidden]{display:none}
+#find>*{width:100%;max-width:680px}
+#bar{display:flex;gap:8px;padding:12px}
+#q{flex:1;height:50px;border:3px solid var(--red);border-radius:9px;background:#fff;color:var(--ink);font:700 18px/1 "Zen Maru Gothic",sans-serif;padding:0 12px;-webkit-appearance:none;appearance:none}
+#q:focus{outline:3px solid #ffd83d}
+#close{background:none;font-weight:700;padding:0 10px;height:50px;white-space:nowrap}
+#tip{font-size:14px;padding:0 14px 10px}
+#list{flex:1;overflow-y:auto;background:#fff;color:var(--ink)}
+#list button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;width:100%;text-align:left;background:none;border-bottom:1px solid #d3dce7;padding:10px 14px;min-height:58px}
+#list button:active{background:#ffe9e6}
+#list b{color:var(--red);font-weight:900;font-size:17px;white-space:nowrap}
+#list span{font-size:13px;line-height:1.4;color:#4a5d75}
+#list strong{display:block;font-size:18px;font-weight:900;line-height:1.35;color:var(--ink)}
+</style>
+<div id="find" role="dialog" aria-label="住所でさがす" hidden>
+<form id="bar"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="れい：福知山市末広町" aria-label="住所"><button type="button" id="close">とじる</button></form>
+<div id="tip" aria-live="polite"></div>
+<div id="list"></div>
+</div>
+<footer><div>
+<p style="margin:0 0 14px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center"><a class="mp-home mp-inline" href="../"><img src="../icon.png?v=2" alt="">メガネプリント教材庫にもどる</a><button type="button" class="mv-link" data-mv-open style="min-height:44px">ご要望（先生の声を おくる）</button></p>
+地図の点は、町のだいたいの場所です。沖縄県は、本当の場所からずらして枠の中にかいています。同じ番号をいくつかの町で使っているときは、ピンのほかの町も点で出しています。<br>
+データ：郵便番号は日本郵便のデータ（<a href="https://github.com/polm/posuto">posuto</a>、2026年12月）、市区町村の形は国土交通省「国土数値情報（行政区域）」を<a href="https://github.com/smartnews-smri/japan-topography">スマートニュース メディア研究所</a>が加工したもの、町の場所は<a href="https://github.com/geolonia/japanese-addresses">Geolonia 住所データ</a>（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>）。それぞれを組み合わせ、加工して使っています。
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d');
+const RED='#e0251b',INK='#14263d',FONT='"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PK=('ほっかいどう,あおもりけん,いわてけん,みやぎけん,あきたけん,やまがたけん,ふくしまけん,いばらきけん,とちぎけん,ぐんまけん,さいたまけん,ちばけん,とうきょうと,かながわけん,にいがたけん,とやまけん,いしかわけん,ふくいけん,やまなしけん,ながのけん,ぎふけん,しずおかけん,あいちけん,みえけん,しがけん,きょうとふ,おおさかふ,ひょうごけん,ならけん,わかやまけん,とっとりけん,しまねけん,おかやまけん,ひろしまけん,やまぐちけん,とくしまけん,かがわけん,えひめけん,こうちけん,ふくおかけん,さがけん,ながさきけん,くまもとけん,おおいたけん,みやざきけん,かごしまけん,おきなわけん').split(',');
+let code='',ix=null,shp=null,prefLine=null,allLand=null,W=0,H=0,D=1;
+let cur={m:[],pts:[],n:0},old=null,t0=0,view=null,from=null,to=null,raf=0;
+const zf={},LONG=1200;
+// 緯度経度 → 平面（メルカトル）。Path2Dの精度のため日本の真ん中を0にする
+const my=la=>-Math.log(Math.tan(Math.PI/4+la*Math.PI/360))*180/Math.PI+38.9,mx=lo=>lo-136;
+// 沖縄県は教科書の地図のように、日本海の枠の中へずらしてえがく
+const OX=6.2,OY=my(43.6)-my(27.9),oki=i=>ix.muni[i][0]==47;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()});
+
+/* ---- 地図の形を作る ---- */
+function decode(t){
+  const {scale:s,translate:o}=t.transform,arcs=t.arcs.map(a=>{let x=0,y=0;return a.map(p=>[mx((x+=p[0])*s[0]+o[0]),my((y+=p[1])*s[1]+o[1])])});
+  const use=arcs.map(()=>new Set());shp=ix.muni.map(()=>({p:new Path2D(),b:[1e9,1e9,-1e9,-1e9],a:0,c:[0,0]}));allLand=new Path2D();
+  for(const g of t.objects.m.geometries){
+    const {m,p}=g.properties,S=shp[m],polys=g.type=='Polygon'?[g.arcs]:g.arcs||[];
+    for(const poly of polys)poly.forEach((ring,ri)=>{
+      const pts=[];
+      for(const i of ring){const k=i<0?~i:i;use[k].add(p);const a=i<0?[...arcs[k]].reverse():arcs[k];for(let j=pts.length?1:0;j<a.length;j++)pts.push(p==47?[a[j][0]+OX,a[j][1]+OY]:a[j])}
+      let A=0,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+      const P=new Path2D();
+      pts.forEach((q,j)=>{const n=pts[(j+1)%pts.length];A+=q[0]*n[1]-n[0]*q[1];j?P.lineTo(q[0],q[1]):P.moveTo(q[0],q[1]);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
+      P.closePath();allLand.addPath(P);
+      if(!S)return;
+      S.p.addPath(P);A=Math.abs(A);
+      if(!ri&&A>S.a){S.a=A;S.c=[(x0+x1)/2,(y0+y1)/2];S.main=[x0,y0,x1,y1]}
+      S.b=[Math.min(S.b[0],x0),Math.min(S.b[1],y0),Math.max(S.b[2],x1),Math.max(S.b[3],y1)];
+    });
+  }
+  prefLine=new Path2D();
+  arcs.forEach((a,i)=>{if(use[i].size>1)a.forEach((q,j)=>j?prefLine.lineTo(q[0],q[1]):prefLine.moveTo(q[0],q[1]))});
+}
+function size(){
+  const r=$('map').getBoundingClientRect();W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);
+  if(!W||!H)return;
+  cv.width=W*D;cv.height=H*D;to=target();if(ix&&cur.m.length)pick();if(!from||performance.now()-t0>LONG)from=to;draw();
+}
+
+/* ---- どこまで近づくか：候補がぜんぶ入る大きさ ---- */
+function target(){
+  let b=[1e9,1e9,-1e9,-1e9];const add=(x0,y0,x1,y1)=>{b=[Math.min(b[0],x0),Math.min(b[1],y0),Math.max(b[2],x1),Math.max(b[3],y1)]};
+  if(!code||!cur.m.length)b=[mx(128.6),my(45.7),mx(146),my(30.1)];
+  else if(code.length>3&&cur.pts.length)cur.pts.forEach(p=>add(p[0],p[1],p[0],p[1]));
+  else cur.m.forEach(i=>shp[i].main&&add(...shp[i].main));
+  const pad=code?34:8,least=[.3,.3,.3,.3,.3,.14,.08,.08][code.length];
+  return{x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,k:Math.min((W-pad*2)/Math.max(b[2]-b[0],least),(H-pad*2)/Math.max(b[3]-b[1],least))};
+}
+
+/* ---- えがく ---- */
+function draw(){
+  if(!shp||!to)return;
+  const e=still?1:Math.min(1,(performance.now()-t0)/LONG),q=e<.5?4*e**3:1-(2-2*e)**3/2;
+  // 縮尺はかけ算で、中心は縮尺に合わせて動かす（目的地が画面からとび出さない）
+  const k=from.k*(to.k/from.k)**q,g=Math.abs(to.k/from.k-1)<.001?q:(1/from.k-1/k)/(1/from.k-1/to.k);
+  view={k,x:from.x+(to.x-from.x)*g,y:from.y+(to.y-from.y)*g};
+  scene(view,e);
+  cancelAnimationFrame(raf);if(e<1)raf=requestAnimationFrame(draw);
+}
+const clamp=v=>Math.max(0,Math.min(1,v));
+function scene(c,e){
+  const k=c.k,X=W/2-c.x*k,Y=H/2-c.y*k,world=()=>cx.setTransform(k*D,0,0,k*D,X*D,Y*D),flat=()=>cx.setTransform(D,0,0,D,0,0);
+  const L=c.x-W/2/k,R=c.x+W/2/k,T=c.y-H/2/k,M=c.y+H/2/k,seen=i=>{const b=shp[i].b;return b[0]<R&&b[2]>L&&b[1]<M&&b[3]>T};
+  const near=k>W/7,on=new Set(cur.m),done=code.length==7;
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
+  world();cx.lineJoin='round';cx.fillStyle='#dbe3ec';
+  if(!near)cx.fill(allLand);else shp.forEach((S,i)=>seen(i)&&cx.fill(S.p));
+  // 前の色がうすくなり、次の数字の色が出てくる
+  const paint=(st,len,a)=>{if(a<=0)return;cx.globalAlpha=a;for(const i of st.m)if(seen(i)){cx.fillStyle=!len?'#fff':len>3?'#ffc4bd':RED;cx.fill(shp[i].p)}cx.globalAlpha=1};
+  if(old)paint(old.cur,old.len,clamp(1.6-e*2.4));
+  paint(cur,code.length,old?clamp(e*2-.4):1);
+  if(near){cx.strokeStyle='#9fb0c4';cx.lineWidth=1/k;shp.forEach((S,i)=>seen(i)&&cx.stroke(S.p))}
+  else{cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=.4/k;for(const i of on)if(seen(i)&&code)cx.stroke(shp[i].p)}
+  cx.strokeStyle=near?'#3f5878':'rgba(20,38,61,.55)';cx.lineWidth=(near?2:.8)/k;cx.stroke(prefLine);
+  if(code.length>3){cx.strokeStyle=RED;cx.lineWidth=3/k;for(const i of on)if(seen(i))cx.stroke(shp[i].p)}
+  if(k<W/3){cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=1.5/k;cx.strokeRect(mx(128.8),my(44.1),8.9,my(39.3)-my(44.1))}
+  flat();
+  if(k<W/12){cx.fillStyle='#fff';cx.font=`700 13px ${FONT}`;cx.textAlign='left';cx.textBaseline='top';cx.fillText('沖縄県',mx(128.8)*k+X+7,my(44.1)*k+Y+5)}
+  const used=[],show=old?clamp((e-.55)/.35):1,pop=show*(1+.35*Math.sin(show*Math.PI));
+  if(code.length>3&&show>0&&(!done||cur.pts.length>1)){
+    // 残っている町を赤い点で。10こ以下なら町の名前も出す
+    const list=done?cur.pts.slice(1):cur.pts,n=list.length,d=n<=10?9:Math.max(2.6,Math.min(7,110/Math.sqrt(n||1))),at=list.map(p=>[p[0]*k+X,p[1]*k+Y]),ps=n<=10?spread(at,d+1):at;
+    for(const [x,y] of ps){cx.beginPath();cx.arc(x,y,d*(n<=45?pop:show),0,7);cx.fillStyle=RED;cx.fill();if(d>3.5){cx.strokeStyle='#fff';cx.lineWidth=n<=10?2.5:1.3;cx.stroke()}if(n<=10)used.push([x,y,d,d])}
+    if(n<=10&&show==1)list.forEach((p,i)=>tag(p[4],ps[i][0],ps[i][1]+d+12,W>600?18:15,used));
+  }
+  const pin=done&&cur.pts[0];
+  if(corner){const m=miniBox();used.push([m.x+m.w/2,m.y+m.h/2,m.w/2,m.h/2])}
+  if(pin){const x=pin[0]*k+X,y=pin[1]*k+Y;used.push([x,y-34,34,44],[x,y+22,cur.pts[0][4].length*13+16,20])}
+  names(c,X,Y,on,near,seen,used);
+  if(pin){
+    // 7けた：波紋が広がって、ピンが落ちてくる
+    const f=clamp((e-.5)/.4),x=pin[0]*k+X,y0=pin[1]*k+Y,y=y0-(1-f)**2*H*.7;
+    if(f==1){cx.strokeStyle=RED;cx.lineWidth=3;const g=clamp((e-.9)/.1);cx.globalAlpha=1-g*.55;cx.beginPath();cx.ellipse(x,y0,14+30*g,6+13*g,0,0,7);cx.stroke();cx.globalAlpha=1}
+    if(f>0){cx.save();cx.translate(x,y);cx.scale(1.45,1.45);cx.fillStyle=RED;cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(0,0);cx.bezierCurveTo(-6,-16,-19,-24,-19,-38);cx.arc(0,-38,19,Math.PI,0);cx.bezierCurveTo(19,-24,6,-16,0,0);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(0,-38,7.5,0,7);cx.fill();cx.restore()}
+    if(f==1&&pin[4]){const z=W>600?26:21;cx.font=`900 ${z}px ${FONT}`;const w=Math.min(cx.measureText(pin[4]).width/2+12,W/2-6),tx=Math.max(w+4,Math.min(W-w-4,x));cx.fillStyle=RED;cx.beginPath();cx.roundRect(tx-w,y0+8,w*2,z*1.6,z*.8);cx.fill();cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(pin[4],tx,y0+9+z*.8,w*2-16)}
+  }
+  locator(c,k,e);
+}
+// 丸どうしが重なったら、少しずつ押しはなす
+function spread(at,d){
+  const q=at.map((p,i)=>[p[0]+i*.01,p[1]]);
+  for(let t=0;t<60;t++)for(let i=0;i<q.length;i++)for(let j=0;j<i;j++){const x=q[i][0]-q[j][0],y=q[i][1]-q[j][1],h=Math.hypot(x,y)||.1;if(h<d*2){const m=(d*2-h)/2/h;q[i][0]+=x*m;q[i][1]+=y*m;q[j][0]-=x*m;q[j][1]-=y*m}}
+  return q;
+}
+function tag(n,x,y,z,used){
+  if(!n)return;cx.font=`700 ${z}px ${FONT}`;const w=cx.measureText(n).width/2+2;x=Math.max(w+3,Math.min(W-w-3,x));
+  if(used.some(u=>Math.abs(u[0]-x)<u[2]+w&&Math.abs(u[1]-y)<u[3]+z/2))return;
+  used.push([x,y,w,z/2]);cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(n,x,y);cx.fillStyle=INK;cx.fillText(n,x,y);
+}
+/* すみの小さな日本地図：いま日本のどこを見ているか */
+let mini=null,corner=null;
+const MX=mx(127.5),MY=my(45.8),MW=mx(146)-MX,MH=my(30)-MY;
+function miniBox(){const h=Math.min(H*.23,150),w=h*MW/MH,[r,b]=corner||[1,0];return{w,h,x:r?W-w-8:8,y:b?H-h-8:8,q:h/MH}}
+// 候補がいちばん かくれない すみを えらぶ
+function pick(){
+  corner=null;if(!code||to.k<W/24*2.6)return;
+  const X=W/2-to.x*to.k,Y=H/2-to.y*to.k,all=cur.pts;let best=1e9,win;
+  cx.setTransform(1,0,0,1,0,0);
+  for(const c of [[1,0],[0,0],[1,1],[0,1]]){corner=c;const m=miniBox();
+    let n=all.filter(p=>{const x=p[0]*to.k+X,y=p[1]*to.k+Y;return x>m.x-14&&x<m.x+m.w+14&&y>m.y-14&&y<m.y+m.h+14}).length*4;
+    for(let a=0;a<5;a++)for(let b=0;b<5;b++){const x=(m.x+m.w*a/4-X)/to.k,y=(m.y+m.h*b/4-Y)/to.k;if(cur.m.some(i=>cx.isPointInPath(shp[i].p,x,y)))n++}
+    if(n<best){best=n;win=c}}
+  corner=win;
+}
+function locator(c,k,e){
+  if(!corner)return;
+  const {w,h,x:ox,y:oy,q}=miniBox(),x0=MX,y0=MY,a=still?1:clamp((e-.5)/.3);if(!a)return;
+  if(!mini||mini.h!=h||mini.D!=D){mini=document.createElement('canvas');mini.h=h;mini.D=D;mini.width=w*D;mini.height=h*D;const g=mini.getContext('2d');g.setTransform(q*D,0,0,q*D,-x0*q*D,-y0*q*D);g.fillStyle='#fff';g.fill(allLand)}
+  cx.globalAlpha=a;cx.fillStyle='#123f78';cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.roundRect(ox,oy,w,h,8);cx.fill();cx.stroke();
+  cx.save();cx.clip();cx.drawImage(mini,ox,oy,w,h);cx.restore();
+  const px=Math.max(ox+7,Math.min(ox+w-7,ox+(c.x-x0)*q)),py=Math.max(oy+7,Math.min(oy+h-7,oy+(c.y-y0)*q));
+  cx.beginPath();cx.arc(px,py,6,0,7);cx.fillStyle=RED;cx.fill();cx.strokeStyle='#fff';cx.stroke();cx.globalAlpha=1;
+}
+/* 市区町村の名前。候補を先に、すきまがあればまわりも */
+function names(c,X,Y,on,near,seen,used){
+  if(!near)return;
+  const k=c.k;
+  cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.lineJoin='round';
+  const put=(i,hit)=>{
+    const S=shp[i];if(!S.main||!seen(i))return;
+    const n=ix.muni[i][1].replace(/^.+?郡(?=.)/,'').replace(/^.+?市(?=.+区$)/,''),z=hit?W>600?20:16:W>600?15:12;
+    cx.font=`${hit?900:700} ${z}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;
+    const w=cx.measureText(n).width/2+3;let x=S.c[0]*k+X,y=S.c[1]*k+Y;
+    if(!hit&&(S.main[2]-S.main[0])*k<w*1.6)return;
+    if(hit){x=Math.max(w+6,Math.min(W-w-6,x));y=Math.max(16,Math.min(H-16,y))}
+    if(x<w||x>W-w||y<10||y>H-10)return;
+    if(used.some(u=>Math.abs(u[0]-x)<u[2]+w&&Math.abs(u[1]-y)<u[3]+z/2+2))return;
+    used.push([x,y,w,z/2+2]);cx.strokeStyle='#fff';cx.strokeText(n,x,y);cx.fillStyle=hit?'#14263d':'#5d738f';cx.fillText(n,x,y);
+  };
+  for(const i of on)put(i,1);
+  shp.forEach((_,i)=>on.has(i)||put(i,0));
+}
+
+/* ---- しぼりこみ ---- */
+const load=d=>zf[d]||(zf[d]=get('data/z'+d+'.json').catch(e=>{delete zf[d];throw e}));
+const ruby=(t,k)=>k?`<ruby>${esc(t)}<rt>${esc(k)}</rt></ruby>`:esc(t);
+const pr=p=>ruby(ix.pref[p-1],PK[p-1]);
+const mu=(i,s)=>{const m=ix.muni[i],g=m[1].match(/^(.+?郡)(.+)$/);return g?(s?'':esc(g[1]))+ruby(g[2],m[2]):ruby(m[1],m[2])};
+let busy=0,shown=0,want=null;
+async function update(){
+  const c=code,my_=++busy;
+  paintCode();let next=null,rows=[];
+  if(!ix)return;
+  if(c)load(c[0]).catch(()=>{});
+  const prev={cur,len:shown},n=c.length;
+  if(n>1){
+    try{rows=(await load(c[0])).filter(r=>r[0].startsWith(c.slice(1)))}
+    catch{if(my_==busy){$('place').textContent='データをよみこめませんでした';$('cnt').textContent='電波をたしかめて、「1つ けす」をおしてからもう一度おしてね。'}return}
+    if(my_!=busy)return;
+    // 同じ番号を いくつかの町で使うときは、検索でえらんだ町を先頭に
+    if(want&&n==7)rows=[...rows].sort((a,b)=>(b[1]==want[1]&&b[2]==want[2])-(a[1]==want[1]&&a[2]==want[2]));
+    cur={n:new Set(rows.map(r=>r[0])).size,m:[...new Set(rows.map(r=>r[1]))],pts:rows.filter(r=>r[4]!=null).map(r=>[mx(r[4])+(oki(r[1])?OX:0),my(r[5])+(oki(r[1])?OY:0),r[1],0,r[2]])};
+    // 点は町ごとに1つ
+    const sn=new Set();cur.pts=cur.pts.filter(p=>{const k=p[2]+p[4];return !sn.has(k)&&sn.add(k)});
+    next=new Set(rows.map(r=>r[0][n-1]));
+  }else{
+    const e=ix.pre[c];cur={n:e[0],m:e[1],pts:[]};
+    next=new Set(Object.keys(ix.pre).filter(k=>k.length==n+1&&k.startsWith(c)).map(k=>k[n]));
+  }
+  shown=n;
+  document.querySelectorAll('#keys [data-d]').forEach(b=>b.disabled=c.length>6||!next.has(b.dataset.d));
+  $('del').disabled=$('clr').disabled=!c;
+  say(rows);
+  old=prev;from=view||target();to=target();pick();t0=performance.now();draw();
+}
+function say(rows){
+  const P=$('place'),N=$('cnt'),ps=[...new Set(cur.m.map(i=>ix.muni[i][0]))];
+  if(!code){P.textContent='ばんごうを 1文字ずつ おしてね';N.textContent='あてはまる場所が 赤くなって、どんどん せまくなるよ';return}
+  if(code.length==7){
+    const r=rows[0],all=new Set(rows.map(x=>x[1]+x[2])).size;
+    P.innerHTML=pr(ix.muni[r[1]][0])+' '+mu(r[1])+' '+(r[2]?ruby(r[2],r[3]):'');
+    N.innerHTML='<b>ここ！</b> '+(r[6]?`「${esc(r[6])}」専用の番号`:all>1?`この番号は ${all}か所で 使っているよ`:!r[2]?'町の名前は ついていない番号':r[4]==null?'町まで きまったよ（地図は市区町村まで）':'7けたで 町まで きまったよ');return}
+  if(ps.length>1)P.innerHTML=ps.slice(0,4).map(pr).join('・')+(ps.length>4?` <small>ほか ${ps.length-4}</small>`:'');
+  else if(cur.m.length>1)P.innerHTML=pr(ps[0])+' '+(cur.m.length<4?cur.m.map(i=>mu(i,1)).join('・'):`<small>の ${cur.m.length}の市区町村</small>`);
+  else P.innerHTML=pr(ps[0])+' '+mu(cur.m[0]);
+  N.innerHTML=`あてはまる番号 のこり <b>${cur.n.toLocaleString()}</b> こ`;
+}
+function paintCode(){
+  $('code').innerHTML='0123456'.split('').map((_,i)=>(i==3?'<i></i>':'')+`<b class="${i==code.length?'now':''}">${code[i]||''}</b>`).join('');
+  $('code').setAttribute('aria-label','郵便番号 '+(code||'まだ入っていません'));
+}
+const press=d=>{const b=document.querySelector(`#keys [data-d="${d}"]`);if(code.length<7&&!b.disabled&&ix){code+=d;lock();update()}};
+// 次の数字が決まるまで、まちがった番号を続けて打てないようにする
+const lock=()=>document.querySelectorAll('#keys [data-d]').forEach(b=>b.disabled=true);
+const back=()=>{stop();if(code){code=code.slice(0,-1);update()}},clear=()=>{stop();code='';update()};
+let auto=0;const stop=()=>{clearTimeout(auto);auto=0};
+async function random(){
+  stop();const id=auto=-1;code='';update();
+  try{const z=String(Math.floor(Math.random()*10)),all=await load(z);if(auto!==id)return;
+    play(z+all[Math.floor(Math.random()*all.length)][0],null,1900);
+  }catch{stop();$('place').textContent='データをよみこめませんでした'}
+}
+$('keys').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}" disabled>${d}</button>`).join('')+'<button class="act" id="del">1つ けす</button><button class="act" id="clr">さいしょから</button><button class="act" id="rnd">おまかせ</button>';
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){stop();want=null;press(b.dataset.d)}else({del:back,clr:clear,rnd:random})[b.id]()});
+/* ---- 住所でさがす ---- */
+const nz=t=>t.normalize('NFKC').replace(/[\s,、。]/g,'').replace(/[ァ-ヴ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[ヶヵゖゕけが]/g,'け').replace(/[之の]/g,'の').replace(/檮/g,'梼').replace(/[‐－−―ー]/g,'-').toLowerCase();
+let book=null,making=null;
+// 1行ごとに、さがすための文字（県つき・郡なし・読みがな）を用意しておく
+function makeBook(){
+  return making||(making=(async()=>{
+    let done=0;const all=await Promise.all([...'0123456789'].map(d=>load(d).then(a=>{tip(`住所をよみこんでいます… ${++done} / 10`);return a})));
+    const P=ix.pref.map(nz),K=PK.map(nz),M=ix.muni.map(m=>{const g=m[1].match(/^(.+?郡)(.+)$/);return{p:m[0]-1,n:nz(m[1]),s:g?nz(g[2]):'',k:nz(m[2])}});
+    const rows=[];all.forEach((a,d)=>a.forEach(r=>rows.push({z:d+r[0],r,m:M[r[1]],t:nz(r[2]),k:nz(r[3]),o:r[6]?nz(r[6]):''})));
+    return book={rows,P,K};
+  })().catch(e=>{making=null;throw e}));
+}
+function word(q){
+  const res=[];
+  for(const x of book.rows){
+    const m=x.m,p=book.P[m.p];let s=0;
+    if(x.o){if(q.length>1&&x.o.includes(q))s=x.o==q?6:2}
+    else if(x.t&&(x.t==q||x.k==q))s=9;
+    else{
+      const f=[p+m.n+x.t,book.K[m.p]+m.k+x.k];if(m.s)f.push(p+m.s+x.t);
+      for(const y of f){const i=y.indexOf(q);if(i<0)continue;
+        s=Math.max(s,i+q.length==y.length?8:x.t&&(x.t.startsWith(q)||x.k.startsWith(q))?7:i==0||[m.n,m.s,m.k].some(w=>w&&y.indexOf(w)==i)?5:3)}
+    }
+    if(s)res.push([s,x]);
+  }
+  return res.sort((a,b)=>b[0]-a[0]||a[1].t.length-b[1].t.length||(a[1].z<b[1].z?-1:1)).map(r=>r[1]);
+}
+function look(raw){
+  const num=raw.normalize('NFKC').replace(/[-‐－−ー〒\s]/g,'');
+  if(/^\d{3,7}$/.test(num))return{hit:book.rows.filter(x=>x.z.startsWith(num)),near:false};
+  let q=nz(raw).replace(/^〒?\d{3}-?\d{4}/,'').replace(/([市区町村])(大字|字)/,'$1'),hit=q?word(q):[];
+  if(hit.length||!q)return{hit,near:false};
+  // 番地や丁目を落として、もう一度
+  const cut=q.replace(/([0-9〇一二三四五六七八九十]+(丁目|番|号|-).*|[0-9][0-9-]*)$/,'');
+  if(cut&&cut!=q){hit=word(cut);if(hit.length)return{hit,near:false};q=cut}
+  // 「京都市末広町」のように 区や郡をとばした書き方
+  const pn=book.P.findIndex(p=>q.startsWith(p)),parts=(pn<0?q:q.slice(book.P[pn].length)).split(/(?<=[市区郡])/);
+  if(parts.length>1){hit=book.rows.filter(x=>{if(x.o||(pn>=0&&x.m.p!=pn))return false;const y=x.m.n+x.t;let i=0;for(const w of parts){const j=y.indexOf(w,i);if(j<0||(!i&&j))return false;i=j+w.length}return true});if(hit.length)return{hit,near:false}}
+  for(let i=q.length-1;i>1&&i>q.length-14;i--){hit=word(q.slice(0,i));if(hit.length)return{hit,near:true}}
+  return{hit:[],near:false};
+}
+let found=[],timer=0,sid=0;
+const tip=t=>{$('tip').textContent=t};
+async function search(){
+  const id=++sid;
+  if(!book){try{await makeBook()}catch{tip('住所をよみこめませんでした。電波をたしかめて、もう一度 入れてね。');return}}
+  if(id!=sid)return;
+  const q=$('q').value.trim();
+  if(!q){found=[];$('list').innerHTML='';tip('町の名前だけでも、ひらがなでも さがせるよ');return}
+  const {hit,near}=look(q);found=hit.slice(0,60);
+  tip(!hit.length?'見つかりませんでした。町の名前だけで ためしてね':(near?'ぴったりの住所がないので、近いものを出しています':`${hit.length.toLocaleString()}件 見つかったよ`)+(hit.length>60?'（はじめの60件。市や町の名前をたすと しぼれるよ）':''));
+  $('list').innerHTML=found.map((x,i)=>{const r=x.r,m=ix.muni[r[1]],where=ix.pref[m[0]-1]+' '+m[1];
+    return`<button data-i="${i}"><b>${x.z.slice(0,3)}-${x.z.slice(3)}</b><span>${esc(where)}${r[6]?' '+esc(r[2]):''}<strong>${esc(r[6]||r[2]||'（町の名前なし）')}</strong>${r[6]?'':esc(r[3])}</span></button>`}).join('');
+  $('list').scrollTop=0;
+}
+const shut=()=>{$('find').hidden=true;$('q').blur()};
+$('open').addEventListener('click',()=>{if(!ix)return;stop();$('find').hidden=false;$('q').focus();$('q').select();search()});
+$('close').addEventListener('click',shut);
+$('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(search,220)});
+$('bar').addEventListener('submit',e=>{e.preventDefault();clearTimeout(timer);search();$('q').blur()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=found[b.dataset.i];shut();play(x.z,x.r,1500)});
+// 番号を1文字ずつ入れていく
+function play(z,row,gap){
+  stop();code='';want=row;update();let i=0;
+  const step=()=>{code=z.slice(0,++i);update();auto=i<7?setTimeout(step,gap):0};auto=setTimeout(step,700);
+}
+addEventListener('keydown',e=>{if(!$('find').hidden){if(e.key=='Escape'&&!e.isComposing)shut();return}if(e.ctrlKey||e.metaKey||e.altKey)return;const d=e.key.replace(/[０-９]/,c=>'０１２３４５６７８９'.indexOf(c));if(/^[0-9]$/.test(d)){stop();want=null;press(d)}else if(e.key=='Backspace'){e.preventDefault();back()}else if(e.key=='Escape')clear()});
+// ダブルタップで拡大しない
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button,a,input,textarea,label'))e.preventDefault();last=n},{passive:false});
+
+paintCode();
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({code,q:$('q').value,find:!$('find').hidden}));
+const keep=d=>{if(/^\d{1,7}$/.test(d?.code||'')){code=d.code;if(shp)update()}if(d?.q)$('q').value=d.q;if(d?.find){$('find').hidden=false;if(ix)search()}};
+hot?.ready?hot.ready(keep):keep(hot?.data);
+Promise.all([get('data/index.json'),get('data/map.json')]).then(([a,b])=>{ix=a;decode(b);$('msg').remove();size();update();if(!$('find').hidden)search();new ResizeObserver(size).observe($('map'));document.fonts?.ready.then(()=>draw())})
+.catch(()=>{$('msg').textContent='地図をよみこめませんでした。ページを開きなおしてね。'});
+}
+</script>
+<!-- ===== メガネプリント教材庫 共通 ===== -->
+<style>
+.mp-home { position: fixed; left: 8px; bottom: 8px; z-index: 40; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border: 1.5px solid #3A231C; border-radius: 999px; background: rgba(255,255,255,.95); color: #3A231C; font: 700 13px/1.2 "BIZ UDPGothic", system-ui, sans-serif; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.mp-home:hover { background: #FFF3E6; }
+.mp-home:focus-visible, .mv-tab:focus-visible { outline: 3px solid #2B66AE; outline-offset: 2px; }
+.mp-home img { width: 20px; height: 20px; }
+.mp-home.mp-inline { position: static; box-shadow: none; }
+.mv-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; align-items: center; padding: 12px 7px 12px 9px; border: 2px solid #B35F12; border-right: 0; border-radius: 12px 0 0 12px; background: #fff; color: #B35F12; font: 700 15px/1.25 "BIZ UDPGothic", system-ui, sans-serif; cursor: pointer; box-shadow: -2px 3px 12px rgba(0,0,0,0.12); }
+.mv-tab:hover { background: #FFF3E6; }
+.mv-tab span { writing-mode: vertical-rl; letter-spacing: 0.12em; }
+@media (max-width: 760px) { .mv-tab { padding: 7px 3px 7px 4px; font-size: 12px; border-width: 1.5px; border-radius: 9px 0 0 9px; } .mp-home { font-size: 12px; padding: 5px 10px 5px 6px; } }
+.mv-link { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.mv-dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 2px solid #3A231C; border-radius: 16px; background: #fff; color: #3A231C; font-family: "BIZ UDPGothic", system-ui, sans-serif; font-size: 15px; line-height: 1.5; text-align: left; box-shadow: 0 18px 48px rgba(0,0,0,.25); user-select: text; -webkit-user-select: text; }
+.mv-dlg::backdrop { background: rgba(30,20,15,.45); }
+.mv-dlg * { box-sizing: border-box; }
+.mv-in { padding: 20px 22px 22px; }
+.mv-head { display: flex; align-items: flex-start; gap: 12px; }
+.mv-head h2 { margin: 0; font-size: 19px; flex: 1; }
+.mv-x { border: 0; background: transparent; font-size: 24px; line-height: 1; cursor: pointer; color: #6A5A52; padding: 2px 6px; border-radius: 8px; }
+.mv-lead { margin: 4px 0 0; color: #6A5A52; font-size: 13.5px; }
+.mv-q { margin: 16px 0 0; padding: 0; border: 0; min-width: 0; }
+.mv-q legend, .mv-q > label, .mv-q > .mv-lab { display: block; padding: 0; margin: 0 0 7px; font-weight: 700; font-size: 14.5px; }
+.mv-q small { font-weight: 400; color: #6A5A52; font-size: 12.5px; margin-left: .3em; }
+.mv-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.mv-chips button { padding: 6px 14px; border: 2px solid #C8D5DE; border-radius: 999px; background: #fff; color: #3A231C; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.mv-chips button:hover { border-color: #3A231C; }
+.mv-chips button[aria-pressed="true"] { background: #3A231C; border-color: #3A231C; color: #fff; }
+.mv-dlg input[type=text], .mv-dlg textarea { width: 100%; padding: 8px 10px; border: 2px solid #C8D5DE; border-radius: 10px; background: #fff; color: #3A231C; font: inherit; font-size: 15px; }
+.mv-dlg textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+.mv-dlg button:focus-visible, .mv-dlg input:focus-visible, .mv-dlg textarea:focus-visible, .mv-file:focus-within { outline: 3px solid #2B66AE; outline-offset: 2px; }
+.mv-file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mv-file label { padding: 6px 14px; border: 2px dashed #8A7A72; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13.5px; }
+.mv-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mv-file img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #C8D5DE; }
+.mv-file .mv-del { border: 0; background: transparent; color: #A33; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.mv-foot { margin: 18px 0 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mv-send { padding: 10px 26px; border: 0; border-radius: 999px; background: #3A231C; color: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.mv-send:disabled { opacity: .4; cursor: not-allowed; }
+.mv-note { margin: 0; flex: 1; min-width: 180px; color: #6A5A52; font-size: 12.5px; }
+.mv-done { padding: 26px 22px; text-align: center; font-weight: 700; color: #1F5E37; }
+.mv-done button { margin-top: 14px; padding: 8px 20px; border: 2px solid currentColor; border-radius: 999px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.mv-hide { display: none !important; }
+@media print { .mp-home, .mv-tab, .mv-dlg { display: none !important; } }
+</style>
+<dialog class="mv-dlg" id="mv-dlg" aria-labelledby="mv-h">
+  <div class="mv-in" id="mv-form-wrap">
+    <div class="mv-head">
+      <h2 id="mv-h">先生の声をおしえてください</h2>
+      <button type="button" class="mv-x" id="mv-x" aria-label="とじる">×</button>
+    </div>
+    <p class="mv-lead">こまったこと・ほしいものなど、制作者にとどきます。</p>
+    <form id="mv-form" novalidate>
+      <fieldset class="mv-q">
+        <legend>どんな声？</legend>
+        <div class="mv-chips" data-name="kind">
+          <button type="button" aria-pressed="false">ここを直してほしい</button>
+          <button type="button" aria-pressed="false">こんな機能がほしい</button>
+          <button type="button" aria-pressed="false">うまく動かない</button>
+          <button type="button" aria-pressed="false">よかった！</button>
+          <button type="button" aria-pressed="false">その他</button>
+        </div>
+      </fieldset>
+      <fieldset class="mv-q">
+        <legend>どんな場面で？<small>えらばなくてもOK</small></legend>
+        <div class="mv-chips" data-name="scene">
+          <button type="button" aria-pressed="false">授業中</button>
+          <button type="button" aria-pressed="false">家庭学習</button>
+          <button type="button" aria-pressed="false">先生の準備</button>
+          <button type="button" aria-pressed="false">まだ使っていない</button>
+        </div>
+      </fieldset>
+      <div class="mv-q">
+        <label for="mv-msg">ひとこと<small>なくてもOK</small></label>
+        <textarea id="mv-msg" maxlength="2000" placeholder="例）こんな問題もほしい／ここがうまく動かない"></textarea>
+      </div>
+      <div class="mv-q">
+        <span class="mv-lab">写真<small>なくてもOK・1まい</small></span>
+        <div class="mv-file">
+          <label for="mv-photo">写真をえらぶ</label>
+          <input type="file" id="mv-photo" accept="image/*">
+          <img id="mv-thumb" class="mv-hide" alt="えらんだ写真">
+          <button type="button" class="mv-del mv-hide" id="mv-del">とりけす</button>
+        </div>
+      </div>
+      <div class="mv-q">
+        <label for="mv-name">お名前<small>ニックネームOK・なくてもOK</small></label>
+        <input type="text" id="mv-name" maxlength="60" autocomplete="off" style="max-width:260px">
+      </div>
+      <div class="mv-foot">
+        <button type="submit" class="mv-send" id="mv-send" disabled>送る</button>
+        <p class="mv-note" id="mv-note">「どんな声？」をえらぶと送れます。児童・生徒の名前や顔は入れないでください。</p>
+      </div>
+    </form>
+  </div>
+  <div class="mv-done mv-hide" id="mv-done" role="status">
+    とどきました。ありがとうございます！<br>
+    <button type="button" id="mv-close">とじる</button>
+  </div>
+</dialog>
+<script>
+(function () {
+  /* 送り先（Googleフォーム「メガネプリント教材庫 先生の声」。ほかの教材サイトと同じ） */
+  const MV = {
+    site: "ゆうびんばんごう しぼりこみマップ",
+    form: "https://docs.google.com/forms/d/e/1FAIpQLSflt80HD9R5AZDkp1j8vkbLERT4SYyDN1Ook-0SGQc_PZK7SQ/formResponse",
+    photoUrl: "https://script.google.com/macros/s/AKfycbwe6zDOdmWSpfmCZHMXVj5OlbxnXDQPWs_wf87RHIU-QL5w2yS08Sg2ub0sZNRwRv7c/exec",
+    e: { kind: "entry.1186640689", scene: "entry.779837097", msg: "entry.617000005", name: "entry.1561473104",
+         site: "entry.1534297251", photo: "entry.1202070517" }
+  };
+  const dlg = document.getElementById("mv-dlg");
+  const tab = document.getElementById("mv-tab");
+  if (!dlg || typeof dlg.showModal !== "function") { if (tab) tab.remove(); document.querySelectorAll("[data-mv-open]").forEach(b => b.remove()); return; }
+  const $ = id => document.getElementById(id);
+  const form = $("mv-form"), send = $("mv-send"), note = $("mv-note"), NOTE = note.textContent;
+  const pick = { kind: "", scene: "" };
+  let photo = null;
+  function reset() {
+    form.reset();
+    form.querySelectorAll(".mv-chips button").forEach(b => b.setAttribute("aria-pressed", "false"));
+    pick.kind = pick.scene = ""; photo = null;
+    $("mv-thumb").classList.add("mv-hide"); $("mv-del").classList.add("mv-hide");
+    send.disabled = true; send.textContent = "送る"; note.textContent = NOTE;
+    $("mv-form-wrap").classList.remove("mv-hide"); $("mv-done").classList.add("mv-hide");
+  }
+  function open() {
+    if (!$("mv-done").classList.contains("mv-hide")) reset();
+    if (dlg.open) return;
+    dlg.showModal();
+  }
+  window.meganeVoiceOpen = open;
+  if (tab) tab.addEventListener("click", open);
+  document.querySelectorAll("[data-mv-open]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); open(); }));
+  $("mv-x").addEventListener("click", () => dlg.close());
+  $("mv-close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  /* アプリの キー操作や ドラッグに まきこまれないように */
+  ["keydown", "keyup", "pointerdown", "touchstart", "mousedown"].forEach(t => dlg.addEventListener(t, e => e.stopPropagation()));
+  form.querySelectorAll(".mv-chips").forEach(g => g.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", String(on));
+    pick[g.dataset.name] = on ? b.textContent.trim() : "";
+    send.disabled = !pick.kind;
+  }));
+  /* 写真：大きいものは 長い辺 1600px に ちぢめて JPEG に */
+  $("mv-photo").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      const g = cv.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+      g.drawImage(img, 0, 0, cv.width, cv.height);
+      const d = cv.toDataURL("image/jpeg", 0.85);
+      photo = { type: "image/jpeg", data: d.split(",")[1] };
+      $("mv-thumb").src = d; $("mv-thumb").classList.remove("mv-hide"); $("mv-del").classList.remove("mv-hide");
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => { note.textContent = "この写真は読みこめませんでした。べつの写真をえらんでください。"; URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+  $("mv-del").addEventListener("click", () => {
+    photo = null; $("mv-photo").value = "";
+    $("mv-thumb").classList.add("mv-hide"); $("mv-del").classList.add("mv-hide");
+  });
+  async function upload() {
+    if (!photo) return "";
+    try {
+      const r = await fetch(MV.photoUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ type: photo.type, data: photo.data, site: MV.site }) });
+      const j = await r.json();
+      return j.ok ? j.url : "（写真は送れませんでした）";
+    } catch (e) { return "（写真は送れませんでした）"; }
+  }
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!pick.kind || send.disabled) return;
+    send.disabled = true;
+    send.textContent = photo ? "写真を送っています…" : "送っています…";
+    const photoLink = await upload();
+    const body = new URLSearchParams();
+    body.append(MV.e.kind, pick.kind);
+    body.append(MV.e.scene, pick.scene);
+    body.append(MV.e.msg, $("mv-msg").value.trim());
+    body.append(MV.e.name, $("mv-name").value.trim());
+    body.append(MV.e.site, MV.site);
+    body.append(MV.e.photo, photoLink);
+    try {
+      await fetch(MV.form, { method: "POST", mode: "no-cors", body });
+      $("mv-form-wrap").classList.add("mv-hide"); $("mv-done").classList.remove("mv-hide");
+    } catch (err) {
+      note.textContent = "うまく送れませんでした。インターネットにつながっているか たしかめて、もう一度おしてください。";
+      send.disabled = false; send.textContent = "送る";
+    }
+  });
+})();
+</script>
+<!-- 開かれた回数を数える(GoatCounter・クッキーなし。メガネプリント教材庫と同じ) -->
+<script data-goatcounter="https://megane-print.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- ===== /メガネプリント教材庫 共通 ===== -->
+</body>
+</html>
