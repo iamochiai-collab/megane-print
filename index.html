@@ -89,122 +89,51 @@
   }
   header p{ margin:.75rem 0 0; color:var(--sub); font-size:1.05rem; text-align:center; }
 
-  /* 教科の切りかえボタン */
-  .jump{
-    display:flex; flex-wrap:wrap; gap:10px;
-    margin:36px 0 0; padding:0; list-style:none;
-  }
-  .jump a{
-    display:inline-block;
-    padding:.4rem 1.1rem;
-    border:2px solid var(--c);
-    border-radius:999px;
-    background:var(--card);
-    color:var(--c);
-    font-weight:700;
-    text-decoration:none;
-    transition:transform .35s cubic-bezier(.34,1.56,.64,1), background-color .2s, color .2s;
-  }
-  .jump a:hover, .jump a:focus-visible{
-    transform:translateY(-3px) scale(1.06);
-    background:var(--c); color:var(--card);
-    outline:none;
-  }
+  /* なかま（プリントを作る／画面でつかう） */
+  .group{ margin-top:32px; }
+  .group h2{ margin:0 0 14px; font-size:1.3rem; line-height:1.4; }
 
-  /* 教科のまとまり */
-  .subject{ margin-top:48px; scroll-margin-top:16px; }
-  .subject-head{
-    display:flex; align-items:center; gap:12px;
-    margin:0 0 16px;
-    font-size:1.4rem; font-weight:700;
-    color:var(--c);
-  }
-  .subject-head::after{
-    content:""; flex:1; height:2px;
-    background:var(--c); opacity:.35; border-radius:2px;
-  }
-  .empty{
-    margin:0; padding:16px 20px;
-    border:2px dashed var(--line); border-radius:10px;
-    color:var(--sub);
-  }
+  .list{ list-style:none; margin:0; padding:0; display:grid; gap:20px 16px; grid-template-columns:repeat(3, minmax(0, 1fr)); }
 
-  .list{ list-style:none; margin:0; padding:0; display:grid; gap:16px; }
-
+  /* 絵のカード */
   .item a{
-    display:grid;
-    grid-template-columns:auto 1fr auto;
-    align-items:center;
-    gap:20px;
-    padding:18px 20px;
+    display:flex; flex-direction:column; height:100%;
     background:var(--card);
-    border:1px solid var(--line);
-    border-left:8px solid var(--c);
-    border-radius:10px;
+    border:2px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
     color:inherit;
     text-decoration:none;
-    box-shadow:0 1px 0 rgba(58,35,28,.04);
     transition:
       transform .45s cubic-bezier(.34,1.56,.64,1),
       box-shadow .3s ease,
-      background-color .2s;
+      border-color .2s;
   }
   /* ポワンとうき上がる */
   .item a:hover, .item a:focus-visible{
     transform:translateY(-5px) scale(1.025);
     box-shadow:0 14px 28px rgba(58,35,28,.16);
-    background:var(--hover);
+    border-color:var(--c);
   }
   .item a:active{ transform:scale(.98); transition-duration:.12s; }
   .item a:focus-visible{ outline:3px solid var(--c); outline-offset:3px; }
-
-  /* 漢字練習帳のマス */
-  .masu{
-    position:relative;
-    width:68px; height:68px;
-    border:2px solid var(--c);
-    background:var(--card);
-    display:grid; place-items:center;
-    font-family:"Klee One", serif;
-    font-weight:600;
-    font-size:2.2rem;
-    line-height:1;
-    color:var(--c);
-    transition:transform .5s cubic-bezier(.34,1.8,.64,1);
-  }
-  .masu::before, .masu::after{
-    content:""; position:absolute; opacity:.45;
-  }
-  .masu::before{ left:50%; top:0; bottom:0; border-left:1px dashed var(--c); }
-  .masu::after { top:50%; left:0; right:0; border-top:1px dashed var(--c); }
-  .masu span{ position:relative; z-index:1; }
-  .item a:hover .masu, .item a:focus-visible .masu{
-    transform:rotate(-8deg) scale(1.12);
-  }
-
-  .text h3{ margin:0; font-size:1.25rem; font-weight:700; }
-  .text p{ margin:.2rem 0 0; color:var(--sub); font-size:.95rem; }
-
-  .open{
-    white-space:nowrap;
-    font-weight:700;
-    color:var(--c);
-    border:2px solid var(--c);
-    border-radius:999px;
-    padding:.35rem 1rem;
-    transition:background-color .2s, color .2s;
-  }
-  .item a:hover .open, .item a:focus-visible .open{
-    background:var(--c); color:var(--card);
-  }
+  .pic{ position:relative; }
+  .pic img{ display:block; width:100%; height:auto; aspect-ratio:8/5; object-fit:cover; background:var(--grid); }
+  .pic .newbadge{ position:absolute; right:8px; top:8px; margin:0; }
+  .text{ padding:10px 12px 12px; }
+  .text h3{ margin:0; font-size:1.08rem; font-weight:700; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; }
+  .text p{ margin:4px 0 0; color:var(--sub); font-size:.88rem; line-height:1.5; }
+  .text .sub{ color:var(--c); font-weight:700; margin-right:.5em; }
 
   footer{ margin-top:56px; color:var(--sub); font-size:.85rem; }
 
   @media (max-width:520px){
     .wrap{ padding-top:40px; }
-    .item a{ grid-template-columns:auto 1fr; gap:14px; padding:14px 16px; }
-    .masu{ width:54px; height:54px; font-size:1.8rem; }
-    .open{ display:none; }
+    .list{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 12px; }
+    .text{ padding:8px 10px 10px; }
+    .text h3{ font-size:.95rem; }
+    .text p{ font-size:.8rem; }
+    .text .sub{ display:block; margin:0; }
   }
   /* ===== 全員メガネをかけたときのお祝い ===== */
   .allwear{
@@ -274,7 +203,7 @@
   .visits i{ font-style:normal; margin:0 4px; color:var(--line); }
 
   /* ===== おしらせ ===== */
-  .news{ margin:30px 0 0; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px 10px; }
+  .news{ margin:18px 0 0; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px 10px; }
   .news h2{ margin:0 0 6px; font-size:1rem; font-weight:700; display:flex; align-items:center; gap:8px; }
   .news h2::before{ content:""; width:10px; height:10px; border-radius:50%; background:#E2574C; }
   .news ul{ list-style:none; margin:0; padding:0; }
@@ -306,6 +235,20 @@
   .chips button:hover{ border-color:var(--ink); }
   .chips button[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:#fff; }
   .chips button:focus-visible{ outline:3px solid #2B66AE; outline-offset:2px; }
+  .chiprow{ display:grid; grid-template-columns:2.6em minmax(0,1fr); align-items:center; margin-top:10px; }
+  .chiprow > span{ font-size:.88rem; font-weight:700; color:var(--sub); }
+  .chiprow .chips{ margin-top:0; }
+  @media (max-width:520px){
+    /* しぼりこみは 1行にして、よこに すべらせる */
+    .chips{ flex-wrap:nowrap; overflow-x:auto; margin-right:-16px; padding:2px 16px 2px 0; scrollbar-width:none; }
+    .chips::-webkit-scrollbar{ display:none; }
+    .chips li{ flex:none; }
+  }
+  .subs button{ border-color:var(--c, var(--line)); color:var(--c, var(--ink)); }
+  .subs button[aria-pressed="true"]{ background:var(--c, var(--ink)); border-color:var(--c, var(--ink)); }
+  /* おしらせ：ふだんは さいしんの 1けんを 1行で */
+  .news:not(.open) li > span{ display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+  @media (max-width:520px){ .news:not(.open) li > span{ -webkit-line-clamp:2; } }
   .finder-none{ margin:20px 0 0; padding:16px 20px; border:2px dashed var(--line); border-radius:10px; color:var(--sub); }
   .is-hidden{ display:none !important; }
 
@@ -313,6 +256,13 @@
   .voice{
     margin:56px 0 0; padding:22px 24px 24px; background:var(--card); border:2px solid var(--ink); border-radius:16px;
   }
+  .voice summary{ cursor:pointer; display:flex; align-items:center; flex-wrap:wrap; gap:2px 12px; list-style:none; }
+  .voice summary::-webkit-details-marker{ display:none; }
+  .voice summary::after{ content:""; width:10px; height:10px; margin:0 4px 4px auto; border:solid var(--ink); border-width:0 3px 3px 0; transform:rotate(45deg); }
+  .voice[open] summary::after{ transform:rotate(-135deg); margin-bottom:-6px; }
+  .voice summary:focus-visible{ outline:3px solid #2B66AE; outline-offset:4px; border-radius:6px; }
+  .voice-hint{ color:var(--sub); font-size:.88rem; }
+  @media (max-width:520px){ .voice-hint{ display:none; } }
   .voice h2{ margin:0; font-size:1.2rem; }
   .voice-lead{ margin:.3rem 0 0; color:var(--sub); font-size:.92rem; }
   .vq{ margin:18px 0 0; padding:0; border:0; min-width:0; }
@@ -481,10 +431,9 @@
   }
 
   @media (prefers-reduced-motion: reduce){
-    .item a, .masu, .jump a{ transition:none; }
+    .item a{ transition:none; }
     .item a:hover, .item a:focus-visible, .item a:active,
-    .item a:hover .masu, .item a:focus-visible .masu,
-    .jump a:hover, .jump a:focus-visible{ transform:none; }
+    .item a:active{ transform:none; }
   }
 </style>
 </head>
@@ -501,12 +450,13 @@
       <p class="visits is-hidden" id="visits" aria-live="polite"><span>今週 <b id="v-week">-</b>回<i>・</i>のべ <b id="v-total">-</b>回</span></p>
     </header>
 
-    <div class="item c-purple" style="margin-top:24px">
-      <a href="individual.html">
-        <div class="masu" aria-hidden="true"><span>宿</span></div>
-        <div class="text"><h3>個別の宿題づくり</h3><p>一人ずつ宿題を作ってまとめて印刷。評価から次の問題を選べます。</p></div>
-        <span class="open">開く</span>
-      </a>
+    <div class="finder" role="search">
+      <div class="finder-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>
+        <input type="search" id="q" placeholder="さがす（例：漢字・買い物・時刻・お話）" aria-label="サイトをさがす" autocomplete="off">
+      </div>
+      <div class="chiprow"><span>教科</span><ul class="chips subs" id="subs" aria-label="教科でしぼる"></ul></div>
+      <div class="chiprow"><span>学年</span><ul class="chips" id="chips" aria-label="学年でしぼる"></ul></div>
     </div>
 
     <section class="news" id="news" aria-labelledby="news-h">
@@ -514,23 +464,11 @@
       <ul id="news-list"></ul>
     </section>
 
-    <div class="finder" role="search">
-      <div class="finder-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>
-        <input type="search" id="q" placeholder="さがす（例：漢字・買い物・時刻・お話）" aria-label="サイトをさがす" autocomplete="off">
-      </div>
-      <ul class="chips" id="chips" aria-label="しぼりこみ"></ul>
-    </div>
-
-    <nav aria-label="教科">
-      <ul class="jump" id="jump"></ul>
-    </nav>
-
     <main id="subjects"></main>
     <p class="finder-none is-hidden" id="none">見つかりませんでした。ことばを かえるか、「すべて」を おしてください。</p>
 
-    <section class="voice" aria-labelledby="voice-h">
-      <h2 id="voice-h">先生の声をおしえてください</h2>
+    <details class="voice" id="voice">
+      <summary><h2 id="voice-h">先生の声をおしえてください</h2><span class="voice-hint">直してほしいところ・ほしいプリントなど</span></summary>
       <p class="voice-lead">「ここを直してほしい」「こんなプリントがほしい」など、制作者にとどきます。</p>
       <form id="vform" novalidate>
         <fieldset class="vq">
@@ -583,7 +521,7 @@
         </div>
       </form>
       <p class="vdone is-hidden" id="v-done" role="status">とどきました。ありがとうございます！<button type="button" id="v-again">もう1つ送る</button></p>
-    </section>
+    </details>
 
     <footer>使いたいものをえらんでください。</footer>
   </div>
@@ -609,6 +547,7 @@
       7日いないの おしらせがあるサイトのカードには「NEW」がつく
   */
   const NEWS = [
+    { date: "2026-12-31", text: "教材庫のならべ方を新しくしました。絵のカードで見つけやすくなり、「プリントを作る」と「画面でつかう」に分かれています。" },
     { date: "2026-12-26", site: "shakai", text: "社会プリントからも、「なんの写真だろう？」と写真の読みとりプリントが作れるようになりました。小6・中学歴史の幕末からあとの単元の「なんの写真？」をおすと、その時代の写真で作れます。" },
     { date: "2026-12-26", site: "shashin", text: "「歴史の写真さがし」に「なんの写真だろう？」プリントが入りました。写真を見て、なんのできごとかを当てます。写真は1・4・6まい、ことばからえらぶ形と自分で書く形があり、答えもつきます。" },
     { date: "2026-12-26", site: "shashin", text: "「歴史の写真さがし」ができました。ペリー来航から東日本大震災まで、90のできごとの写真をその場で見られます。国内外の137のサイトへのリンクもあります。えらんだ写真を入れて、写真を読みとるプリント（ふつう・やさしい・2まいをくらべる）と先生用の答えも作れます。" },
@@ -663,43 +602,43 @@
       color: "red",
       sites: [
         {
-          ji: "国",
           name: "国語プリント",
           desc: "ようじ〜中学生向けの国語プリントを作って印刷できます。",
           url: "https://iamochiai-collab.github.io/Kokugo-worksheet-generator/",
           key: "kokugo",
+          short: "ようじ〜中学", use: "print",
           tags: ["ようじ","小学校","中学","特別支援","ひらがな","カタカナ","漢字","読解","日記","作文","宿題","お話","おはなし","物語","順番","じゅんばん","かんじ","にっき","さくぶん","しゅくだい","どっかい","漢検","かんけん","はんたい","反対のことば","ならべかえ","かるた","気持ち","きもち","答え","QR"]
         },
         {
-          ji: "漢",
           name: "漢字テスト・ふくしゅうプリント",
           desc: "小1〜中学の漢字テストや練習プリントを、縦書きのPDFで作れます。",
           url: "https://iamochiai-collab.github.io/KANJI-PRINT/",
           key: "kanji",
+          short: "小1〜中学・PDF", use: "print",
           tags: ["小学校","中学","漢字","テスト","縦書き","PDF","かんじ","てすと"]
         },
         {
-          ji: "ロ",
           name: "ローマ字れんしゅう",
           desc: "ひらがなを見ながら、ローマ字のもじ・ことば・文しょうを練習できます。",
           url: "https://iamochiai-collab.github.io/Roma-ji/",
           key: "roma",
+          short: "小学校", use: "screen",
           tags: ["小学校","ローマ字","タブレット","ろーまじ"]
         },
         {
-          ji: "卵",
           name: "カンジタマゴ",
           desc: "画面で漢字をおぼえるアプリ。書き順を見て、読みクイズ、指でなぞって、何も見ずに書くテスト。ごうかくすると漢字のなかまがうまれます。小1〜小6の1026字。",
           url: "https://iamochiai-collab.github.io/KANJI-TAMAGO/",
           key: "kanjitamago",
+          short: "小1〜小6", use: "screen",
           tags: ["小学校","特別支援","漢字","かんじ","書き順","かきじゅん","なぞり","タブレット","アプリ","ゲーム","カンジタマゴ"]
         },
         {
-          ji: "古",
           name: "古文単語600",
           desc: "古文単語600語をテーマ別におぼえるアプリ。カードと4択、図で見える単語帳、古典の文章を使った縦書きプリントと答えもあります。",
           url: "https://iamochiai-collab.github.io/KOBUN-APP/",
           key: "kobun",
+          short: "高校・プリントも", use: "screen",
           tags: ["高校","古文","こぶん","古典","こてん","古文単語","単語","たんご","単語帳","敬語","けいご","読解","どっかい","徒然草","枕草子","源氏物語","竹取物語","伊勢物語","縦書き","テスト","大学受験","タブレット","アプリ","答え"]
         }
       ]
@@ -709,19 +648,19 @@
       color: "blue",
       sites: [
         {
-          ji: "算",
           name: "算数プリント",
           desc: "ようじ〜高校の算数・数学プリントを作って印刷できます。くらしの数学や数検れんしゅうもあります。",
           url: "https://iamochiai-collab.github.io/Math-worksheet-generator/",
           key: "sansu",
+          short: "ようじ〜高校", use: "print",
           tags: ["ようじ","小学校","中学","高校","特別支援","計算","図形","グラフ","時計","時刻","お金","くらしの数学","電車","買い物","かいもの","チラシ","予算","けいさん","とけい","おかね","でんしゃ","ずけい","すうがく","数検","すうけん","自動販売機","じどうはんばいき","つみき","一次関数","単位","たんい","重さ","かさ","答え","QR","タブレット"]
         },
         {
-          ji: "円",
           name: "お金をあわせよう",
           desc: "しなものの ねだんに あうように、お金をドラッグして はこぶ練習ができます。レベル1〜6。",
           url: "https://iamochiai-collab.github.io/Money-match1/",
           key: "okane",
+          short: "レベル1〜6", use: "screen",
           tags: ["小学校","お金","タブレット","おかね","買い物","かいもの"]
         }
       ]
@@ -731,19 +670,19 @@
       color: "green",
       sites: [
         {
-          ji: "理",
           name: "理科プリント",
           desc: "小1・2の生活科から中学3年の理科まで、単元ごとのプリントを作って印刷できます。",
           url: "https://iamochiai-collab.github.io/Science-worksheet-generator/",
           key: "rika",
+          short: "小1〜中3", use: "print",
           tags: ["小学校","中学","特別支援","生活科","実験","図","じっけん","せいかつ","りか","タブレット","答え"]
         },
         {
-          ji: "動",
           name: "理科シミュレーター",
           desc: "月の満ち欠け・太陽とかげ・星の1日と1年の動き・ふりこ・てこ・電池のつなぎ方を、画面で動かしてたしかめられます。テレビに大きくうつせて、QRコードで子どものタブレットにも送れます。",
           url: "rika-sim/",
           key: "rikasim",
+          short: "月・ふりこ・電池など", use: "screen",
           tags: ["小学校","中学","理科","りか","シミュレーター","しみゅれーたー","タブレット","月","つき","満ち欠け","みちかけ","太陽","たいよう","かげ","星","ほし","星座","せいざ","ふりこ","てこ","電池","でんち","電流","でんりゅう","モーター","豆電球","天体","公転","自転"]
         }
       ]
@@ -753,19 +692,19 @@
       color: "yellow",
       sites: [
         {
-          ji: "社",
           name: "社会プリント",
           desc: "小1・2のさきどり社会から中学の地理・歴史・公民まで、地図や年表の問題もある単元ごとのプリントを作って印刷できます。",
           url: "https://iamochiai-collab.github.io/Social-worksheet-generator/",
           key: "shakai",
+          short: "小1〜中学", use: "print",
           tags: ["小学校","中学","特別支援","地図","歴史","公民","都道府県","ちず","れきし","とどうふけん","しゃかい","国旗","こっき","世界","せかい","国","くに","首都","しゅと","答え","地図記号","ちずきごう","カード","かるた"]
         },
         {
-          ji: "写",
           name: "歴史の写真さがし",
           desc: "ペリー来航から東日本大震災まで、90のできごとの写真をその場で見られます。写真の読みとりや「なんの写真だろう？」のプリントと、先生用の答えも作れます。",
           url: "shashin/",
           key: "shashin",
+          short: "幕末〜現代・プリントも", use: "screen",
           tags: ["小学校","中学","高校","特別支援","歴史","れきし","写真","しゃしん","資料","しりょう","戦争","せんそう","平和","へいわ","災害","さいがい","震災","世界","せかい","日本","近代","現代","明治","昭和","アーカイブ","プリント","答え","QR"]
         }
       ]
@@ -775,11 +714,11 @@
       color: "purple",
       sites: [
         {
-          ji: "職",
           name: "職業プリント",
           desc: "特別支援学校 高等部の「職業」のプリント。タイムカード・給料・在庫・伝票やSNSのマナーなど、数字が毎回かわる問題と答えを作れます。",
           url: "https://iamochiai-collab.github.io/Vocational-worksheet-generator/",
           key: "shokugyo",
+          short: "特別支援 高等部", use: "print",
           tags: ["特別支援","高校","高等部","職業","給料","タイムカード","時刻","仕事の記録","買い物","かいもの","在庫","伝票","SNS","実習","しょくぎょう","きゅうりょう","ざいこ","答え"]
         }
       ]
@@ -789,11 +728,11 @@
       color: "pink",
       sites: [
         {
-          ji: "家",
           name: "家庭科プリント",
           desc: "小学5・6年の家庭、中学の家庭分野、特別支援(中学部・高等部)の家庭科のプリント。調理・栄養・手ぬい・洗たく・住まい・買い物などの問題と答えを作れます。",
           url: "kateika/",
           key: "kateika",
+          short: "小5〜中学・特別支援", use: "print",
           tags: ["小学校","中学","特別支援","高等部","家庭","家庭科","かてい","かていか","調理","ちょうり","ごはん","みそしる","栄養","えいよう","こんだて","献立","手ぬい","ミシン","さいほう","洗たく","せんたく","そうじ","住まい","買い物","かいもの","おこづかい帳","消費期限","賞味期限","消費者","幼児","高齢者","答え"]
         }
       ]
@@ -803,19 +742,27 @@
       color: "gray",
       sites: [
         {
-          ji: "表",
+          name: "個別の宿題づくり",
+          desc: "一人ずつ宿題を作ってまとめて印刷。評価から次の問題を選べます。",
+          url: "individual.html",
+          key: "shukudai",
+          short: "一人ずつまとめて印刷", use: "print",
+          tags: ["ようじ","小学校","中学","高校","特別支援","宿題","しゅくだい","個別","こべつ","まとめて","印刷","評価"]
+        },
+        {
           name: "表・カード・用紙",
           desc: "ひらがな表・九九の表・原稿用紙・位の表・時計など、教室でよく使う表やカードをA4で印刷できます。",
           url: "hyou.html",
           key: "hyou",
+          short: "あいうえお・九九など", use: "print",
           tags: ["ようじ","小学校","特別支援","表","ひょう","カード","用紙","ようし","ひらがな","カタカナ","あいうえお表","五十音","漢字","かんじ","漢字一覧","九九","くく","原稿用紙","げんこうようし","作文","方眼","ほうがん","ます目","数の表","百の表","位","くらい","位取り","単位","たんい","時計","とけい","時刻","数字カード","すうじ"]
         },
         {
-          ji: "付",
           name: "ふせんボード",
           desc: "班ごとにふせんを貼って話し合い、先生に提出できます。",
           url: "https://iamochiai-collab.github.io/WHITE-BOARD/",
           key: "fusen",
+          short: "班の話し合い", use: "screen",
           tags: ["話し合い","班","タブレット","授業","ふせん","はなしあい"]
         }
       ]
@@ -829,7 +776,6 @@
     return e;
   }
 
-  const jump = document.getElementById("jump");
   const main = document.getElementById("subjects");
 
   function dayDiff(dateStr) {
@@ -840,52 +786,36 @@
     return NEWS.some(function (n) { return n.site === key && dayDiff(n.date) >= 0 && dayDiff(n.date) < 7; });
   }
 
-  SUBJECTS.forEach(function (sub, i) {
-    const color = "c-" + (sub.color || "blue");
-    const id = "subject-" + (i + 1);
-
-    // 上の切りかえボタン
-    const jli = el("li", color);
-    jli.dataset.target = id;
-    const ja = el("a", null, sub.name);
-    ja.href = "#" + id;
-    jli.appendChild(ja);
-    jump.appendChild(jli);
-
-    // 教科のまとまり
-    const section = el("section", "subject " + color);
-    section.id = id;
-    section.appendChild(el("h2", "subject-head", sub.name));
-
-    if (!sub.sites || sub.sites.length === 0) {
-      section.appendChild(el("p", "empty", "じゅんびちゅうです。"));
-    } else {
-      const ul = el("ul", "list");
-      sub.sites.forEach(function (s) {
-        const li = el("li", "item");
-        li.dataset.search = (s.name + " " + s.desc + " " + (s.tags || []).join(" ")).toLowerCase();
+  /* ★ サイトを足すとき：SUBJECTS に1つ足して、絵を thumbs/<key>.webp（480×300）に入れる。
+     short = カードの一言、use = "print"（プリントを作る）か "screen"（画面でつかう） */
+  [["print", "プリントを作る"], ["screen", "画面でつかう"]].forEach(function (g) {
+    const section = el("section", "group");
+    section.appendChild(el("h2", null, g[1]));
+    const ul = el("ul", "list");
+    SUBJECTS.forEach(function (sub) {
+      sub.sites.filter(function (s) { return s.use === g[0]; }).forEach(function (s) {
+        const li = el("li", "item c-" + sub.color);
+        li.dataset.search = (sub.name + " " + s.name + " " + s.desc + " " + s.short + " " + (s.tags || []).join(" ")).toLowerCase();
         li.dataset.tags = (s.tags || []).join(" ");
+        li.dataset.subject = sub.name;
         const a = el("a");
         a.href = s.url;
-
-        const masu = el("div", "masu");
-        masu.setAttribute("aria-hidden", "true");
-        masu.appendChild(el("span", null, s.ji));
-
+        const pic = el("div", "pic");
+        const img = el("img");
+        img.src = "thumbs/" + s.key + ".webp?v=1"; img.alt = ""; img.width = 480; img.height = 300;
+        pic.appendChild(img);
+        if (isNew(s.key)) pic.appendChild(el("span", "newbadge", "NEW"));
         const text = el("div", "text");
-        const h3 = el("h3", null, s.name);
-        if (isNew(s.key)) h3.appendChild(el("span", "newbadge", "NEW"));
-        text.appendChild(h3);
-        text.appendChild(el("p", null, s.desc));
-
-        a.appendChild(masu);
-        a.appendChild(text);
-        a.appendChild(el("span", "open", "ひらく"));
-        li.appendChild(a);
-        ul.appendChild(li);
+        text.appendChild(el("h3", null, s.name.replace(/・/g, "・\u200b")));
+        const p = el("p");
+        if (sub.name !== "その他") p.appendChild(el("span", "sub", sub.name));
+        p.appendChild(document.createTextNode(s.short));
+        text.appendChild(p);
+        a.appendChild(pic); a.appendChild(text);
+        li.appendChild(a); ul.appendChild(li);
       });
-      section.appendChild(ul);
-    }
+    });
+    section.appendChild(ul);
     main.appendChild(section);
   });
 
@@ -923,7 +853,7 @@
     SUBJECTS.forEach(function (sub) {
       (sub.sites || []).forEach(function (s) { color[s.key] = "c-" + sub.color; name[s.key] = s.name; });
     });
-    const SHOW = 3;
+    const SHOW = 1;
     NEWS.slice().sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; }).forEach(function (n, i) {
       const li = el("li", (i >= SHOW ? "more " : "") + (color[n.site] || ""));
       const d = new Date(n.date + "T00:00:00");
@@ -953,20 +883,23 @@
     const q = document.getElementById("q");
     const chipBox = document.getElementById("chips");
     const none = document.getElementById("none");
-    const CHIPS = ["すべて", "ようじ", "小学校", "中学", "高校", "特別支援"];
-    let chip = "すべて";
-    CHIPS.forEach(function (c) {
-      const li = el("li");
-      const b = el("button", null, c);
-      b.type = "button";
-      b.setAttribute("aria-pressed", c === chip ? "true" : "false");
-      b.addEventListener("click", function () {
-        chip = c;
-        chipBox.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        apply();
+    const state = { sub: "すべて", chip: "すべて" };
+    function chipRow(box, key, names) {
+      names.forEach(function (c) {
+        const li = el("li", c.color ? "c-" + c.color : null);
+        const b = el("button", null, c.name);
+        b.type = "button";
+        b.setAttribute("aria-pressed", c.name === "すべて" ? "true" : "false");
+        b.addEventListener("click", function () {
+          state[key] = c.name;
+          box.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          apply();
+        });
+        li.appendChild(b); box.appendChild(li);
       });
-      li.appendChild(b); chipBox.appendChild(li);
-    });
+    }
+    chipRow(document.getElementById("subs"), "sub", [{ name: "すべて" }].concat(SUBJECTS));
+    chipRow(chipBox, "chip", ["すべて", "ようじ", "小学校", "中学", "高校", "特別支援"].map(function (n) { return { name: n }; }));
     function norm(t) {
       // カタカナ→ひらがな、大文字→小文字、空白をそろえる
       return t.toLowerCase().replace(/[ァ-ヶ]/g, function (m) { return String.fromCharCode(m.charCodeAt(0) - 0x60); }).trim();
@@ -974,21 +907,17 @@
     function apply() {
       const words = norm(q.value).split(/[\s　、,]+/).filter(Boolean);
       let shown = 0;
-      document.querySelectorAll("#subjects .subject").forEach(function (sec) {
+      document.querySelectorAll("#subjects .group").forEach(function (sec) {
         let n = 0;
         sec.querySelectorAll(".item").forEach(function (li) {
           const hay = norm(li.dataset.search);
-          const okWord = words.every(function (w) { return hay.indexOf(w) !== -1; });
-          const okChip = chip === "すべて" || li.dataset.tags.split(" ").indexOf(chip) !== -1;
-          const ok = okWord && okChip;
+          const ok = words.every(function (w) { return hay.indexOf(w) !== -1; }) &&
+            (state.sub === "すべて" || li.dataset.subject === state.sub) &&
+            (state.chip === "すべて" || li.dataset.tags.split(" ").indexOf(state.chip) !== -1);
           li.classList.toggle("is-hidden", !ok);
           if (ok) n++;
         });
-        const empty = sec.querySelector(".empty");
-        const hide = n === 0 && !(empty && !words.length && chip === "すべて");
-        sec.classList.toggle("is-hidden", hide);
-        const j = document.querySelector('#jump li[data-target="' + sec.id + '"]');
-        if (j) j.classList.toggle("is-hidden", hide);
+        sec.classList.toggle("is-hidden", n === 0);
         shown += n;
       });
       none.classList.toggle("is-hidden", shown > 0);
@@ -1123,7 +1052,7 @@
       const url = a.href;
       current = a;
       pv.style.setProperty("--c", getComputedStyle(a).getPropertyValue("--c"));
-      title.textContent = a.querySelector("h3").textContent;
+      title.textContent = a.querySelector("h3").textContent.replace(/\u200b/g, "");
       Object.keys(frames).forEach(function (k) { frames[k].classList.remove("on"); });
       let f = frames[url];
       if (!f) {
